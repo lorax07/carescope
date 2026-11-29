@@ -10293,6 +10293,15 @@ button.client-kpi.is-on {
   color: #fff;
 }
 
+.filter-button-01.is-plus-1 {
+  gap: 0.42rem;
+}
+
+.filter-button-01.is-plus-1 button {
+  padding: 0.35rem 0.78rem;
+  font-size: 0.895rem;
+}
+
 .filter-button-01.is-plus-3 {
   gap: 0.55rem;
 }
