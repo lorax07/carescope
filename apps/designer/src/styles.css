@@ -10999,6 +10999,23 @@ button.client-kpi.is-on {
   color: #1a1440;
 }
 
+.connect-catalog-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.connect-catalog-mark {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  object-fit: contain;
+}
+
+.connect-catalog-mark.is-wide {
+  width: 58px;
+}
+
 .connect-catalog-group span {
   color: #3d3a55;
   font-size: 0.84rem;
