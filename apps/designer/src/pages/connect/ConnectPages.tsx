@@ -5,6 +5,7 @@ import { AppMark } from "./AppMark";
 import { filter01Match } from "../../filter01";
 import { SectionTabStrip, useSectionTabs } from "../../sectionTabs";
 import { currentLabId, currentLabName, labIdFromSite } from "../../storageScope";
+import { RevenueChart, StudioLink, paymentBars } from "../crm/clientStudio";
 import { ModuleHeader } from "../ModuleHeader";
 import {
   APP_CONNECTORS,
@@ -107,6 +108,13 @@ function statusLabel(status: MessageStatus): string {
   if (status === "retrying") return "Retrying";
   if (status === "held") return "Held";
   return "Failed";
+}
+
+function messageTone(status: MessageStatus): "done" | "stop" | "review" | "draft" {
+  if (status === "delivered") return "done";
+  if (status === "retrying") return "review";
+  if (status === "held") return "draft";
+  return "stop";
 }
 
 function channelTabOn(key: string, view: string): boolean {
@@ -227,67 +235,131 @@ function OverviewView() {
   const retrying = state.messages.filter((message) => message.status === "retrying").length;
   const delivered = state.messages.filter((message) => message.status === "delivered").length;
   const held = state.messages.filter((message) => message.status === "held").length;
+  const activity = useMemo(() => {
+    const dated = state.messages.flatMap((message) => {
+      const day = messageOn(message);
+      return day ? [{ at: `${day} 12:00`, cents: 1 }] : [];
+    });
+    const latest = dated.map((item) => item.at).sort().at(-1) ?? "2026-11-01 12:00";
+    const [year, month] = latest.split("-").map(Number);
+    const label = new Date(year, (month || 1) - 1, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+    return { series: paymentBars(dated, year, month || 1), label };
+  }, [state.messages]);
   return (
-    <>
-      <section className="lims-kpi-row" aria-label="Integration status">
-        <article className="lims-kpi"><span>Needs attention</span><strong>{openMessages.length}</strong><small>Interface messages waiting on a person</small></article>
-        <article className="lims-kpi"><span>Retrying</span><strong>{retrying}</strong><small>Payload unchanged, destination did not reject it</small></article>
-        <article className="lims-kpi"><span>Delivered</span><strong>{delivered}</strong><small>Accepted by Sequence or the partner</small></article>
-        <article className="lims-kpi"><span>Held</span><strong>{held}</strong><small>Stopped before anything was sent</small></article>
-      </section>
-    <section className="connect-home-modules" aria-label="Connect modules">
-      <article className="lims-panel migration-panel">
-        <h2>EHR Integration</h2>
-        <p>System connections that exchange lab data with Sequence.</p>
-        <ul>
-          <li><Link to="/app/connect/interfaces">{channels.length} {channels.length === 1 ? "channel" : "channels"}</Link></li>
-          <li><Link to="/app/connect/failures">{openMessages.length} {openMessages.length === 1 ? "message needs" : "messages need"} a person</Link></li>
-          {channels.map((channel) => (
-            <li key={channel.id}>
-              <Link to={`/app/connect/interfaces?channel=${channel.id}`}>{channel.fromSystem} → {channel.toSystem}</Link>
-              <span>{channel.kind}</span>
-            </li>
-          ))}
-        </ul>
-      </article>
-      <article className="lims-panel migration-panel">
-        <h2>Instrument Manager</h2>
-        <p>Analyzers connected to this lab instance.</p>
-        <ul>
-          <li><Link to="/app/connect/instruments">{instruments.length} {instruments.length === 1 ? "analyzer" : "analyzers"} on this instance</Link></li>
-          <li><Link to="/app/connect/instruments">{online} online · {instruments.length - online} idle</Link></li>
-          {instruments.map((item) => (
-            <li key={item.id}>
-              <Link to="/app/connect/instruments">{item.name}</Link>
-              <span>{item.category} · {item.status}</span>
-            </li>
-          ))}
-        </ul>
-      </article>
-      <article className="lims-panel migration-panel">
-        <h2>App connectors</h2>
-        <p>Known apps you can connect with an API handshake.</p>
-        <ul>
-          <li><Link to="/app/connect/apps">{connectedApps.length} connected · {APP_CONNECTORS.length} known apps</Link></li>
-          {CONNECTOR_CATEGORIES.map((category) => (
-            <li key={category}>
-              <Link to="/app/connect/apps">{category}</Link>
-              <span>{APP_CONNECTORS.filter((item) => item.category === category).length} apps</span>
-            </li>
-          ))}
-          {connectedApps.map((item) => {
-            const connector = APP_CONNECTORS.find((app) => app.id === item.connectorId);
-            return (
-              <li key={item.connectorId}>
-                <Link to="/app/connect/apps">{connector?.name ?? item.connectorId}</Link>
-                <span>Connected · {item.account}</span>
+    <div className="client-home">
+      <div className="client-home-main">
+        <div className="client-kpis">
+          <StudioLink to="/app/connect/interfaces">
+            <header>
+              <span>EHR channels</span>
+              <em className={openMessages.length ? "is-down" : "is-up"}>{openMessages.length ? `${openMessages.length} open` : "Clear"}</em>
+            </header>
+            <strong>{channels.length}</strong>
+            <small>{openMessages.length} {openMessages.length === 1 ? "message needs" : "messages need"} a person</small>
+          </StudioLink>
+          <StudioLink to="/app/connect/instruments">
+            <header>
+              <span>Analyzers</span>
+              <em className="is-up">+{online}</em>
+            </header>
+            <strong>{instruments.length}</strong>
+            <small>{online} online · {instruments.length - online} idle</small>
+          </StudioLink>
+          <StudioLink to="/app/connect/apps">
+            <header>
+              <span>Apps</span>
+              <em className={connectedApps.length ? "is-up" : "is-down"}>{connectedApps.length ? `+${connectedApps.length}` : "None"}</em>
+            </header>
+            <strong>{connectedApps.length}</strong>
+            <small>of {APP_CONNECTORS.length} known apps</small>
+          </StudioLink>
+        </div>
+        <section className="client-card client-analytics">
+          <header>
+            <h2>Message activity</h2>
+            <div>
+              <span className="client-legend"><i /> Messages</span>
+              <b>{activity.label}</b>
+              <small className="client-chart-hint">Ctrl + scroll to zoom</small>
+            </div>
+          </header>
+          <div className="client-analytics-body">
+            <div className="client-analytics-side">
+              <p><i className="is-actual" /> Delivered {delivered}</p>
+              <p><i className="is-peak" /> Retrying {retrying} · Held {held}</p>
+              <blockquote>
+                {openMessages.length
+                  ? `${openMessages.length} interface ${openMessages.length === 1 ? "message needs" : "messages need"} a person. ${retrying} ${retrying === 1 ? "is" : "are"} still retrying, and ${held} ${held === 1 ? "was" : "were"} held before send.`
+                  : "No interface message is waiting. Delivered traffic is on the chart."}
+              </blockquote>
+              <Link className="client-analysis" to="/app/connect/failures">Open attention</Link>
+            </div>
+            <RevenueChart series={activity.series} format="count" />
+          </div>
+        </section>
+        <section className="client-card client-projects is-scroll">
+          <header><h2>Needs a person</h2></header>
+          {openMessages.length ? (
+            <div className="client-table-wrap">
+              <table className="client-table">
+                <thead>
+                  <tr><th>Message</th><th>Route</th><th>Next</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                  {openMessages.map((message) => {
+                    const channel = channels.find((item) => item.id === message.interfaceId);
+                    return (
+                      <tr key={message.id}>
+                        <td>
+                          <Link to={`/app/connect/interfaces?channel=${message.interfaceId}`}>
+                            <b>{message.id}</b>
+                            <small>{message.summary}</small>
+                          </Link>
+                        </td>
+                        <td>{channel ? `${channel.fromSystem} → ${channel.toSystem}` : message.messageType}</td>
+                        <td>{message.action}</td>
+                        <td><em className={`client-status is-${messageTone(message.status)}`}>{statusLabel(message.status)}</em></td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : <p className="client-empty">No interface message needs a person.</p>}
+        </section>
+      </div>
+      <aside className="client-home-side">
+        <section className="client-card client-tasks">
+          <header>
+            <h2>This instance</h2>
+            <Link className="btn btn-secondary" to="/app/connect/instruments">Instruments</Link>
+          </header>
+          <ul>
+            {instruments.map((item) => (
+              <li key={item.id}>
+                <Link to="/app/connect/instruments">
+                  <span className={`client-task-mark${item.status === "Online" ? " is-low" : ""}`} />
+                  <span><b>{item.name}</b><small>{item.category}</small></span>
+                  <em>{item.status}</em>
+                </Link>
               </li>
-            );
-          })}
-        </ul>
-      </article>
-    </section>
-    </>
+            ))}
+            {connectedApps.map((item) => {
+              const connector = APP_CONNECTORS.find((app) => app.id === item.connectorId);
+              return (
+                <li key={item.connectorId}>
+                  <Link to="/app/connect/apps">
+                    <span className="client-task-mark is-low" />
+                    <span><b>{connector?.name ?? item.connectorId}</b><small>{item.account}</small></span>
+                    <em>Connected</em>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      </aside>
+    </div>
   );
 }
 
@@ -1070,7 +1142,7 @@ export function ConnectPage({ section }: { section?: string }) {
     setSession({ ...session, step: "validation", error: "", savedId: id });
   }
   return (
-    <div className="lims-page connect-studio">
+    <div className={`lims-page connect-studio${view === "overview" ? " client-studio" : ""}`}>
       <ModuleHeader
         name={view === "instruments" ? "instruments" : view === "apps" ? "apps" : interfaceView ? "interfaces" : undefined}
         title={copy.title}
