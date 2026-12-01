@@ -22,6 +22,14 @@ The subtabs under a Tab01, such as Home and an open account or contact, and Acti
 
 The card that opens beside a list when a record tab is selected, such as an instrument connection or a channel. The card grows tall enough to show its fields. On a new split, the list beside it is 300 pixels narrower than the page's usual split, and the tab view fills the width that remains. When the list and the card already have their widths, leave that split and add only the close button. A small × sits at the top right of the card and closes that tab. Add the class `tabview01` to the card. The close control is a button with an accessible name that starts with Close.
 
+## Basicworkflow01
+
+The workflow that opens a record from a button as a tab, in tab view and in full screen view. New Instrument Connection is the reference, and both views keep the same screen. The button calls `sectionTabs.pin` with a kind, a record id, and a title. `SectionTabStrip` stays on the page. The list is the first tab. The new tab sits beside it with an × whose accessible name starts with Close. The view toggle uses Button format 1. Its labels are Tab view and Full screen view, and Tab view is the default. Add the class `basicworkflow01` to the tab strip row.
+
+In tab view on Instrument Manager, the catalog or the connection sits in a card beside the connected-instruments list. The list is 300 pixels narrower, the card uses Tabview01, and it grows tall enough to show Protocol, Site, Status, Gateway, and Edit connection. A small × at the top right of the card closes the tab. Closing or leaving while the connection is being edited asks to save, and the tab stays open until it is saved. Instrument names stay purple links with no underline. Double-clicking a catalog instrument does the same as Connect Instrument.
+
+Full screen view shows that same catalog or connection in place of the list. The tab strip and the view toggle stay. The tab's × closes it. Switching between Tab view and Full screen view keeps the open tab and any unsaved edits. Choosing the list tab returns to the list and asks to save when the connection is being edited.
+
 ## FilterButton01
 
 A row of pill buttons that filters a list, such as All, Success, Failed, Retrying, Held, Delivered, and Date range. Each pill is fully rounded. At rest the fill is light lavender and the label is dark purple. The selected pill is a darker purple with a white label. Add the class `filter-button-01`. Mark the selected button with `is-current`. Add `is-plus-1` for one size larger, or `is-plus-3` when the pills should be three sizes larger: the label is 1.125rem and the padding is roomier.
