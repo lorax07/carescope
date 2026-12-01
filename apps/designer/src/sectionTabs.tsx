@@ -182,7 +182,7 @@ function WorkspaceViewToggle() {
           className={buttonFormat1(tabs.presentation === mode)}
           onClick={() => tabs.setPresentation(mode)}
         >
-          {mode === "tab" ? "Tab view" : "Screen view"}
+          {mode === "tab" ? "Tab view" : "Full screen view"}
         </button>
       ))}
     </div>
@@ -196,7 +196,7 @@ export function SectionTabStrip({ mainLabel, always = false }: { mainLabel: stri
   const mainOn = tabs.activeId == null;
 
   return (
-    <div className="lims-screen-tabs-row">
+    <div className="lims-screen-tabs-row basicworkflow01">
       <div className="lims-screen-tabs" role="tablist" aria-label="Tabbed screens">
         <button type="button" role="tab" aria-selected={mainOn} className={mainOn ? "is-on" : undefined} onClick={() => tabs.showSection()}>
           <TabGlyph name="main" />
