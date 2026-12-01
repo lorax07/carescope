@@ -11166,3 +11166,198 @@ button.client-kpi.is-on {
   }
 }
 
+.murmur-flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.8rem 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.murmur-flow li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.7rem 0.25rem 0.3rem;
+  border: 1px solid #d9d4ee;
+  border-radius: 999px;
+  background: #fff;
+  color: #6b6684;
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.murmur-flow li span {
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  background: #f3f1fa;
+  color: #6b6684;
+  font-size: 0.72rem;
+}
+
+.murmur-flow li.is-on,
+.murmur-flow li.is-done {
+  border-color: #4c418f;
+  background: #4c418f;
+  color: #fff;
+}
+
+.murmur-flow li.is-on span,
+.murmur-flow li.is-done span {
+  background: #fff;
+  color: #4c418f;
+}
+
+.murmur-db-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.murmur-db-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+  max-height: 22rem;
+  overflow: auto;
+}
+
+.murmur-db-list button {
+  width: 100%;
+  text-align: left;
+  border: 1px solid #e2def2;
+  border-radius: 10px;
+  background: #fff;
+  padding: 0.45rem 0.65rem;
+  color: #1a1440;
+  cursor: pointer;
+}
+
+.murmur-db-list button.is-on {
+  border-color: #4c418f;
+  background: #f4f1ff;
+}
+
+.murmur-db-list button.is-disabled,
+.murmur-db-list button:disabled {
+  background: #f3f2f6;
+  color: #9aa0ad;
+  cursor: not-allowed;
+}
+
+.murmur-db-list small,
+.murmur-error,
+.murmur-reason {
+  display: block;
+  color: #8a6116;
+  font-size: 0.75rem;
+}
+
+.murmur-error { color: #b42318; }
+
+.murmur-conn {
+  border: 1px solid #e2def2;
+  border-radius: 12px;
+  padding: 0.75rem;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.murmur-conn legend { font-weight: 700; padding: 0 0.3rem; }
+
+.murmur-map tr.murmur-flag-red { background: #fde8e6; }
+.murmur-map tr.murmur-flag-yellow { background: #fff6d8; }
+
+.murmur-flag-btn {
+  margin-left: 0.35rem;
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 0;
+  border-radius: 50%;
+  background: #b42318;
+  color: #fff;
+  font-size: 0.72rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.murmur-flag-yellow .murmur-flag-btn { background: #a37b12; }
+
+.murmur-tui {
+  margin-top: 0.9rem;
+  border-radius: 10px;
+  background: #16141f;
+  color: #d7f7c8;
+  overflow: hidden;
+}
+
+.murmur-tui header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.45rem 0.6rem;
+  background: #241f33;
+  color: #fff;
+}
+
+.murmur-tui pre {
+  margin: 0;
+  min-height: 7rem;
+  padding: 0.7rem 0.8rem 0.9rem;
+  font-family: "Inconsolata", ui-monospace, monospace;
+  font-size: 0.86rem;
+  white-space: pre-wrap;
+}
+
+.murmur-nav {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1rem;
+}
+
+.murmur-dialog-body { white-space: pre-wrap; }
+
+.murmur-recent ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+}
+
+.murmur-recent li {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid #e6e8f0;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.murmur-recent strong { color: #1a1440; }
+.murmur-recent span { color: #3d3a55; font-size: 0.84rem; }
+.murmur-recent small { color: #6b6684; font-size: 0.72rem; }
+.murmur-initials { letter-spacing: 0.04em; }
+
+.murmur-done { color: #17663a; font-weight: 700; }
+
+.murmur-run .lims-table small {
+  display: block;
+  margin-top: 0.15rem;
+  color: #6b6684;
+  font-size: 0.75rem;
+}
+
+@media (max-width: 900px) {
+  .murmur-db-grid { grid-template-columns: 1fr; }
+}
+

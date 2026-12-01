@@ -11,6 +11,7 @@ import { LAB_RESOURCES, LAB_RESOURCE_ACCESS_EVENT, userCanSeeLabResources } from
 import { readLimsSession } from "./limsSession";
 import { startConnectAutomation } from "./connectAutomation/runtime";
 import { InstrumentCatalogScreen, InstrumentConnectionScreen } from "./pages/connect/ConnectPages";
+import { MigrationRun } from "./pages/migration/MigrationEngine";
 import { SampleDetailBody } from "./pages/SampleDetailPage";
 import { findSample, getSamples } from "./samples";
 import { SectionTabStrip, SectionTabsProvider, sectionFromPath, useSectionTabs, type PinnedTab } from "./sectionTabs";
@@ -29,7 +30,7 @@ const NAV = [
   { to: "/app/billing", label: "Sequence Revenue" },
   { to: "/app/insights", label: "Sequence Insights" },
   { to: "/app/connect", label: "Sequence Connect" },
-  { to: "/app/migration", label: "Migration Studio" },
+  { to: "/app/migration", label: "Murmur" },
 ] as const;
 
 function shortNavLabel(label: string): string {
@@ -39,7 +40,7 @@ function shortNavLabel(label: string): string {
     "Sequence CRM": "CRM",
     "Sequence Insights": "Insights",
     "Sequence Connect": "Connect",
-    "Migration Studio": "Migration",
+    Murmur: "Murmur",
     "Sequence Compliance": "Compliance",
     "Sequence Revenue": "Revenue",
     "Workflow design": "Workflow Designer",
@@ -314,7 +315,7 @@ function workspaceTabLabel(section: string, menu: { view: string; label: string 
       quality: "Sequence Compliance",
       billing: "Sequence Revenue",
       insights: "Sequence Insights",
-      migration: "Migration Studio",
+      migration: "Murmur",
       connect: "Sequence Connect",
       resources: "Lab Resources",
     }[section] ??
@@ -339,6 +340,9 @@ function PinnedScreen({ tab }: { tab: PinnedTab }) {
   }
   if (tab.kind === "instrument-connection") {
     return <div className="lims-page"><InstrumentConnectionScreen recordId={tab.recordId} /></div>;
+  }
+  if (tab.kind === "migration-run") {
+    return <div className="lims-page"><MigrationRun templateId={tab.recordId} /></div>;
   }
   const instrument = findInstrument(tab.recordId);
   if (!instrument) return null;
@@ -723,7 +727,7 @@ function AppFrame() {
           {sectionTabs.presentation === "screen" && sectionTabs.activeId ? (
             <div className="lims-content">
               <div className="lims-page screen-view-page">
-                <SectionTabStrip mainLabel={location.pathname.startsWith("/app/connect/instruments") ? "Instruments" : workspaceTabLabel(sectionTabs.section, labOps.menu)} />
+                <SectionTabStrip mainLabel={location.pathname.startsWith("/app/connect/instruments") ? "Instruments" : location.pathname.startsWith("/app/migration") ? "Migration Engine" : workspaceTabLabel(sectionTabs.section, labOps.menu)} />
                 <div className="screen-view-body">
                   {sectionTabs.tabs
                     .filter((tab) => tab.id === sectionTabs.activeId)
@@ -743,7 +747,7 @@ function AppFrame() {
               <TopPriorities />
             </aside>
           ) : null}
-          {sectionTabs.presentation === "tab" && !location.pathname.startsWith("/app/connect/instruments")
+          {sectionTabs.presentation === "tab" && !location.pathname.startsWith("/app/connect/instruments") && !location.pathname.startsWith("/app/migration")
             ? sectionTabs.tabs
             .filter((tab) => tab.id === sectionTabs.activeId)
             .map((tab) => (
