@@ -1,8 +1,8 @@
 import { useState, type FormEvent, type ReactNode } from "react";
-import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import { findInstrument } from "../../instruments";
 import { pinState, verifyReviewerPin } from "../../reviewerPin";
-import { RevenueChart, StudioLink, greetingName, paymentBars } from "../crm/clientStudio";
+import { RevenueChart, StudioLink, paymentBars } from "../crm/clientStudio";
 import {
   SIGNATURE_MEANING,
   approveChange,
@@ -340,12 +340,9 @@ function QualityList({ section }: { section: string }) {
   const system = useQuality();
   const actor = qualityActor();
   const [filter, setFilter] = useView(section);
-  const [query, setQuery] = useState("");
   const rows = rowsFor(section, system, actor);
   const day = currentDay();
   const visible = rows.filter((row) => {
-    const needle = query.trim().toLowerCase();
-    if (needle && !`${row.id} ${row.title} ${row.owner} ${row.next}`.toLowerCase().includes(needle)) return false;
     if (filter === "all") return true;
     if (filter === "mine") return row.mine;
     if (filter === "overdue") return row.open && Boolean(row.due) && row.due < day;
@@ -357,10 +354,6 @@ function QualityList({ section }: { section: string }) {
         <section className="client-card client-projects is-scroll">
           <header>
             <h2>{TITLES[section] ?? section}</h2>
-            <label>
-              <span className="sr-only">Search records</span>
-              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search" aria-label={`Search ${TITLES[section] ?? "records"}`} />
-            </label>
           </header>
           <div className="client-pills" role="tablist" aria-label="Saved view">
             {FILTERS.map((item) => (
@@ -405,7 +398,6 @@ function QualityList({ section }: { section: string }) {
           )}
         </section>
       </div>
-      <Assist system={system} actor={actor} />
     </Shell>
   );
 }
@@ -477,42 +469,6 @@ function CreateForm({ section, actor }: { section: string; actor: string }) {
     );
   }
   return null;
-}
-
-function Assist({ system, actor }: { system: QualitySystem; actor: string }) {
-  const [draft, setDraft] = useState("");
-  const navigate = useNavigate();
-  const unread = (system.notifications ?? []).filter((item) => !item.read).length;
-  return (
-    <aside className="client-home-side">
-      <section className="client-assist">
-        <p>Hi, {greetingName(actor)}</p>
-        <h2>What needs a signature?</h2>
-        <div className="client-assist-grid">
-          <Link to="/app/quality/events"><i className="is-rose" /><span>Events</span><small>{system.deviations.filter((item) => item.status !== "closed").length} open</small></Link>
-          <Link to="/app/quality/capa"><i className="is-amber" /><span>CAPA</span><small>{system.capas.filter((item) => item.status !== "closed").length} open</small></Link>
-          <Link to="/app/quality/training"><i className="is-mint" /><span>Training</span><small>{(system.training ?? []).filter((item) => item.status === "assigned").length} assigned</small></Link>
-          <Link to="/app/quality/metrics"><i className="is-pink" /><span>Review</span><small>{unread} notices</small></Link>
-        </div>
-        <form
-          className="client-assist-ask"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const query = draft.trim().toLowerCase();
-            if (!query) return;
-            const hit = ["events", "capa", "documents", "audits", "risks", "equipment", "complaints", "training", "changes", "suppliers"]
-              .flatMap((section) => rowsFor(section, system, actor))
-              .find((row) => `${row.id} ${row.title}`.toLowerCase().includes(query));
-            if (hit) navigate(hit.href);
-          }}
-        >
-          <input value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Search a record id or title" aria-label="Search compliance records" />
-          <button type="submit" aria-label="Search compliance">↑</button>
-        </form>
-        <p className="client-assist-hint">Rows marked sample data shipped with the module. Records you sign are stored for this laboratory. These features do not by themselves certify regulatory compliance.</p>
-      </section>
-    </aside>
-  );
 }
 
 function History({ system, ids }: { system: QualitySystem; ids: string[] }) {
@@ -1036,7 +992,6 @@ function MetricsPage() {
           ))}
         </section>
       </div>
-      <Assist system={system} actor={actor} />
     </Shell>
   );
 }
@@ -1068,7 +1023,6 @@ function AdminPage() {
           <History system={system} ids={["quality-config"]} />
         </section>
       </div>
-      <Assist system={system} actor={actor} />
     </Shell>
   );
 }
@@ -1128,7 +1082,7 @@ export function ComplianceOverview() {
           </div>
         </section>
         <section className="client-card client-projects is-scroll">
-          <header><h2>Open work</h2></header>
+          <header><h2>Recent Changes</h2></header>
           <div className="client-table-wrap">
             <table className="client-table">
               <thead><tr><th>Record</th><th>Next</th><th>Status</th></tr></thead>
@@ -1159,7 +1113,6 @@ export function ComplianceOverview() {
             </ul>
           ) : <p className="client-empty">No unread notices.</p>}
         </section>
-        <Assist system={system} actor={actor} />
       </aside>
     </Shell>
   );

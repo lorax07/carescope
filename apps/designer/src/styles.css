@@ -6888,6 +6888,10 @@ button.palette-category-title {
   text-decoration: none;
 }
 
+.client-home > .client-home-main:last-child {
+  grid-column: 1 / -1;
+}
+
 .client-overview-title {
   grid-column: 1 / -1;
   margin: 0;
