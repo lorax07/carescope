@@ -42,6 +42,7 @@ export function sectionFromPath(path: string): string {
   if (path.startsWith("/app/migration")) return "migration";
   if (path.startsWith("/app/connect")) return "connect";
   if (path.startsWith("/app/resources")) return "resources";
+  if (path.startsWith("/app/reports")) return "reports";
   if (path === "/app" || path === "/app/") return "overview";
   return "home";
 }

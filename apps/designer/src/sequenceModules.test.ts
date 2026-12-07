@@ -26,6 +26,8 @@ describe("sequence module nav mapping", () => {
     expect(pathToNavGroup("/app/migration/import")).toBe("migration");
     expect(pathToNavGroup("/app/connect")).toBe("connect");
     expect(pathToNavGroup("/app/connect/messages")).toBe("connect");
+    expect(pathToNavGroup("/app/reports/queue")).toBe("reports");
+    expect(pathToModuleSlug("/app/reports")).toBe("reports");
   });
 
   it("maps parent routes onto landing module marks", () => {
