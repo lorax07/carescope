@@ -51,6 +51,7 @@ import { MigrationPage } from "./pages/migration/MigrationPages";
 import { ConnectPage } from "./pages/connect/ConnectPages";
 import { WorkflowCreatePage, WorkflowExceptionsPage, WorkflowHistoryPage, WorkflowListPage } from "./pages/connect/WorkflowPages";
 import { WorkflowDesignerPage } from "./pages/connect/WorkflowDesigner";
+import { ReportsWorkspace } from "./pages/reports/ReportsWorkspace";
 import { LibraryPage } from "./pages/LibraryPage";
 import { WorkflowDesignPage } from "./pages/WorkflowDesignPage";
 import { DesignerPage } from "./pages/DesignerPage";
@@ -176,6 +177,10 @@ createRoot(document.getElementById("root")!).render(
           <Route path="migration" element={<MigrationPage />} />
           <Route path="resources" element={<LabResourcesPage />} />
           <Route path="resources/:resourceId" element={<LabResourcesPage />} />
+          <Route path="reports/templates/:templateId" element={<ReportsWorkspace />} />
+          <Route path="reports/history/:reportId" element={<ReportsWorkspace />} />
+          <Route path="reports/:section" element={<ReportsWorkspace />} />
+          <Route path="reports" element={<ReportsWorkspace />} />
           <Route path="design" element={<WorkflowDesignPage />} />
           <Route path="workflows" element={<LibraryPage />} />
           <Route path="workflows/:id" element={<DesignerPage />} />

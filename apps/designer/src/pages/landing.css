@@ -3072,9 +3072,21 @@
 
 .lp-brand-lockup {
   display: flex;
+  align-items: center;
   justify-content: center;
+  gap: 0.85rem;
   margin: 0;
   padding: 2.25rem var(--lp-gutter) 0.5rem;
+}
+
+.lp-footer-mark {
+  height: 3.15rem;
+  width: auto;
+}
+
+.lp-footer-sequence {
+  height: 1.65rem;
+  width: auto;
 }
 
 .lp-copyright {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CLIENT_CHAPTERS, COMPLIANCE_CHAPTERS, CONNECT_CHAPTERS, REVENUE_CHAPTERS, chapterForPath } from "./moduleChapters";
+import { CLIENT_CHAPTERS, COMPLIANCE_CHAPTERS, CONNECT_CHAPTERS, REPORT_CHAPTERS, REVENUE_CHAPTERS, chapterForPath } from "./moduleChapters";
 
 describe("client and revenue chapters", () => {
   it("keeps revenue to four work areas and adds Inbox beside the client areas", () => {
@@ -60,5 +60,12 @@ describe("client and revenue chapters", () => {
     expect(chapterForPath(CONNECT_CHAPTERS, "/app/connect/configure")?.id).toBe("interfaces");
     expect(chapterForPath(CONNECT_CHAPTERS, "/app/connect/instruments")?.id).toBe("instruments");
     expect(chapterForPath(CONNECT_CHAPTERS, "/app/connect/apps")?.id).toBe("apps");
+  });
+
+  it("places report pages under Report Manager", () => {
+    expect(REPORT_CHAPTERS.map((chapter) => chapter.label)).toEqual(["Dashboard", "Templates", "Delivery", "Rules", "Queue", "History", "Administration"]);
+    expect(chapterForPath(REPORT_CHAPTERS, "/app/reports")?.id).toBe("dashboard");
+    expect(chapterForPath(REPORT_CHAPTERS, "/app/reports/templates/TPL-0001")?.id).toBe("templates");
+    expect(chapterForPath(REPORT_CHAPTERS, "/app/reports/history/RPT-0001")?.id).toBe("history");
   });
 });
