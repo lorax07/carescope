@@ -52,6 +52,7 @@ const SUBMODULE_GLYPHS: [string, string][] = [
   ["/app/connect/mapping", "mapping"],
   ["/app/connect/failures", "failures"],
   ["/app/connect", "connect"],
+  ["/app/migration/engine", "migration"],
   ["/app/migration/import", "import"],
   ["/app/migration/mapping", "mapping"],
   ["/app/migration/issues", "issues"],

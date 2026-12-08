@@ -28,7 +28,7 @@ The workflow that opens a record from a button as a tab, in tab view and in full
 
 In tab view on Instrument Manager, the catalog or the connection sits in a card beside the connected-instruments list. The list is 300 pixels narrower, the card uses Tabview01, and it grows tall enough to show Protocol, Site, Status, Gateway, and Edit connection. A small × at the top right of the card closes the tab. Closing or leaving while the connection is being edited asks to save, and the tab stays open until it is saved. Instrument names stay purple links with no underline. Double-clicking a catalog instrument does the same as Connect Instrument.
 
-Full screen view shows that same catalog or connection in place of the list. The tab strip and the view toggle stay. The tab's × closes it. Switching between Tab view and Full screen view keeps the open tab and any unsaved edits. Choosing the list tab returns to the list and asks to save when the connection is being edited.
+Full screen view shows that same catalog or connection in place of the list. The tab strip and the view toggle stay. The tab's × closes it. Switching between Tab view and Full screen view keeps the open tab and any unsaved edits. Choosing the list tab returns to the list and asks to save when the connection is being edited. A workflow that has steps fills the active step in the process flow above the screen.
 
 ## FilterButton01
 
