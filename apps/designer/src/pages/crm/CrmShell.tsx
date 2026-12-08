@@ -1,8 +1,13 @@
 import type { ReactNode } from "react";
 import type { HealthSignal } from "../../crm";
 import { CLIENT_CHAPTERS } from "../moduleChapters";
+import { ModuleHeader } from "../ModuleHeader";
 
 export const CRM_SUBNAV = CLIENT_CHAPTERS;
+
+export function CrmModuleTitle({ title, subtitle }: { title: string; subtitle?: string }) {
+  return <ModuleHeader title={title} subtitle={subtitle} />;
+}
 
 export function CrmShell({
   title,
@@ -17,18 +22,10 @@ export function CrmShell({
   studio?: boolean;
   children: ReactNode;
 }) {
+  const heading = <ModuleHeader title={title} subtitle={lede} action={actions} />;
   return (
     <div className={`lims-page rcm-page${studio ? " client-studio" : ""}`}>
-      {studio ? null : (
-        <div className="lims-page-header">
-          <div>
-            <p className="lims-eyebrow">Sequence Client</p>
-            <h1>{title}</h1>
-            <p className="lims-page-lede">{lede}</p>
-          </div>
-          {actions ? <div className="rcm-header-actions">{actions}</div> : null}
-        </div>
-      )}
+      {studio ? null : heading}
       {children}
     </div>
   );

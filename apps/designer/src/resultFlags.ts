@@ -23,6 +23,10 @@ export function useResultFlags(): Map<string, ResultFlag> {
   return current;
 }
 
+export function currentResultFlags(): Map<string, ResultFlag> {
+  return new Map(flags);
+}
+
 export function setResultFlag(key: string, flag: ResultFlag | null): void {
   if (flag) flags.set(key, flag);
   else flags.delete(key);

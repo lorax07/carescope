@@ -47,6 +47,11 @@ import { CrmOpportunitiesPage } from "./pages/crm/CrmOpportunitiesPage";
 import { CrmOverviewPage } from "./pages/crm/CrmOverviewPage";
 import { CrmTasksPage } from "./pages/crm/CrmTasksPage";
 import { InsightsChatPage } from "./pages/InsightsChatPage";
+import { MigrationPage } from "./pages/migration/MigrationPages";
+import { ConnectPage } from "./pages/connect/ConnectPages";
+import { WorkflowCreatePage, WorkflowExceptionsPage, WorkflowHistoryPage, WorkflowListPage } from "./pages/connect/WorkflowPages";
+import { WorkflowDesignerPage } from "./pages/connect/WorkflowDesigner";
+import { ReportsWorkspace } from "./pages/reports/ReportsWorkspace";
 import { LibraryPage } from "./pages/LibraryPage";
 import { WorkflowDesignPage } from "./pages/WorkflowDesignPage";
 import { DesignerPage } from "./pages/DesignerPage";
@@ -67,6 +72,16 @@ function ClientIndex() {
   const account = params.get("account");
   if (account) return <Navigate to={`/app/connectivity/clients/${account}`} replace />;
   return <CrmOverviewPage />;
+}
+
+function MigrationRoute() {
+  const { section } = useParams();
+  return <MigrationPage section={section} />;
+}
+
+function ConnectRoute() {
+  const { section } = useParams();
+  return <ConnectPage section={section} />;
 }
 
 function WorkflowRedirect() {
@@ -151,8 +166,21 @@ createRoot(document.getElementById("root")!).render(
           <Route path="billing/capture" element={<BillingPage />} />
           <Route path="billing" element={<BillingIndex />} />
           <Route path="insights" element={<InsightsChatPage />} />
+          <Route path="connect/workflows/new" element={<WorkflowCreatePage />} />
+          <Route path="connect/workflows/history" element={<WorkflowHistoryPage />} />
+          <Route path="connect/workflows/exceptions" element={<WorkflowExceptionsPage />} />
+          <Route path="connect/workflows/:workflowId" element={<WorkflowDesignerPage />} />
+          <Route path="connect/workflows" element={<WorkflowListPage />} />
+          <Route path="connect/:section" element={<ConnectRoute />} />
+          <Route path="connect" element={<ConnectPage />} />
+          <Route path="migration/:section" element={<MigrationRoute />} />
+          <Route path="migration" element={<MigrationPage />} />
           <Route path="resources" element={<LabResourcesPage />} />
           <Route path="resources/:resourceId" element={<LabResourcesPage />} />
+          <Route path="reports/templates/:templateId" element={<ReportsWorkspace />} />
+          <Route path="reports/history/:reportId" element={<ReportsWorkspace />} />
+          <Route path="reports/:section" element={<ReportsWorkspace />} />
+          <Route path="reports" element={<ReportsWorkspace />} />
           <Route path="design" element={<WorkflowDesignPage />} />
           <Route path="workflows" element={<LibraryPage />} />
           <Route path="workflows/:id" element={<DesignerPage />} />

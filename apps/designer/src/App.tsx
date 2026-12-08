@@ -1,4 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { NavIcon } from "./navIcons";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
+import { BookmarkMenu } from "./components/BookmarkMenu";
 import { SettingsDialog } from "./components/SettingsDialog";
 import { NavLink, Outlet, useLocation, useSearchParams } from "react-router-dom";
 import { InstrumentRecordView } from "./components/InstrumentRecordView";
@@ -7,30 +9,73 @@ import { findInstrument } from "./instruments";
 import { labMenuPath, useLabOperations, type LabMenuItem } from "./labOperations";
 import { LAB_RESOURCES, LAB_RESOURCE_ACCESS_EVENT, userCanSeeLabResources } from "./labResourceAccess";
 import { readLimsSession } from "./limsSession";
+import { startConnectAutomation } from "./connectAutomation/runtime";
+import { InstrumentCatalogScreen, InstrumentConnectionScreen } from "./pages/connect/ConnectPages";
+import { MigrationRun } from "./pages/migration/MigrationEngine";
 import { SampleDetailBody } from "./pages/SampleDetailPage";
 import { findSample, getSamples } from "./samples";
 import { SectionTabStrip, SectionTabsProvider, sectionFromPath, useSectionTabs, type PinnedTab } from "./sectionTabs";
-import { CLIENT_CHAPTERS, COMPLIANCE_CHAPTERS, REVENUE_CHAPTERS, chapterForPath } from "./pages/moduleChapters";
+import { CLIENT_CHAPTERS, COMPLIANCE_CHAPTERS, CONNECT_CHAPTERS, MIGRATION_CHAPTERS, REPORT_CHAPTERS, REVENUE_CHAPTERS, chapterForPath, type ModuleChapter } from "./pages/moduleChapters";
 import { INSTRUMENT_CHAPTERS } from "./pages/instruments/InstrumentChrome";
 import { ModuleGlyph, pathToModuleSlug, pathToNavGroup, sectionToModuleSlug, type ModuleSlug } from "./sequenceModules";
 import { findRunSequence, RunSequenceView } from "./testingRuns";
 import { StartTestingWorkflow } from "./components/StartTestingWorkflow";
+import { pulsePriorities, togglePriorityFlyout, usePriorityPanel } from "./priorityPanel";
+import { PriorityFlyout, TopPriorities } from "./pages/crm/TopPriorities";
 
 const NAV = [
-  { to: "/app/design", label: "Workflow design" },
-  { to: "/app/instruments", label: "Sequence Instruments" },
-  { to: "/app/connectivity", label: "Sequence Client" },
+  { to: "/app/design", label: "Workflow Designer" },
+  { to: "/app/connectivity", label: "Sequence CRM" },
   { to: "/app/quality", label: "Sequence Compliance" },
   { to: "/app/billing", label: "Sequence Revenue" },
   { to: "/app/insights", label: "Sequence Insights" },
+  { to: "/app/connect", label: "Sequence Connect" },
+  { to: "/app/migration", label: "Murmur" },
+  { to: "/app/reports", label: "Report Manager" },
 ] as const;
+
+function shortNavLabel(label: string): string {
+  const known: Record<string, string> = {
+    "Operations Overview": "Lab Operations",
+    "Lab Operations": "Lab Operations",
+    "Sequence CRM": "CRM",
+    "Sequence Insights": "Insights",
+    "Sequence Connect": "Connect",
+    Murmur: "Murmur",
+    "Report Manager": "Report Manager",
+    "Sequence Compliance": "Compliance",
+    "Sequence Revenue": "Revenue",
+    "Workflow design": "Workflow Designer",
+    "Workflow Designer": "Workflow Designer",
+    "Lab Resources": "Resources",
+    "Growth Hub": "Growth",
+    "Laboratories & sites": "Sites",
+    "Storage locations": "Storage",
+    "Lots & materials": "Lots",
+    "Shared reference data": "Reference",
+  };
+  return known[label] ?? label;
+}
 
 function nestedNavFor(to: string) {
   if (to === "/app/billing") return REVENUE_CHAPTERS;
   if (to === "/app/connectivity") return CLIENT_CHAPTERS;
   if (to === "/app/instruments") return INSTRUMENT_CHAPTERS;
   if (to === "/app/quality") return COMPLIANCE_CHAPTERS;
+  if (to === "/app/migration") return MIGRATION_CHAPTERS;
+  if (to === "/app/connect") return CONNECT_CHAPTERS;
+  if (to === "/app/reports") return REPORT_CHAPTERS;
   return [];
+}
+
+function chaptersForGroup(group: string): readonly ModuleChapter[] {
+  if (group === "billing") return REVENUE_CHAPTERS;
+  if (group === "instruments") return INSTRUMENT_CHAPTERS;
+  if (group === "quality") return COMPLIANCE_CHAPTERS;
+  if (group === "migration") return MIGRATION_CHAPTERS;
+  if (group === "connect") return CONNECT_CHAPTERS;
+  if (group === "reports") return REPORT_CHAPTERS;
+  return CLIENT_CHAPTERS;
 }
 
 function navGlyph(to: string, fallback: string) {
@@ -51,29 +96,6 @@ type OpenEdge = "left" | "right" | "top";
 const LAUNCHER = 64;
 const EDGE_PAD = 0;
 
-const MAGNET = 168;
-
-function pointerDistances(x: number, y: number, width: number): Record<OpenEdge, number> {
-  return {
-    top: Math.max(0, y),
-    left: Math.max(0, x),
-    right: Math.max(0, width - x),
-  };
-}
-
-function nearestEdge(x: number, y: number, width: number, current: OpenEdge): OpenEdge {
-  const distances = pointerDistances(x, y, width);
-  let edge = current;
-  let best = distances[current];
-  for (const side of ["left", "right", "top"] as const) {
-    if (distances[side] < best - 12) {
-      best = distances[side];
-      edge = side;
-    }
-  }
-  return edge;
-}
-
 function snappedPos(edge: OpenEdge, width: number, dockWidth: number): { x: number; y: number } {
   if (edge === "right") return { x: Math.max(EDGE_PAD, width - EDGE_PAD - dockWidth), y: EDGE_PAD };
   return { x: EDGE_PAD, y: EDGE_PAD };
@@ -87,272 +109,6 @@ function utcOffsetLabel(date: Date): string {
   const minutes = abs % 60;
   if (minutes === 0) return `UTC${sign}${hours}`;
   return `UTC${sign}${hours}:${String(minutes).padStart(2, "0")}`;
-}
-
-function NavIcon({ name }: { name: string }) {
-  const common = {
-    viewBox: "0 0 24 24",
-    width: 16,
-    height: 16,
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 1.8,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-    "aria-hidden": true,
-  };
-  if (name === "overview") {
-    return (
-      <svg {...common}>
-        <rect x="4" y="4" width="7" height="7" rx="1.5" />
-        <rect x="13" y="4" width="7" height="7" rx="1.5" />
-        <rect x="4" y="13" width="7" height="7" rx="1.5" />
-        <rect x="13" y="13" width="7" height="7" rx="1.5" />
-      </svg>
-    );
-  }
-  if (name === "home") {
-    return (
-      <svg {...common}>
-        <path d="M4 11.5 12 5l8 6.5" />
-        <path d="M7 10.5V19h10v-8.5" />
-      </svg>
-    );
-  }
-  if (name === "testing") {
-    return (
-      <svg {...common}>
-        <path d="M9 3h6" />
-        <path d="M10 3v5.5L6.5 18A3.2 3.2 0 0 0 9.4 22h5.2a3.2 3.2 0 0 0 2.9-4L14 8.5V3" />
-      </svg>
-    );
-  }
-  if (name === "review") {
-    return (
-      <svg {...common}>
-        <rect x="6" y="3.5" width="12" height="17" rx="2" />
-        <path d="m9 12 2 2 4-4" />
-      </svg>
-    );
-  }
-  if (name === "release") {
-    return (
-      <svg {...common}>
-        <path d="M4 8h16v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8z" />
-        <path d="M8 8V6a4 4 0 0 1 8 0v2" />
-      </svg>
-    );
-  }
-  if (name === "design") {
-    return (
-      <svg {...common}>
-        <circle cx="6" cy="7" r="2.2" />
-        <circle cx="17" cy="6" r="2.2" />
-        <circle cx="12" cy="17" r="2.2" />
-        <path d="M8 8.2 10.4 15M15.2 7.6 13.4 15" />
-      </svg>
-    );
-  }
-  if (name === "instruments") {
-    return (
-      <svg {...common}>
-        <rect x="4" y="7" width="16" height="10" rx="2" />
-        <path d="M8 7V5h8v2M8 17v2M16 17v2" />
-      </svg>
-    );
-  }
-  if (name === "connectivity") {
-    return (
-      <svg {...common}>
-        <circle cx="8" cy="9" r="2.2" />
-        <circle cx="16" cy="9" r="2.2" />
-        <path d="M4.8 18a3.4 3.4 0 0 1 6.4 0M12.8 18a3.4 3.4 0 0 1 6.4 0" />
-      </svg>
-    );
-  }
-  if (name === "quality") {
-    return (
-      <svg {...common}>
-        <path d="M12 3.5 19 6.5v5.2c0 4.2-2.8 7.2-7 8.8-4.2-1.6-7-4.6-7-8.8V6.5L12 3.5z" />
-      </svg>
-    );
-  }
-  if (name === "billing") {
-    return (
-      <svg {...common}>
-        <rect x="6" y="4" width="12" height="16" rx="1.5" />
-        <path d="M9 9h6M9 12h6M9 15h4" />
-      </svg>
-    );
-  }
-  if (name === "clients") {
-    return (
-      <svg {...common}>
-        <circle cx="9" cy="8" r="2.1" />
-        <circle cx="16" cy="9" r="1.8" />
-        <path d="M4.6 18.5a4.2 4.2 0 0 1 8.4 0M13.2 18.5a3.4 3.4 0 0 1 6.2 0" />
-      </svg>
-    );
-  }
-  if (name === "contacts") {
-    return (
-      <svg {...common}>
-        <circle cx="12" cy="8" r="2.4" />
-        <path d="M6 19a6 6 0 0 1 12 0" />
-      </svg>
-    );
-  }
-  if (name === "activities") {
-    return (
-      <svg {...common}>
-        <circle cx="12" cy="12" r="8" />
-        <path d="M12 8v4.5L15 14" />
-      </svg>
-    );
-  }
-  if (name === "tasks") {
-    return (
-      <svg {...common}>
-        <path d="M8 6h11M8 12h11M8 18h11" />
-        <path d="m4 6 1.2 1.2L7.2 5M4 12l1.2 1.2L7.2 11M4 18l1.2 1.2L7.2 17" />
-      </svg>
-    );
-  }
-  if (name === "opportunities") {
-    return (
-      <svg {...common}>
-        <path d="M5 16 10 10l3 3 6-7" />
-        <path d="M15 6h4v4" />
-      </svg>
-    );
-  }
-  if (name === "health") {
-    return (
-      <svg {...common}>
-        <path d="M12 19s-7-4.4-7-9.2A3.8 3.8 0 0 1 12 7a3.8 3.8 0 0 1 7 2.8C19 14.6 12 19 12 19z" />
-      </svg>
-    );
-  }
-  if (name === "inbox") {
-    return (
-      <svg {...common}>
-        <path d="M4 6h16v12H4z" />
-        <path d="m4 6 8 6 8-6" />
-      </svg>
-    );
-  }
-  if (name === "communications") {
-    return (
-      <svg {...common}>
-        <path d="M5 6h14v9H8l-3 3V6z" />
-      </svg>
-    );
-  }
-  if (name === "issues") {
-    return (
-      <svg {...common}>
-        <circle cx="12" cy="12" r="8" />
-        <path d="M12 8v5M12 16.5h.01" />
-      </svg>
-    );
-  }
-  if (name === "documents") {
-    return (
-      <svg {...common}>
-        <path d="M7 4h7l4 4v12H7V4z" />
-        <path d="M14 4v4h4" />
-      </svg>
-    );
-  }
-  if (name === "analytics") {
-    return (
-      <svg {...common}>
-        <path d="M5 19V10M10 19V5M15 19v-7M20 19V8" />
-      </svg>
-    );
-  }
-  if (name === "claims") {
-    return (
-      <svg {...common}>
-        <rect x="5" y="4" width="14" height="16" rx="1.5" />
-        <path d="M8 9h8M8 13h8M8 17h5" />
-      </svg>
-    );
-  }
-  if (name === "queues") {
-    return (
-      <svg {...common}>
-        <path d="M4 7h16M4 12h16M4 17h10" />
-      </svg>
-    );
-  }
-  if (name === "payments") {
-    return (
-      <svg {...common}>
-        <rect x="3.5" y="6" width="17" height="12" rx="2" />
-        <path d="M3.5 10h17" />
-      </svg>
-    );
-  }
-  if (name === "denials") {
-    return (
-      <svg {...common}>
-        <circle cx="12" cy="12" r="8" />
-        <path d="m9 9 6 6M15 9l-6 6" />
-      </svg>
-    );
-  }
-  if (name === "ar") {
-    return (
-      <svg {...common}>
-        <path d="M5 19 9.5 8h5L19 19M7.2 14h9.6" />
-      </svg>
-    );
-  }
-  if (name === "config" || name === "admin") {
-    return (
-      <svg {...common}>
-        <circle cx="12" cy="12" r="3" />
-        <path d="M12 4.5v2.2M12 17.3v2.2M4.5 12h2.2M17.3 12h2.2M6.4 6.4l1.6 1.6M16 16l1.6 1.6M17.6 6.4 16 8M8 16l-1.6 1.6" />
-      </svg>
-    );
-  }
-  if (name === "events" || name === "deviations" || name === "capa" || name === "audits" || name === "complaints") {
-    return (
-      <svg {...common}>
-        <path d="M12 4.5 20 18H4L12 4.5z" />
-        <path d="M12 10v4M12 16.5h.01" />
-      </svg>
-    );
-  }
-  if (name === "training" || name === "changes" || name === "risks" || name === "equipment" || name === "suppliers" || name === "metrics") {
-    return (
-      <svg {...common}>
-        <rect x="5" y="4" width="14" height="16" rx="2" />
-        <path d="M8 9h8M8 13h8M8 17h5" />
-      </svg>
-    );
-  }
-  if (name === "resources" || name === "patients" || name === "inventory" || name === "sites" || name === "storage" || name === "lots" || name === "reference") {
-    const mark = name === "patients" ? "M12 12a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm0 1.5c-3.2 0-6 1.6-6 3.5v1h12v-1c0-1.9-2.8-3.5-6-3.5z"
-      : name === "inventory" ? "M12 3.5 20 8v8l-8 4.5L4 16V8l8-4.5z"
-      : name === "sites" ? "M4 20h16M6.5 20V9L12 5l5.5 4v11"
-      : name === "storage" ? "M12 20s5.5-4.6 5.5-8.2a5.5 5.5 0 0 0-11 0C6.5 15.4 12 20 12 20z"
-      : name === "lots" ? "M5 7h14M5 12h14M5 17h14"
-      : name === "reference" ? "M7 12a2 2 0 1 0 0 .01M16 7a2 2 0 1 0 0 .01M16 17a2 2 0 1 0 0 .01M9 11l5-3M9 13l5 3"
-      : "M8 8h.01M16 8h.01M8 16h.01M16 16h.01";
-    return (
-      <svg {...common}>
-        <path d={mark} />
-      </svg>
-    );
-  }
-  return (
-    <svg {...common}>
-      <path d="M4 16.5 9 12l3 2.5 6-7" />
-      <path d="M14 7.5h4.5V12" />
-    </svg>
-  );
 }
 
 function ParentMark({ slug, fallback }: { slug: ModuleSlug | null; fallback: string }) {
@@ -383,6 +139,7 @@ function NavCaret({ open, label, onToggle }: { open: boolean; label: string; onT
 
 function ShellNav({
   compact,
+  stacked = false,
   includeNested,
   operationLinks,
   openGroups,
@@ -391,6 +148,7 @@ function ShellNav({
   showResources,
 }: {
   compact: boolean;
+  stacked?: boolean;
   includeNested: boolean;
   operationLinks: LabMenuItem[];
   openGroups: Record<string, boolean>;
@@ -403,6 +161,8 @@ function ShellNav({
   const overviewLink = operationLinks.find((item) => item.view === "overview");
   const coreLinks = operationLinks.filter((item) => item.view !== "overview");
   const groupOpen = (key: string) => openGroups[key] ?? currentGroup === key;
+  const showNested = (key: string) => (stacked || includeNested) && groupOpen(key);
+  const showCaret = stacked || includeNested;
   const moduleActive = (slug: ModuleSlug | null) => Boolean(slug && sectionToModuleSlug(sectionTabs.section) === slug);
 
   function parentClass(slug: ModuleSlug | null, hasChildren: boolean, isActive: boolean) {
@@ -425,13 +185,13 @@ function ShellNav({
               <span className="lims-nav-icon">
                 <ParentMark slug="operations" fallback="overview" />
               </span>
-              {compact ? null : overviewLink.label}
+              {stacked ? <span className="client-rail-label">{shortNavLabel(overviewLink.label)}</span> : compact ? null : overviewLink.label}
             </NavLink>
-            {includeNested && coreLinks.length > 0 ? (
+            {showCaret && coreLinks.length > 0 ? (
               <NavCaret open={groupOpen("operations")} label={overviewLink.label} onToggle={() => onToggleGroup("operations")} />
             ) : null}
           </div>
-          {includeNested && groupOpen("operations") ? (
+          {showNested("operations") && coreLinks.length > 0 ? (
             <div className="lims-nav-children" role="group" aria-label={`${overviewLink.label} pages`}>
               {coreLinks.map((item) => (
                 <NavLink
@@ -445,7 +205,7 @@ function ShellNav({
                   <span className="lims-nav-icon">
                     <NavIcon name={item.view} />
                   </span>
-                  {compact ? null : item.label}
+                  {stacked ? <span className="client-rail-label">{shortNavLabel(item.label)}</span> : compact ? null : item.label}
                 </NavLink>
               ))}
             </div>
@@ -466,13 +226,13 @@ function ShellNav({
               <span className="lims-nav-icon">
                 <NavIcon name="resources" />
               </span>
-              {compact ? null : "Lab Resources"}
+              {stacked ? <span className="client-rail-label">Resources</span> : compact ? null : "Lab Resources"}
             </NavLink>
-            {includeNested ? (
+            {showCaret ? (
               <NavCaret open={groupOpen("resources")} label="Lab Resources" onToggle={() => onToggleGroup("resources")} />
             ) : null}
           </div>
-          {includeNested && groupOpen("resources") ? (
+          {showNested("resources") ? (
             <div className="lims-nav-children" role="group" aria-label="Lab Resources pages">
               {LAB_RESOURCES.map((item) => (
                 <NavLink
@@ -486,7 +246,7 @@ function ShellNav({
                   <span className="lims-nav-icon">
                     <NavIcon name={item.id} />
                   </span>
-                  {compact ? null : item.label}
+                  {stacked ? <span className="client-rail-label">{shortNavLabel(item.label)}</span> : compact ? null : item.label}
                 </NavLink>
               ))}
             </div>
@@ -497,7 +257,7 @@ function ShellNav({
         const nested = nestedNavFor(item.to);
         const section = sectionFromPath(item.to);
         const slug = pathToModuleSlug(item.to);
-        const group = item.to === "/app/billing" ? "billing" : item.to === "/app/connectivity" ? "connectivity" : item.to === "/app/instruments" ? "instruments" : item.to === "/app/quality" ? "quality" : null;
+        const group = item.to === "/app/billing" ? "billing" : item.to === "/app/connectivity" ? "connectivity" : item.to === "/app/quality" ? "quality" : item.to === "/app/migration" ? "migration" : item.to === "/app/connect" ? "connect" : item.to === "/app/reports" ? "reports" : null;
         const hasChildren = nested.length > 0;
         const open = Boolean(group && groupOpen(group));
         return (
@@ -514,11 +274,11 @@ function ShellNav({
                 <span className="lims-nav-icon">
                   <ParentMark slug={slug} fallback={section} />
                 </span>
-                {compact ? null : item.label}
+                {stacked ? <span className="client-rail-label">{shortNavLabel(item.label)}</span> : compact ? null : item.label}
               </NavLink>
-              {includeNested && hasChildren && group ? <NavCaret open={open} label={item.label} onToggle={() => onToggleGroup(group)} /> : null}
+              {showCaret && hasChildren && group ? <NavCaret open={open} label={item.label} onToggle={() => onToggleGroup(group)} /> : null}
             </div>
-            {includeNested && open ? (
+            {hasChildren && group && showNested(group) ? (
               <div className="lims-nav-children" role="group" aria-label={`${item.label} pages`}>
                 {nested.map((sub) => (
                   <NavLink
@@ -529,7 +289,7 @@ function ShellNav({
                     aria-label={compact ? sub.label : undefined}
                     onClick={() => sectionTabs.showSection(section)}
                     className={() => {
-                      const chapters = group === "billing" ? REVENUE_CHAPTERS : group === "instruments" ? INSTRUMENT_CHAPTERS : group === "quality" ? COMPLIANCE_CHAPTERS : CLIENT_CHAPTERS;
+                      const chapters = chaptersForGroup(group);
                       const on = chapterForPath(chapters, pathname)?.id === sub.id;
                       return `lims-nav-item is-core-child${on ? " active" : ""}`;
                     }}
@@ -537,7 +297,7 @@ function ShellNav({
                     <span className="lims-nav-icon">
                       <NavIcon name={navGlyph(sub.to, section)} />
                     </span>
-                    {compact ? null : sub.label}
+                    {stacked ? <span className="client-rail-label">{shortNavLabel(sub.label)}</span> : compact ? null : sub.label}
                   </NavLink>
                 ))}
               </div>
@@ -554,12 +314,15 @@ function workspaceTabLabel(section: string, menu: { view: string; label: string 
   return (
     menu.find((item) => item.view === section)?.label ??
     {
-      design: "Workflow design",
-      connectivity: "Sequence Client",
+      design: "Workflow Designer",
+      connectivity: "Sequence CRM",
       quality: "Sequence Compliance",
       billing: "Sequence Revenue",
       insights: "Sequence Insights",
+      migration: "Murmur",
+      connect: "Sequence Connect",
       resources: "Lab Resources",
+      reports: "Report Manager",
     }[section] ??
     "Workspace"
   );
@@ -576,6 +339,15 @@ function PinnedScreen({ tab }: { tab: PinnedTab }) {
   }
   if (tab.kind === "testing") {
     return <div className="lims-page"><section className="lims-panel"><StartTestingWorkflow pool={getSamples().filter((sample) => sample.status === "testing" || sample.status === "received" || sample.status === "accessioning" || sample.status === "processing")} /></section></div>;
+  }
+  if (tab.kind === "instrument-catalog") {
+    return <div className="lims-page"><InstrumentCatalogScreen /></div>;
+  }
+  if (tab.kind === "instrument-connection") {
+    return <div className="lims-page"><InstrumentConnectionScreen recordId={tab.recordId} /></div>;
+  }
+  if (tab.kind === "migration-run") {
+    return <div className="lims-page"><MigrationRun templateId={tab.recordId} /></div>;
   }
   const instrument = findInstrument(tab.recordId);
   if (!instrument) return null;
@@ -599,6 +371,7 @@ export function AppShell() {
 
 function AppFrame() {
   const location = useLocation();
+  const clientModule = location.pathname.startsWith("/app/connectivity");
   const [searchParams, setSearchParams] = useSearchParams();
   const workspaceRef = useRef<HTMLDivElement>(null);
   const [dockWidth, setDockWidth] = useState(440);
@@ -608,6 +381,7 @@ function AppFrame() {
   );
   const lims = readLimsSession();
   const [showResources, setShowResources] = useState(() => userCanSeeLabResources(lims?.labId, lims?.userId));
+  useEffect(() => startConnectAutomation(), []);
   useEffect(() => {
     const sync = () => {
       const session = readLimsSession();
@@ -622,15 +396,15 @@ function AppFrame() {
   }, []);
   const labOps = useLabOperations();
   const sectionTabs = useSectionTabs();
-  const [infraOpen, setInfraOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [navOpen, setNavOpen] = useState(false);
+  const priorityPanel = usePriorityPanel();
+  const [navOpen] = useState(false);
   const currentGroup = pathToNavGroup(location.pathname);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
   const [navPos, setNavPos] = useState({ x: EDGE_PAD, y: EDGE_PAD });
-  const [openEdge, setOpenEdge] = useState<OpenEdge>("left");
+  const [openEdge] = useState<OpenEdge>("left");
   const [docked, setDocked] = useState(true);
-  const [dragging, setDragging] = useState(false);
+  const [dragging] = useState(false);
   const [settling, setSettling] = useState(false);
   const [nearEdge, setNearEdge] = useState(false);
   const navPosRef = useRef(navPos);
@@ -714,7 +488,7 @@ function AppFrame() {
         ? current
         : next,
     );
-  }, [navOpen, navPos, edge, viewport, infraOpen, dragging, settling, docked, dockTick]);
+  }, [navOpen, navPos, edge, viewport, dragging, settling, docked, dockTick]);
 
   useLayoutEffect(() => {
     const measure = () => {
@@ -741,7 +515,7 @@ function AppFrame() {
     measure();
     const timer = window.setTimeout(measure, 340);
     return () => window.clearTimeout(timer);
-  }, [navOpen, edge, viewport, infraOpen, dragging, settling, docked, dockTick]);
+  }, [navOpen, edge, viewport, dragging, settling, docked, dockTick]);
 
   useLayoutEffect(() => {
     if (!docked || dragging || settling) return;
@@ -764,47 +538,6 @@ function AppFrame() {
     }, 480);
   }
 
-  function finishDrag(pointer: { x: number; y: number }) {
-    setDragging(false);
-    draggingRef.current = false;
-    const dockBox = dockRef.current?.getBoundingClientRect();
-    const dockWidth = dockBox?.width ?? LAUNCHER;
-    const candidate = nearestEdge(pointer.x, pointer.y, window.innerWidth, openEdgeRef.current);
-    const gap = pointerDistances(pointer.x, pointer.y, window.innerWidth)[candidate];
-    if (gap > MAGNET) {
-      window.clearTimeout(settleTimer.current);
-      setDocked(false);
-      setSettling(false);
-      setNearEdge(false);
-      return;
-    }
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setSettling(!reduce);
-    setOpenEdge(candidate);
-    openEdgeRef.current = candidate;
-    const seat = () => {
-      const measured = dockRef.current?.offsetWidth ?? dockWidth;
-      const next = snappedPos(candidate, window.innerWidth, measured);
-      const current = navPosRef.current;
-      if (reduce || (Math.abs(next.x - current.x) < 1 && Math.abs(next.y - current.y) < 1)) {
-        navPosRef.current = next;
-        setNavPos(next);
-        setSettling(false);
-        setDocked(true);
-        setNearEdge(false);
-        return;
-      }
-      navPosRef.current = next;
-      setNavPos(next);
-      armDocked();
-    };
-    if (reduce) {
-      seat();
-      return;
-    }
-    requestAnimationFrame(() => requestAnimationFrame(seat));
-  }
-
   function returnToLastEdge() {
     const side = openEdgeRef.current;
     const measured = dockRef.current?.offsetWidth ?? LAUNCHER;
@@ -824,76 +557,6 @@ function AppFrame() {
     navPosRef.current = next;
     setNavPos(next);
     armDocked();
-  }
-
-  function beginNavDrag(event: ReactPointerEvent<HTMLElement>, options?: { toggle?: boolean }) {
-    if (event.button !== 0) return;
-    const target = event.target as HTMLElement;
-    if (!target.closest("a")) event.preventDefault();
-    const startX = event.clientX;
-    const startY = event.clientY;
-    const origin = navPosRef.current;
-    let moved = false;
-    let pointerX = startX;
-    let pointerY = startY;
-    function move(ev: { clientX: number; clientY: number }) {
-      pointerX = ev.clientX;
-      pointerY = ev.clientY;
-      const dx = ev.clientX - startX;
-      const dy = ev.clientY - startY;
-      if (!moved) {
-        if (Math.hypot(dx, dy) <= 4) return;
-        moved = true;
-        window.clearTimeout(settleTimer.current);
-        draggingRef.current = true;
-        setDragging(true);
-        setDocked(false);
-        setSettling(false);
-      }
-      const bounds = dockRef.current?.getBoundingClientRect();
-      const limitX = window.innerWidth - Math.ceil(bounds?.width ?? LAUNCHER) - 8;
-      const limitY = window.innerHeight - Math.ceil(bounds?.height ?? LAUNCHER) - 8;
-      const x = Math.min(Math.max(0, origin.x + dx), Math.max(0, limitX));
-      const y = Math.min(Math.max(0, origin.y + dy), Math.max(0, limitY));
-      const next = { x, y };
-      navPosRef.current = next;
-      const candidate = nearestEdge(ev.clientX, ev.clientY, window.innerWidth, openEdgeRef.current);
-      const gap = pointerDistances(ev.clientX, ev.clientY, window.innerWidth)[candidate];
-      setNearEdge(gap <= MAGNET);
-      setNavPos(next);
-    }
-    function up() {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("mousemove", move);
-      window.removeEventListener("pointerup", up);
-      window.removeEventListener("mouseup", up);
-      if (!moved) {
-        draggingRef.current = false;
-        setDragging(false);
-        if (options?.toggle) setNavOpen((open) => !open);
-        return;
-      }
-      suppressClick.current = true;
-      window.getSelection()?.removeAllRanges();
-      finishDrag({ x: pointerX, y: pointerY });
-    }
-    window.addEventListener("pointermove", move);
-    window.addEventListener("mousemove", move);
-    window.addEventListener("pointerup", up);
-    window.addEventListener("mouseup", up);
-  }
-
-  function onMenuPointerDown(event: ReactPointerEvent<HTMLElement>) {
-    const target = event.target as HTMLElement;
-    if (target.closest("a, input, select, textarea")) return;
-    if (target.closest("button") && !target.closest(".sequence-wordmark")) return;
-    beginNavDrag(event, { toggle: true });
-  }
-
-  function onRailPointerDown(event: ReactPointerEvent<HTMLElement>) {
-    const target = event.target as HTMLElement;
-    if (target.closest(".lims-rail-user, .lims-nav-caret")) return;
-    beginNavDrag(event, { toggle: Boolean(target.closest(".lims-rail-logo")) });
   }
 
   function toggleNavGroup(key: string) {
@@ -927,66 +590,9 @@ function AppFrame() {
 
   const operationLinks = labOps.menu.filter((item) => item.enabled && item.label.trim());
 
-  const labEnvironment = (
-        <div className="lims-site-block">
-          <div className="lims-site">
-            <span className="lims-site-dot" />
-            <span className="lims-site-name">
-              {lims ? `${lims.labName} · ${lims.envLabel}` : "North Lab · Production"}
-            </span>
-            {lims ? (
-              <button
-                type="button"
-                className="lims-site-expand"
-                aria-expanded={infraOpen}
-                aria-label="Backend infrastructure"
-                onClick={() => setInfraOpen((open) => !open)}
-              >
-                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                  <path
-                    d={infraOpen ? "M4 10l4-4 4 4" : "M4 6l4 4 4-4"}
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </button>
-            ) : null}
-          </div>
-          {lims && infraOpen ? (
-            <dl className="lims-infra">
-              <div>
-                <dt>Connection speed</dt>
-                <dd>{lims.connectionSpeed || "18 ms"}</dd>
-              </div>
-              <div>
-                <dt>Database</dt>
-                <dd>
-                  <code>{lims.databaseName || "cs_apex_diagnostics_dev1"}</code>
-                </dd>
-              </div>
-              <div>
-                <dt>Error log</dt>
-                <dd>{lims.errorLog || "Clear"}</dd>
-              </div>
-              <div>
-                <dt>Last backup</dt>
-                <dd>
-                  {lims.lastBackup
-                    ? new Date(lims.lastBackup).toLocaleString()
-                    : new Date("2026-09-23T02:15:00.000Z").toLocaleString()}
-                </dd>
-              </div>
-            </dl>
-          ) : null}
-        </div>
-  );
-
   return (
     <div
-      className={`lims-shell is-${edge}${navOpen ? " is-nav-open" : ""}${dragging ? " is-nav-dragging" : ""}`}
+      className={`lims-shell is-app-rail is-${edge}${navOpen ? " is-nav-open" : ""}${dragging ? " is-nav-dragging" : ""}${clientModule ? " is-client" : ""}`}
       style={
         {
           "--nav-left": `${insets.left}px`,
@@ -1016,12 +622,15 @@ function AppFrame() {
           setNearEdge(false);
         }}
       >
-        {navOpen ? null : (
-          <div className="lims-icon-rail" onPointerDown={onRailPointerDown}>
+        <div className="lims-icon-rail" inert={navOpen ? true : undefined}>
+            <div className="client-rail-logo">
+              <img src="/sequence-logo-light.png" alt="Sequence" />
+            </div>
             <nav className="lims-nav" aria-label="LIMS modules">
               <ShellNav
                 compact
-                includeNested={edge !== "top"}
+                stacked
+                includeNested={false}
                 operationLinks={operationLinks}
                 openGroups={openGroups}
                 currentGroup={currentGroup}
@@ -1030,17 +639,17 @@ function AppFrame() {
               />
             </nav>
             <button type="button" className="lims-rail-user" aria-label={`Settings for ${signedInName}`} title={signedInName} onClick={() => setSettingsOpen(true)}>
-              {railInitials}
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" strokeWidth="1.7" />
+                <path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M18 6l-1.6 1.6M7.6 16.4 6 18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+              </svg>
+              <span>Settings</span>
             </button>
           </div>
-        )}
-      {navOpen ? (
-      <aside className="lims-sidebar" onPointerDown={onMenuPointerDown}>
-        {edge === "top" ? null : (
-        <div className="lims-menu-brand">
-        {labEnvironment}
+      <aside className="lims-sidebar" inert={!navOpen ? true : undefined}>
+        <div className="client-rail-logo">
+          <img src="/sequence-logo-light.png" alt="Sequence" />
         </div>
-        )}
 
         <nav className="lims-nav" aria-label="LIMS modules">
           <ShellNav
@@ -1077,53 +686,53 @@ function AppFrame() {
           </div>
         </div>
       </aside>
-      ) : null}
       </div>
 
-      <header className="lims-topbar" ref={headerRef}>
-        <div className="lims-topbar-brand" ref={brandRef}>
-        <button
-          ref={logoRef}
-          type="button"
-          className="sequence-nav-toggle"
-          aria-expanded={navOpen}
-          aria-label={navOpen ? "Minimize navigation" : "Expand navigation"}
-          onPointerDown={(event) => {
-            event.stopPropagation();
-            beginNavDrag(event, { toggle: true });
-          }}
-        >
-          <span className="sequence-nav-wordmark" aria-hidden="true"><img src="/sequence-logo.png" alt="" /></span>
-          <span className="sequence-stage-mark" aria-hidden="true"><img src="/sequence-q.png" alt="" /></span>
-        </button>
-        {edge === "top" ? <div className="lims-topbar-site">{labEnvironment}</div> : null}
-        </div>
-        <div className="lims-topbar-nav-slot" aria-hidden="true" />
-        <div className="lims-search">
-          <input
-            type="search"
-            placeholder="Search accession, order, client…"
-            aria-label="Search laboratory records"
-          />
-        </div>
-        <div className="lims-topbar-meta">
-          <time className="lims-chip" dateTime={now.toISOString()}>
-            {signedInName} · {now.toLocaleString()}
-          </time>
-          <span className="lims-chip muted">{utcOffsetLabel(now)}</span>
+      <header className="lims-topbar client-topbar" ref={headerRef}>
+        <label className="client-search-pill">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" strokeWidth="1.7" /><path d="m16 16 4 4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>
+          <input type="search" aria-label="Search laboratory records" placeholder="Search accession, order, client…" />
+        </label>
+        <div className="client-top-actions">
+          <BookmarkMenu userId={lims?.userId || lims?.username || "M. Chen"} />
+          <button
+            type="button"
+            data-priority-bell=""
+            aria-label="Top priorities"
+            aria-expanded={priorityPanel.open}
+            aria-controls="top-priorities-flyout"
+            className={priorityPanel.open ? "is-open" : undefined}
+            onClick={() => {
+              const slot = document.querySelector("[data-priorities-slot]");
+              if (priorityPanel.pinned && slot) {
+                slot.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                pulsePriorities();
+                return;
+              }
+              togglePriorityFlyout();
+            }}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V10a6 6 0 1 1 12 0v6l1.4 2H4.6L6 16Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" /><path d="M10 19a2 2 0 0 0 4 0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>
+            <i />
+          </button>
+          <button type="button" className="client-avatar" aria-label={`Account for ${signedInName}`} onClick={() => setSettingsOpen(true)}>
+            {railInitials}
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 4.4 6 8l3.8-3.6" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
+          </button>
+          <span className="client-top-zone">{utcOffsetLabel(now)}</span>
         </div>
       </header>
 
       <div className="lims-main">
         <div
           ref={workspaceRef}
-          className={`lims-workspace${sectionTabs.presentation === "tab" && sectionTabs.activeId ? " has-dock" : ""}${sectionTabs.presentation === "screen" && sectionTabs.activeId ? " is-screen" : ""}${resizingDock ? " is-resizing" : ""}`}
+          className={`lims-workspace${sectionTabs.presentation === "tab" && sectionTabs.activeId ? " has-dock" : ""}${sectionTabs.presentation === "screen" && sectionTabs.activeId ? " is-screen" : ""}${resizingDock ? " is-resizing" : ""}${priorityPanel.pinned ? " is-priorities-pinned" : ""}`}
           style={{ "--screen-dock-width": `${dockWidth}px` } as CSSProperties}
         >
           {sectionTabs.presentation === "screen" && sectionTabs.activeId ? (
             <div className="lims-content">
               <div className="lims-page screen-view-page">
-                <SectionTabStrip mainLabel={workspaceTabLabel(sectionTabs.section, labOps.menu)} />
+                <SectionTabStrip mainLabel={location.pathname.startsWith("/app/connect/instruments") ? "Instruments" : location.pathname.startsWith("/app/migration") ? "Migration Engine" : workspaceTabLabel(sectionTabs.section, labOps.menu)} />
                 <div className="screen-view-body">
                   {sectionTabs.tabs
                     .filter((tab) => tab.id === sectionTabs.activeId)
@@ -1138,7 +747,12 @@ function AppFrame() {
               <Outlet />
             </div>
           )}
-          {sectionTabs.presentation === "tab"
+          {priorityPanel.pinned ? (
+            <aside className="app-priorities-rail" aria-label="Top priorities">
+              <TopPriorities />
+            </aside>
+          ) : null}
+          {sectionTabs.presentation === "tab" && !location.pathname.startsWith("/app/connect/instruments") && !location.pathname.startsWith("/app/migration")
             ? sectionTabs.tabs
             .filter((tab) => tab.id === sectionTabs.activeId)
             .map((tab) => (
@@ -1202,6 +816,7 @@ function AppFrame() {
         </div>
       </div>
 
+      <PriorityFlyout />
       <SandboxSignupModal open={signupOpen} onClose={closeSignup} />
       {settingsOpen ? <SettingsDialog onClose={() => setSettingsOpen(false)} /> : null}
     </div>

@@ -1,5 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
+import { ModuleHeader } from "./ModuleHeader";
 import { Link, useSearchParams } from "react-router-dom";
+import { buttonFormat1 } from "../buttonFormat1";
 import { pinState, useReviewerPin, verifyReviewerPin } from "../reviewerPin";
 import { STATUS_LABEL, useSamples } from "../samples";
 import {
@@ -577,15 +579,10 @@ export function QualityPage() {
 
   return (
     <div className="lims-page">
-      <div className="lims-page-header">
-        <div>
-          <p className="lims-eyebrow">This is a quality and Compliance module</p>
-          <h1>Sequence Compliance</h1>
-          <p className="lims-page-lede">
-            Deviations, CAPA, change control, and documents move through signed steps. The audit trail keeps every signature and every rejected attempt.
-          </p>
-        </div>
-      </div>
+      <ModuleHeader
+        title="Sequence Compliance"
+        subtitle="Deviations, CAPA, change control, and documents move through signed steps. The audit trail keeps every signature and every rejected attempt."
+      />
       {pin !== "active" ? (
         <p className="quality-error quality-pin">Electronic signatures need a reviewer PIN. Open Settings and set one. A PIN lasts 90 days.</p>
       ) : null}
@@ -613,7 +610,7 @@ export function QualityPage() {
       </div>
       <div className="quality-types" role="tablist" aria-label="Compliance workflows">
         {TYPES.map((item) => (
-          <button key={item.id} type="button" role="tab" aria-selected={item.id === type} className={`btn${item.id === type ? " is-on" : ""}`} onClick={() => openType(item.id)}>
+          <button key={item.id} type="button" role="tab" aria-selected={item.id === type} className={`btn ${buttonFormat1(item.id === type)}`} onClick={() => openType(item.id)}>
             {item.label}
           </button>
         ))}
@@ -716,7 +713,7 @@ function Workflow<T extends { id: string; title: string; status: string }>({
             type="button"
             role="tab"
             aria-selected={item.id === stage}
-            className={`btn${item.id === stage ? " is-on" : ""}`}
+            className={`btn ${buttonFormat1(item.id === stage)}`}
             onClick={() => {
               const first = records.find((record) => record.status === item.id);
               onSelect(first?.id ?? "", item.id);

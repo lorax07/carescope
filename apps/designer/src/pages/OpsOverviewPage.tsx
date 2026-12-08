@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { labMenuPath, useLabOperations } from "../labOperations";
+import { ModuleHeader } from "./ModuleHeader";
 import { isOnHold, useSamples } from "../samples";
 
 const WEEK = {
@@ -11,7 +12,7 @@ const WEEK = {
 export function OpsOverviewPage() {
   const { menu } = useLabOperations();
   const samples = useSamples();
-  const title = menu.find((item) => item.view === "overview")?.label || "Operations Overview";
+  const title = menu.find((item) => item.view === "overview")?.label || "Lab Operations";
   const open = samples.filter((sample) => sample.status !== "released");
   const stat = open.filter((sample) => sample.priority === "STAT");
   const hold = open.filter((sample) => isOnHold(sample));
@@ -29,18 +30,11 @@ export function OpsOverviewPage() {
 
   return (
     <div className="lims-page">
-      <div className="lims-page-header">
-        <div>
-          <p className="lims-eyebrow">Sequence Operations</p>
-          <h1>{title}</h1>
-          <p className="lims-page-lede">
-            Shift view of the queue, turnaround, and what is stuck. Sample work stays on Home.
-          </p>
-        </div>
-        <Link className="btn btn-primary" to={labMenuPath("home")}>
-          Open sample work
-        </Link>
-      </div>
+      <ModuleHeader
+        title={title}
+        subtitle="Shift view of the queue, turnaround, and what is stuck. Sample work stays on Home."
+        action={<Link className="btn btn-primary" to={labMenuPath("home")}>Open sample work</Link>}
+      />
 
       <div className="lims-kpi-row">
         <div className="lims-kpi">

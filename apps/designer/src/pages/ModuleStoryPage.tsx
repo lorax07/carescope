@@ -34,7 +34,7 @@ export function ModuleStoryPage() {
             <Link to={module.appPath} className="lp-btn lp-btn-demo">
               Open this module
             </Link>
-            <Link to="/app?signup=1" className="lp-nav-text">
+            <Link to="/app" className="lp-nav-text">
               Try free for 30 days
             </Link>
           </div>

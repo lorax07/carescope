@@ -4,6 +4,7 @@ import { SectionTabStrip, useSectionTabs } from "../sectionTabs";
 import { InstrumentRecordView } from "../components/InstrumentRecordView";
 import { addInstrument, findInstrument, useInstruments, type InstrumentRecord } from "../instruments";
 import { InstrumentChrome } from "./instruments/InstrumentChrome";
+import { ModuleHeader } from "./ModuleHeader";
 import { InstrumentApiNote } from "./instruments/InstrumentWork";
 
 const STEPS = ["Identity", "Interface", "Place"] as const;
@@ -173,7 +174,7 @@ export function InstrumentRecordPage() {
   if (!instrument) {
     return (
       <div className="lims-page">
-        <h1>Instrument not found</h1>
+        <ModuleHeader name="instruments" title="Instrument not found" subtitle="That instrument is not in this laboratory." />
       </div>
     );
   }

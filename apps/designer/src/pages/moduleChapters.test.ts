@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CLIENT_CHAPTERS, COMPLIANCE_CHAPTERS, REVENUE_CHAPTERS, chapterForPath } from "./moduleChapters";
+import { CLIENT_CHAPTERS, COMPLIANCE_CHAPTERS, CONNECT_CHAPTERS, REPORT_CHAPTERS, REVENUE_CHAPTERS, chapterForPath } from "./moduleChapters";
 
 describe("client and revenue chapters", () => {
   it("keeps revenue to four work areas and adds Inbox beside the client areas", () => {
@@ -10,7 +10,7 @@ describe("client and revenue chapters", () => {
   });
 
   it("places client pages in the area an account manager would open", () => {
-    expect(CLIENT_CHAPTERS.map((chapter) => chapter.label)).toEqual(["Client", "Tasks", "Projects", "Growth Hub", "Inbox"]);
+    expect(CLIENT_CHAPTERS.map((chapter) => chapter.label)).toEqual(["Accounts", "Cases", "Marketing", "Growth Hub", "Inbox"]);
     expect(chapterForPath(CLIENT_CHAPTERS, "/app/connectivity/clients/acc-helix")?.id).toBe("client");
     expect(chapterForPath(CLIENT_CHAPTERS, "/app/connectivity/contacts")?.id).toBe("client");
     expect(chapterForPath(CLIENT_CHAPTERS, "/app/connectivity/documents")?.id).toBe("client");
@@ -50,5 +50,22 @@ describe("client and revenue chapters", () => {
     expect(chapterForPath(COMPLIANCE_CHAPTERS, "/app/quality/deviations")?.id).toBe("deviations");
     expect(chapterForPath(COMPLIANCE_CHAPTERS, "/app/quality/capa/CAPA-015")?.id).toBe("capa");
     expect(chapterForPath(COMPLIANCE_CHAPTERS, "/app/quality/admin")).toBeNull();
+  });
+
+  it("keeps connect messages inside the interfaces submodule", () => {
+    expect(CONNECT_CHAPTERS.map((chapter) => chapter.label)).toEqual(["EHR Integration", "Instrument Manager", "App connectors"]);
+    expect(chapterForPath(CONNECT_CHAPTERS, "/app/connect/messages")?.id).toBe("interfaces");
+    expect(chapterForPath(CONNECT_CHAPTERS, "/app/connect/mapping")?.id).toBe("interfaces");
+    expect(chapterForPath(CONNECT_CHAPTERS, "/app/connect/failures")?.id).toBe("interfaces");
+    expect(chapterForPath(CONNECT_CHAPTERS, "/app/connect/configure")?.id).toBe("interfaces");
+    expect(chapterForPath(CONNECT_CHAPTERS, "/app/connect/instruments")?.id).toBe("instruments");
+    expect(chapterForPath(CONNECT_CHAPTERS, "/app/connect/apps")?.id).toBe("apps");
+  });
+
+  it("places report pages under Report Manager", () => {
+    expect(REPORT_CHAPTERS.map((chapter) => chapter.label)).toEqual(["Dashboard", "Templates", "Delivery", "Rules", "Queue", "History", "Administration"]);
+    expect(chapterForPath(REPORT_CHAPTERS, "/app/reports")?.id).toBe("dashboard");
+    expect(chapterForPath(REPORT_CHAPTERS, "/app/reports/templates/TPL-0001")?.id).toBe("templates");
+    expect(chapterForPath(REPORT_CHAPTERS, "/app/reports/history/RPT-0001")?.id).toBe("history");
   });
 });

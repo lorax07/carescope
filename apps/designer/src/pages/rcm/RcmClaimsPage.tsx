@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useRcm, type ClaimWorkflow } from "../../rcm";
 import { WORKFLOW_LABEL } from "../../rcm/types";
+import { ModuleHeader } from "../ModuleHeader";
 import { RcmShell } from "./RcmShell";
 import { RevenueAssist, RevenueClaimTable, claimMatches, type ClaimFilter } from "./revenueStudio";
 
@@ -16,23 +17,21 @@ export function RcmClaimsPage() {
   const { claims, actor } = useRcm();
   const [params] = useSearchParams();
   const workflow = params.get("workflow") || "";
-  const [filter, setFilter] = useState<ClaimFilter>(filterForWorkflow(workflow));
+  const [filters, setFilters] = useState<string[]>([filterForWorkflow(workflow)]);
   const [query, setQuery] = useState(params.get("q") || "");
   const rows = workflow && workflow in WORKFLOW_LABEL ? claims.filter((claim) => claim.workflow === (workflow as ClaimWorkflow)) : claims;
 
   return (
     <RcmShell studio title="Claims" lede="Every claim moving through capture, scrubbing, submission, payment, and denial.">
+      <ModuleHeader name="claims" title="Claims" subtitle="Every claim moving through capture, scrubbing, submission, payment, and denial." />
       <div className="client-home">
         <div className="client-home-main">
-          <header className="client-board-head">
-            <h1>Claims</h1>
-          </header>
           <div className="client-board-links">
             <Link to="/app/billing/capture">Charge capture</Link>
             <Link to="/app/billing/queues">Exceptions</Link>
             <Link to="/app/billing/denials">Denials</Link>
           </div>
-          <RevenueClaimTable scroll rows={rows} filter={workflow && workflow in WORKFLOW_LABEL ? "all" : filter} onFilter={setFilter} query={query} onQuery={setQuery} />
+          <RevenueClaimTable scroll rows={rows} filters={workflow && workflow in WORKFLOW_LABEL ? [] : filters} onFilter={setFilters} query={query} onQuery={setQuery} />
           {workflow && workflow in WORKFLOW_LABEL ? <p className="client-empty">Showing {WORKFLOW_LABEL[workflow as ClaimWorkflow]} claims. {rows.filter((row) => claimMatches(row, "all")).length} in this workflow.</p> : null}
         </div>
         <aside className="client-home-side">

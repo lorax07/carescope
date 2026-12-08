@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import { Filter01 } from "../../components/Filter01";
 import { crmCanWrite, logCommunication, useCrm, type CommunicationKind } from "../../crm";
 import { ClientAvatar } from "./clientStudio";
-import { CrmShell } from "./CrmShell";
+import { InboxChannelMark } from "./InboxChannelMark";
+import { CrmModuleTitle, CrmShell } from "./CrmShell";
+import { CrmAccountLink } from "./CrmRecordStrip";
 import {
   attachmentNote,
   buildInboxThreads,
@@ -46,7 +49,7 @@ export function CrmInboxPage() {
   const canWrite = crmCanWrite();
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState("");
-  const [platform, setPlatform] = useState<(typeof PLATFORMS)[number]["id"]>("all");
+  const [platforms, setPlatforms] = useState<CommunicationKind[]>([]);
   const [draft, setDraft] = useState("");
   const [summary, setSummary] = useState("");
   const [starred, setStarred] = useState<string[]>(["acc-helix:m.brooks@helix.example", "acc-northwind:c.ibarra@northwind.example"]);
@@ -63,6 +66,8 @@ export function CrmInboxPage() {
           name: contact.name,
           accountName: contact.accountName,
           role: contact.role,
+          email: contact.email,
+          phone: contact.phone,
         })),
         accounts.map((account) => ({
           id: account.id,
@@ -74,7 +79,7 @@ export function CrmInboxPage() {
       ),
     [accounts, contacts, overlay.communications],
   );
-  const visible = threads.filter((thread) => threadMatches(thread, query, platform));
+  const visible = threads.filter((thread) => threadMatches(thread, query, platforms));
   const requested = params.get("contact") || "";
   const selected = visible.find((thread) => thread.contactId === requested) ?? visible[0] ?? null;
 
@@ -122,15 +127,21 @@ export function CrmInboxPage() {
   const ordered = [...visible].sort((a, b) => Number(pinned.includes(b.contactId)) - Number(pinned.includes(a.contactId)));
 
   return (
-    <CrmShell studio title="Inbox" lede="Messages with the people on Sequence Client accounts.">
+    <CrmShell studio title="Inbox" lede="Messages with the people on Sequence CRM accounts.">
       <div className="inbox">
+        <div className="client-overview-head">
+          <CrmModuleTitle title="Inbox" subtitle="Messages with the people on Sequence CRM accounts." />
+        </div>
         <section className="inbox-thread" aria-label={selected ? `Conversation with ${selected.name}` : "Conversation"}>
           {selected ? (
             <>
               <header className="inbox-thread-head">
                 <ClientAvatar name={selected.name} size={44} />
                 <div>
-                  <b>{selected.name}</b>
+                  <b>
+                    {selected.name}
+                    <InboxChannelMark channel={selected.channel} reach={selected.reach} />
+                  </b>
                   <small>
                     {selected.industry} | Local time: {now.toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })}
                   </small>
@@ -211,9 +222,9 @@ export function CrmInboxPage() {
                 </button>
               </form>
               <p className="inbox-footnote">
-                <Link to={`/app/connectivity/clients/${selected.accountId}`}>{selected.accountName}</Link>
+                <CrmAccountLink accountId={selected.accountId} title={selected.accountName}>{selected.accountName}</CrmAccountLink>
                 {" · "}
-                {selected.role}. Replies are saved on the Sequence Client account.
+                {selected.role}. Replies are saved on the Sequence CRM account.
               </p>
             </>
           ) : (
@@ -221,6 +232,7 @@ export function CrmInboxPage() {
           )}
         </section>
 
+        <div className="inbox-side">
         <section className="inbox-list" aria-label="All messages">
           <header>
             <h1>All messages</h1>
@@ -228,16 +240,15 @@ export function CrmInboxPage() {
               <span className="sr-only">Search messages</span>
               <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search" aria-label="Search messages" />
             </label>
-            <label>
-              <span className="sr-only">Platform</span>
-              <select value={platform} aria-label="All Platforms" onChange={(event) => setPlatform(event.target.value as (typeof PLATFORMS)[number]["id"])}>
-                {PLATFORMS.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <Filter01
+              className="is-inline"
+              label="Messages"
+              options={PLATFORMS.filter((item) => item.id !== "all").map((item) => ({ id: item.id, label: item.label, category: "Channel" }))}
+              selected={platforms}
+              onChange={(ids) => setPlatforms(ids.filter((id): id is CommunicationKind => id === "email" || id === "call" || id === "meeting" || id === "note"))}
+              query={query}
+              onQuery={setQuery}
+            />
           </header>
           <ul>
             {ordered.map((thread) => {
@@ -248,7 +259,10 @@ export function CrmInboxPage() {
                   <button type="button" className={on ? "is-on" : undefined} aria-current={on ? "true" : undefined} onClick={() => openThread(thread.contactId)}>
                     <ClientAvatar name={thread.name} size={40} />
                     <span>
-                      <b>{thread.name}</b>
+                      <b>
+                        {thread.name}
+                        <InboxChannelMark channel={thread.channel} reach={thread.reach} />
+                      </b>
                       <small>{snippet(thread)}</small>
                     </span>
                     <span className="inbox-row-meta">
@@ -261,6 +275,7 @@ export function CrmInboxPage() {
             })}
           </ul>
         </section>
+        </div>
       </div>
     </CrmShell>
   );

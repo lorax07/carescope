@@ -19,18 +19,18 @@ export type ModuleChapter = {
 };
 
 /**
- * Sequence Client, as an account manager would use it.
+ * Sequence CRM, as an account manager would use it.
  * The briefing stays on the module home. These are the places you work.
  */
 export const CLIENT_CHAPTERS: ModuleChapter[] = [
   {
     id: "client",
     to: "/app/connectivity/clients",
-    label: "Client",
+    label: "Accounts",
     question: "The people and accounts you work with.",
     hideTools: true,
     tools: [
-      { to: "/app/connectivity/clients", label: "Client", match: "/app/connectivity/clients" },
+      { to: "/app/connectivity/clients", label: "Accounts", match: "/app/connectivity/clients" },
       { to: "/app/connectivity/contacts", label: "People", match: "/app/connectivity/contacts" },
       { to: "/app/connectivity/documents", label: "Agreements", match: "/app/connectivity/documents" },
       { to: "/app/connectivity/health", label: "Health", match: "/app/connectivity/health" },
@@ -39,11 +39,11 @@ export const CLIENT_CHAPTERS: ModuleChapter[] = [
   {
     id: "tasks",
     to: "/app/connectivity/tasks",
-    label: "Tasks",
+    label: "Cases",
     question: "What is due for a client.",
     hideTools: true,
     tools: [
-      { to: "/app/connectivity/tasks", label: "Tasks", match: "/app/connectivity/tasks" },
+      { to: "/app/connectivity/tasks", label: "Cases", match: "/app/connectivity/tasks" },
       { to: "/app/connectivity/activities", label: "Activity", match: "/app/connectivity/activities" },
       { to: "/app/connectivity/issues", label: "Issues", match: "/app/connectivity/issues" },
     ],
@@ -51,10 +51,10 @@ export const CLIENT_CHAPTERS: ModuleChapter[] = [
   {
     id: "projects",
     to: "/app/connectivity/opportunities",
-    label: "Projects",
+    label: "Marketing",
     question: "Work moving through the laboratory.",
     hideTools: true,
-    tools: [{ to: "/app/connectivity/opportunities", label: "Projects", match: "/app/connectivity/opportunities" }],
+    tools: [{ to: "/app/connectivity/opportunities", label: "Marketing", match: "/app/connectivity/opportunities" }],
   },
   {
     id: "growth",
@@ -98,6 +98,48 @@ export const COMPLIANCE_CHAPTERS: ModuleChapter[] = [
   { id: "documents", to: "/app/quality/documents", label: "Documents", question: "Controlled documents and revisions.", hideTools: true, tools: [{ to: "/app/quality/documents", label: "Documents", match: "/app/quality/documents" }] },
   { id: "changes", to: "/app/quality/changes", label: "Changes", question: "Controlled change from proposal to close.", hideTools: true, tools: [{ to: "/app/quality/changes", label: "Changes", match: "/app/quality/changes" }] },
   { id: "audits", to: "/app/quality/audits", label: "Audits", question: "Internal and external audits and findings.", hideTools: true, tools: [{ to: "/app/quality/audits", label: "Audits", match: "/app/quality/audits" }] },
+];
+
+export const MIGRATION_CHAPTERS: ModuleChapter[] = [
+  { id: "engine", to: "/app/migration/engine", label: "Migration Engine", question: "Templates, connections, and the move onto Sequence.", hideTools: true, tools: [{ to: "/app/migration/engine", label: "Migration Engine", match: "/app/migration/engine" }] },
+];
+
+export const CONNECT_CHAPTERS: ModuleChapter[] = [
+  {
+    id: "interfaces",
+    to: "/app/connect/interfaces",
+    label: "EHR Integration",
+    question: "Integrations with the systems that exchange lab data.",
+    hideTools: true,
+    tools: [
+      { to: "/app/connect/interfaces", label: "Integrations", match: "/app/connect/interfaces" },
+      { to: "/app/connect/messages", label: "Messages", match: "/app/connect/messages" },
+      { to: "/app/connect/mapping", label: "Mapping", match: "/app/connect/mapping" },
+      { to: "/app/connect/failures", label: "Attention", match: "/app/connect/failures" },
+      { to: "/app/connect/configure", label: "New channel", match: "/app/connect/configure" },
+    ],
+  },
+  { id: "instruments", to: "/app/connect/instruments", label: "Instrument Manager", question: "Instruments connected to this lab instance.", hideTools: true, tools: [{ to: "/app/connect/instruments", label: "Instrument Manager", match: "/app/connect/instruments" }] },
+  {
+    id: "apps",
+    to: "/app/connect/apps",
+    label: "App connectors",
+    question: "Known apps you can connect by API.",
+    hideTools: true,
+    tools: [
+      { to: "/app/connect/apps", label: "App connectors", match: "/app/connect/apps" },
+    ],
+  },
+];
+
+export const REPORT_CHAPTERS: ModuleChapter[] = [
+  { id: "dashboard", to: "/app/reports", label: "Dashboard", question: "What has been issued and what is still waiting.", end: true, hideTools: true, tools: [{ to: "/app/reports", label: "Dashboard", match: "/app/reports" }] },
+  { id: "templates", to: "/app/reports/templates", label: "Templates", question: "Design, approve, and version report templates.", hideTools: true, tools: [{ to: "/app/reports/templates", label: "Templates", match: "/app/reports/templates" }] },
+  { id: "delivery", to: "/app/reports/delivery", label: "Delivery", question: "Reusable delivery setups.", hideTools: true, tools: [{ to: "/app/reports/delivery", label: "Delivery", match: "/app/reports/delivery" }] },
+  { id: "rules", to: "/app/reports/rules", label: "Rules", question: "Where a released report should go.", hideTools: true, tools: [{ to: "/app/reports/rules", label: "Rules", match: "/app/reports/rules" }] },
+  { id: "queue", to: "/app/reports/queue", label: "Queue", question: "Each destination and its status.", hideTools: true, tools: [{ to: "/app/reports/queue", label: "Queue", match: "/app/reports/queue" }] },
+  { id: "history", to: "/app/reports/history", label: "History", question: "Issued reports, corrections, and downloads.", hideTools: true, tools: [{ to: "/app/reports/history", label: "History", match: "/app/reports/history" }] },
+  { id: "admin", to: "/app/reports/admin", label: "Administration", question: "Retention, roles, and provider requirements.", hideTools: true, tools: [{ to: "/app/reports/admin", label: "Administration", match: "/app/reports/admin" }] },
 ];
 
 export const REVENUE_CHAPTERS: ModuleChapter[] = [

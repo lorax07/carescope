@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { LAB_RESOURCES, labResourceById, userCanSeeLabResources } from "../labResourceAccess";
+import { ModuleHeader } from "./ModuleHeader";
 import { readLimsSession } from "../limsSession";
 
 function ResourceIcon({ id }: { id: string }) {
@@ -71,35 +72,15 @@ export function LabResourcesPage() {
   if (resource) {
     return (
       <div className="lims-page">
-        <div className="lims-page-header">
-          <div>
-            <p className="lims-eyebrow">Lab resources</p>
-            <h1>{resource.label}</h1>
-            <p className="lims-page-lede">{resource.detail}</p>
-          </div>
-          <Link to="/app/resources" className="btn">
-            All lab resources
-          </Link>
-        </div>
+        <ModuleHeader title={resource.label} subtitle={resource.detail} action={<Link to="/app/resources" className="btn">All lab resources</Link>} />
       </div>
     );
   }
 
   return (
     <div className="lims-page">
+      <ModuleHeader id="lab-resources-heading" title="Lab Resources" name="resources" subtitle="One place to manage the things your lab uses and references." />
       <section className="lab-resources" aria-labelledby="lab-resources-heading">
-        <header>
-          <span className="lab-resources-mark" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-            <i />
-          </span>
-          <div>
-            <h1 id="lab-resources-heading">Lab Resources</h1>
-            <p>One place to manage the things your lab uses and references.</p>
-          </div>
-        </header>
         <div className="lab-resources-grid">
           {LAB_RESOURCES.map((item) => (
             <Link key={item.id} to={`/app/resources/${item.id}`}>

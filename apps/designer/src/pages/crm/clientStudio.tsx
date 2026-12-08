@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { Filter01 } from "../../components/Filter01";
+import { filter01Match } from "../../filter01";
+import { CrmAccountLink } from "./CrmRecordStrip";
 import type { ClientCard, OpportunityRecord } from "../../crm";
 import type { CrmAccount } from "../../crmAccounts";
 import { money } from "../../revenueCycle";
@@ -22,6 +25,101 @@ export function initials(name: string): string {
   const parts = name.split(/\s+/).filter(Boolean);
   const letters = (parts.length > 1 ? parts.slice(0, 2) : [parts[0]?.slice(0, 2) ?? ""]).map((part) => part[0] ?? "");
   return letters.join("").toUpperCase();
+}
+
+export function AccountPersonCard({
+  name,
+  role,
+  accountName,
+  href,
+  onOpen,
+  facts,
+  saved = false,
+  onSave,
+}: {
+  name: string;
+  role: string;
+  accountName: string;
+  href?: string;
+  onOpen?: () => void;
+  facts: { label: string; value: string }[];
+  saved?: boolean;
+  onSave?: () => void;
+}) {
+  const identity = (
+    <>
+      <ClientAvatar name={name} />
+      <b>{name}</b>
+      <small>{role}</small>
+      <em>{accountName}</em>
+    </>
+  );
+  return (
+    <article className="client-person">
+      {onSave ? (
+        <button type="button" className={saved ? "is-saved" : undefined} aria-label={`Save ${name}`} aria-pressed={saved} onClick={onSave}>
+          ★
+        </button>
+      ) : null}
+      {onOpen ? (
+        <button type="button" className="client-person-id" onClick={onOpen}>{identity}</button>
+      ) : href ? (
+        <Link to={href}>{identity}</Link>
+      ) : (
+        <div className="client-person-id">{identity}</div>
+      )}
+      <dl>
+        {facts.map((fact) => (
+          <div key={fact.label}>
+            <dt>{fact.label}</dt>
+            <dd>{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </article>
+  );
+}
+
+export function AccountCompanyCard({
+  name,
+  industry,
+  number,
+  onOpen,
+  facts,
+  saved = false,
+  onSave,
+}: {
+  name: string;
+  industry: string;
+  number: string;
+  onOpen: () => void;
+  facts: { label: string; value: string }[];
+  saved?: boolean;
+  onSave?: () => void;
+}) {
+  return (
+    <article className="client-person account-company">
+      {onSave ? (
+        <button type="button" className={saved ? "is-saved" : undefined} aria-label={`Save ${name}`} aria-pressed={saved} onClick={onSave}>
+          ★
+        </button>
+      ) : null}
+      <button type="button" className="client-person-id" onClick={onOpen}>
+        <span className="account-mark" aria-hidden="true">{initials(name)}</span>
+        <b>{name}</b>
+        <small>{industry}</small>
+        <em>{number}</em>
+      </button>
+      <dl>
+        {facts.map((fact) => (
+          <div key={fact.label}>
+            <dt>{fact.label}</dt>
+            <dd>{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </article>
+  );
 }
 
 export function ClientAvatar({ name, size = 46 }: { name: string; size?: number }) {
@@ -147,102 +245,60 @@ export function RevenueChart({ series, format = "money" }: { series: number[]; f
   );
 }
 
-export function ClientAssist({ actor, hint }: { actor: string; hint: string }) {
-  const [draft, setDraft] = useState("");
-  const navigate = useNavigate();
-  const first = greetingName(actor);
-  return (
-    <section className="client-assist">
-      <p>Hi, {first}</p>
-      <h2>How can I help you?</h2>
-      <div className="client-assist-grid">
-        <Link to="/app/connectivity/tasks">
-          <i className="is-mint" />
-          <span>Follow-ups</span>
-          <small>Open the tasks that are still due.</small>
-        </Link>
-        <Link to="/app/connectivity/documents">
-          <i className="is-rose" />
-          <span>Agreements</span>
-          <small>Review contracts on the accounts.</small>
-        </Link>
-        <Link to="/app/connectivity/opportunities">
-          <i className="is-amber" />
-          <span>Projects</span>
-          <small>See work that is still moving.</small>
-        </Link>
-        <Link to="/app/connectivity/health">
-          <i className="is-pink" />
-          <span>Accounts to watch</span>
-          <small>Health signals with a next step.</small>
-        </Link>
-      </div>
-      <form
-        className="client-assist-ask"
-        onSubmit={(event) => {
-          event.preventDefault();
-          const query = draft.trim();
-          if (!query) return;
-          navigate(`/app/connectivity/clients?q=${encodeURIComponent(query)}`);
-        }}
-      >
-        <input value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Ask about a client, task, or project" aria-label="Ask about a client" />
-        <button type="submit" aria-label="Search clients">↑</button>
-      </form>
-      <p className="client-assist-hint">{hint}</p>
-    </section>
-  );
-}
-
 export function ProjectTable({
   rows,
   accounts,
-  filter,
+  filters,
   onFilter,
   query,
   onQuery,
   scroll = false,
+  title = "Manage Projects",
 }: {
   rows: OpportunityRecord[];
   accounts: CrmAccount[];
-  filter: ProjectFilter;
-  onFilter: (filter: ProjectFilter) => void;
+  filters: string[];
+  onFilter: (filters: string[]) => void;
   query: string;
   onQuery: (query: string) => void;
   scroll?: boolean;
+  title?: string;
 }) {
   const visible = useMemo(() => {
-    const needle = query.trim().toLowerCase();
+    const stages = filters.filter((id): id is ProjectFilter => PROJECT_FILTERS.some((item) => item.id === id));
+    const queries = filters.filter((id) => id.startsWith("search:")).map((id) => id.slice(7));
+    const needles = queries.length ? queries : query.trim() ? [query] : [];
     return rows.filter((row) => {
-      if (!projectMatches(row.stage, filter)) return false;
-      if (!needle) return true;
-      return `${row.accountName} ${row.name} ${row.nextAction} ${row.owner}`.toLowerCase().includes(needle);
+      if (stages.length && !stages.some((filter) => projectMatches(row.stage, filter))) return false;
+      if (!needles.length) return true;
+      return needles.some((needle) => filter01Match(`${row.accountName} ${row.name} ${row.nextAction} ${row.owner}`, needle));
     });
-  }, [filter, query, rows]);
-  const counts = PROJECT_FILTERS.map((item) => ({ ...item, count: rows.filter((row) => projectMatches(row.stage, item.id)).length }));
+  }, [filters, query, rows]);
 
   return (
     <section className={`client-card client-projects${scroll ? " is-scroll" : ""}`}>
       <header>
-        <h2>Manage Projects</h2>
+        <h2>{title}</h2>
         <label>
           <span className="sr-only">Search projects</span>
           <input value={query} onChange={(event) => onQuery(event.target.value)} placeholder="Search" aria-label="Search projects" />
         </label>
       </header>
-      <div className="client-pills" role="tablist" aria-label="Project status">
-        {counts.map((item) => (
-          <button key={item.id} type="button" role="tab" aria-selected={filter === item.id} className={filter === item.id ? "is-on" : undefined} onClick={() => onFilter(item.id)}>
-            {item.label} <em>{item.count}</em>
-          </button>
-        ))}
-      </div>
+      <Filter01
+        label="Projects"
+        scope="projects"
+        options={PROJECT_FILTERS.map((item) => ({ id: item.id, label: item.label, category: "Status" }))}
+        selected={filters}
+        onChange={onFilter}
+        query={query}
+        onQuery={onQuery}
+      />
       {visible.length ? (
         <div className="client-table-wrap">
           <table className="client-table">
             <thead>
               <tr>
-                <th>Client</th>
+                <th>Account</th>
                 <th>Project</th>
                 <th>Note</th>
                 <th>Due on</th>
@@ -258,13 +314,13 @@ export function ProjectTable({
                 return (
                   <tr key={row.id}>
                     <td>
-                      <Link to={`/app/connectivity/clients/${row.accountId}`}>
+                      <CrmAccountLink accountId={row.accountId} title={account?.name || row.accountName}>
                         <ClientAvatar name={person} size={36} />
                         <span>
                           <b>{person}</b>
                           <small>{row.accountName}</small>
                         </span>
-                      </Link>
+                      </CrmAccountLink>
                     </td>
                     <td>
                       <b>{row.name}</b>
@@ -298,7 +354,7 @@ export function SourceBars({
   groups,
   note,
   href = "/app/connectivity/analytics",
-  title = "Clients source",
+  title = "Account source",
 }: {
   groups: { label: string; count: number; tone: string }[];
   note: string;

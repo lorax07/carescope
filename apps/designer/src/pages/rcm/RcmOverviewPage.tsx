@@ -3,12 +3,13 @@ import { Link } from "react-router-dom";
 import { formatMoney, useRcm } from "../../rcm";
 import { QUEUE_META } from "../../rcm/types";
 import { RevenueChart, StudioLink, paymentBars } from "../crm/clientStudio";
+import { ModuleHeader } from "../ModuleHeader";
 import { RcmShell } from "./RcmShell";
-import { RevenueAssist, RevenueClaimTable, type ClaimFilter } from "./revenueStudio";
+import { RevenueAssist, RevenueClaimTable } from "./revenueStudio";
 
 export function RcmOverviewPage() {
   const { metrics, queues, claims, cycle, actor } = useRcm();
-  const [filter, setFilter] = useState<ClaimFilter>("open");
+  const [filters, setFilters] = useState<string[]>(["open"]);
   const [query, setQuery] = useState("");
   const openClaims = claims.filter((claim) => claim.recordStatus === "open" && claim.workflow !== "paid" && claim.workflow !== "resolved");
   const moving = claims.filter((claim) => claim.workflow === "submitted" || claim.workflow === "accepted" || claim.workflow === "ready");
@@ -28,8 +29,8 @@ export function RcmOverviewPage() {
 
   return (
     <RcmShell studio title="Revenue overview" lede="What needs attention, what money is at risk, and the next action on the laboratory ledger.">
+      <ModuleHeader name="analytics" title="Revenue Overview" subtitle="What needs attention, what money is at risk, and the next action on the laboratory ledger." />
       <div className="client-home">
-        <h1 className="client-overview-title">Revenue Overview</h1>
         <div className="client-home-main">
           <div className="client-kpis">
             <StudioLink to="/app/billing/ar">
@@ -83,7 +84,7 @@ export function RcmOverviewPage() {
             </div>
           </section>
 
-          <RevenueClaimTable scroll rows={claims} filter={filter} onFilter={setFilter} query={query} onQuery={setQuery} />
+          <RevenueClaimTable scroll rows={claims} filters={filters} onFilter={setFilters} query={query} onQuery={setQuery} />
         </div>
         <aside className="client-home-side">
           <section className="client-card client-tasks">
@@ -111,7 +112,7 @@ export function RcmOverviewPage() {
               <p className="client-empty">Queues are clear.</p>
             )}
           </section>
-          <RevenueAssist actor={actor} hint="Search uses the same claims as the laboratory ledger and Sequence Client." />
+          <RevenueAssist actor={actor} hint="Search uses the same claims as the laboratory ledger and Sequence CRM." />
         </aside>
       </div>
     </RcmShell>

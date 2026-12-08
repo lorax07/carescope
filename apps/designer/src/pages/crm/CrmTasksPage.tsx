@@ -1,8 +1,10 @@
 import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { completeTask, crmCanWrite, setTaskStatus, useCrm, type TaskPriority, type TaskStatus } from "../../crm";
-import { ClientAssist, ClientAvatar, shortDate } from "./clientStudio";
-import { CrmEmpty, CrmShell } from "./CrmShell";
+import { ClientAvatar, shortDate } from "./clientStudio";
+import { CrmAccountLink } from "./CrmRecordStrip";
+import { Filter01 } from "../../components/Filter01";
+import { CrmEmpty, CrmModuleTitle, CrmShell } from "./CrmShell";
 
 const SCOPES = [
   { id: "open", label: "Open" },
@@ -24,21 +26,24 @@ function priorityTone(priority: TaskPriority): string {
 }
 
 export function CrmTasksPage() {
-  const { overlay, accounts, actor } = useCrm();
+  const { overlay, accounts } = useCrm();
   const [params, setParams] = useSearchParams();
   const canWrite = crmCanWrite();
   const mine = params.get("scope") || "open";
+  const scopes = mine === "all" ? [] : mine.split(",").filter((item) => item !== "all");
   const client = params.get("client") || "all";
+  const clients = client === "all" ? [] : client.split(",").filter(Boolean);
   const focus = params.get("task") || "";
   const rows = useMemo(() => {
     return overlay.tasks.filter((item) => {
-      if (client !== "all" && item.accountId !== client) return false;
-      if (mine === "open") return item.status !== "done";
-      if (mine === "in_progress") return item.status === "in_progress";
-      if (mine === "done") return item.status === "done";
-      return true;
+      if (clients.length && !clients.includes(item.accountId)) return false;
+      if (!scopes.length) return true;
+      if (scopes.includes("open") && item.status !== "done") return true;
+      if (scopes.includes("in_progress") && item.status === "in_progress") return true;
+      if (scopes.includes("done") && item.status === "done") return true;
+      return false;
     });
-  }, [overlay.tasks, mine, client]);
+  }, [overlay.tasks, scopes, clients]);
   const counts = {
     open: overlay.tasks.filter((item) => item.status !== "done").length,
     progress: overlay.tasks.filter((item) => item.status === "in_progress").length,
@@ -53,12 +58,12 @@ export function CrmTasksPage() {
   }
 
   return (
-    <CrmShell studio title="Tasks" lede="What someone owes a client today.">
+    <CrmShell studio title="Cases" lede="What someone owes an account today.">
       <div className="client-home">
+        <div className="client-overview-head">
+          <CrmModuleTitle title="Cases" subtitle="What someone owes an account today." />
+        </div>
         <div className="client-home-main">
-          <header className="client-board-head">
-            <h1>Tasks</h1>
-          </header>
           <div className="client-board-links">
             <Link to="/app/connectivity/inbox">Inbox</Link>
             <Link to="/app/connectivity/activities">Activity</Link>
@@ -71,7 +76,7 @@ export function CrmTasksPage() {
                 <em className="is-up">{counts.open}</em>
               </header>
               <strong>{counts.open}</strong>
-              <small>Still owed to a client</small>
+              <small>Still owed to an account</small>
             </button>
             <button type="button" className={`client-kpi${mine === "in_progress" ? " is-on" : ""}`} onClick={() => setScope("in_progress")}>
               <header>
@@ -91,13 +96,25 @@ export function CrmTasksPage() {
             </button>
           </div>
           <section className="client-card client-task-board">
-            <div className="client-pills" role="tablist" aria-label="Task status">
-              {SCOPES.map((item) => (
-                <button key={item.id} type="button" role="tab" aria-selected={mine === item.id} className={mine === item.id ? "is-on" : undefined} onClick={() => setScope(item.id)}>
-                  {item.label}
-                </button>
-              ))}
-            </div>
+            <Filter01
+              label="Cases"
+              options={[
+                ...SCOPES.filter((item) => item.id !== "all").map((item) => ({ id: item.id, label: item.label, category: "Status" })),
+                ...accounts.map((account) => ({ id: `account:${account.id}`, label: account.name, category: "Account" })),
+              ]}
+              selected={[...scopes, ...clients.map((id) => `account:${id}`)]}
+              onChange={(ids) => {
+                const status = ids.filter((id) => !id.startsWith("account:"));
+                const nextClients = ids.filter((id) => id.startsWith("account:")).map((id) => id.slice(8));
+                const copy = new URLSearchParams(params);
+                if (!status.length) copy.set("scope", "all");
+                else if (status.length === 1 && status[0] === "open") copy.delete("scope");
+                else copy.set("scope", status.join(","));
+                if (nextClients.length) copy.set("client", nextClients.join(","));
+                else copy.delete("client");
+                setParams(copy, { replace: true });
+              }}
+            />
             {rows.length ? (
               <ul>
                 {rows.map((item) => {
@@ -109,7 +126,7 @@ export function CrmTasksPage() {
                       <div>
                         <b>{item.title}</b>
                         <small>
-                          {account ? <Link to={`/app/connectivity/clients/${account.id}`}>{account.name}</Link> : item.accountId}
+                          {account ? <CrmAccountLink accountId={account.id} title={account.name}>{account.name}</CrmAccountLink> : item.accountId}
                           {" · "}
                           {item.owner}
                           {" · due "}
@@ -140,9 +157,6 @@ export function CrmTasksPage() {
             )}
           </section>
         </div>
-        <aside className="client-home-side">
-          <ClientAssist actor={actor} hint="Start and complete stay on the task. Client status does not change with them." />
-        </aside>
       </div>
     </CrmShell>
   );
