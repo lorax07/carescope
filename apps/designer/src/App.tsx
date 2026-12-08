@@ -31,7 +31,7 @@ const NAV = [
   { to: "/app/insights", label: "Sequence Insights" },
   { to: "/app/connect", label: "Sequence Connect" },
   { to: "/app/migration", label: "Murmur" },
-  { to: "/app/reports", label: "Report & Delivery Manager" },
+  { to: "/app/reports", label: "Report Manager" },
 ] as const;
 
 function shortNavLabel(label: string): string {
@@ -42,7 +42,7 @@ function shortNavLabel(label: string): string {
     "Sequence Insights": "Insights",
     "Sequence Connect": "Connect",
     Murmur: "Murmur",
-    "Report & Delivery Manager": "Reports",
+    "Report Manager": "Report Manager",
     "Sequence Compliance": "Compliance",
     "Sequence Revenue": "Revenue",
     "Workflow design": "Workflow Designer",
@@ -322,7 +322,7 @@ function workspaceTabLabel(section: string, menu: { view: string; label: string 
       migration: "Murmur",
       connect: "Sequence Connect",
       resources: "Lab Resources",
-      reports: "Report & Delivery Manager",
+      reports: "Report Manager",
     }[section] ??
     "Workspace"
   );

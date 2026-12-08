@@ -1,5 +1,5 @@
 /**
- * Report & Delivery Manager.
+ * Report Manager.
  *
  * Issued reports are snapshots. Rendering and delivery read the snapshot,
  * never the live order. External providers stay inactive until credentials
