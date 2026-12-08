@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Filter01, type Filter01Option } from "../../components/Filter01";
+import { AppMark } from "./AppMark";
 import { filter01Match } from "../../filter01";
 import { SectionTabStrip, useSectionTabs } from "../../sectionTabs";
 import { currentLabId, currentLabName, labIdFromSite } from "../../storageScope";
@@ -694,7 +695,7 @@ function AppsView() {
   const connectedIds = new Set(state.connections.map((item) => item.connectorId));
   const visibleApps = APP_CONNECTORS.filter((item) => {
     if (appTab === "connected" && !connectedIds.has(item.id)) return false;
-    return !needle || `${item.name} ${item.category} ${item.summary} ${item.kind}`.toLowerCase().includes(needle);
+    return !needle || `${item.name} ${item.category} ${item.does} ${item.summary} ${item.kind}`.toLowerCase().includes(needle);
   });
   return (
     <>
@@ -721,8 +722,8 @@ function AppsView() {
                   return (
                     <li key={app.id}>
                       <button type="button" onClick={() => setOpenId(app.id)}>
-                        <strong>{app.name}</strong>
-                        <span>{app.kind} · {app.summary}</span>
+                        <strong className="connect-catalog-title"><AppMark id={app.id} />{app.name}</strong>
+                        <span>{app.does}</span>
                         {connection ? <Pill tone="ok">{`Connected · ${connection.account}`}</Pill> : <span className="connect-catalog-start">Start API connection</span>}
                       </button>
                     </li>
