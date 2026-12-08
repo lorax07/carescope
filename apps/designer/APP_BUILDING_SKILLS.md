@@ -30,6 +30,10 @@ In tab view on Instrument Manager, the catalog or the connection sits in a card 
 
 Full screen view shows that same catalog or connection in place of the list. The tab strip and the view toggle stay. The tab's × closes it. Switching between Tab view and Full screen view keeps the open tab and any unsaved edits. Choosing the list tab returns to the list and asks to save when the connection is being edited. A workflow that has steps fills the active step in the process flow above the screen.
 
+## Top Priorities
+
+The card and the bell flyout that list work still waiting. Each card is a module the signed-in person can open, and only a module that still has something to do. The count sits above the card. A button on the card adds one of that module’s submodules, and the added submodule stays on the card with its own count. Recent Messages is not part of this card. The pin keeps the card on the page.
+
 ## FilterButton01
 
 A row of pill buttons that filters a list, such as All, Success, Failed, Retrying, Held, Delivered, and Date range. Each pill is fully rounded. At rest the fill is light lavender and the label is dark purple. The selected pill is a darker purple with a white label. Add the class `filter-button-01`. Mark the selected button with `is-current`. Add `is-plus-1` for one size larger, or `is-plus-3` when the pills should be three sizes larger: the label is 1.125rem and the padding is roomier.
