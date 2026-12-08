@@ -42,7 +42,7 @@ function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="lims-page rcm-page client-studio">
       <div className="client-home report-home">
-        <h1 className="client-overview-title">Report & Delivery Manager</h1>
+        <h1 className="client-overview-title">Report Manager</h1>
         <p className="report-role">Signed in as {reportActor()} · {actorRole()}</p>
         {children}
       </div>
