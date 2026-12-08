@@ -58,11 +58,9 @@ export function LandingPage() {
       <IndustrySpotlights />
 
       <p className="lp-brand-lockup">
-        <img
-          className="lp-footer-logo"
-          src="/carescope-parent-logo.png"
-          alt="Carescope. Building Better Healthcare for Everyone."
-        />
+        <img className="lp-footer-mark" src="/carescope-mark.png" alt="" />
+        <span className="lp-logo-rule" aria-hidden="true" />
+        <img className="lp-footer-sequence" src="/sequence-logo.png" alt="Sequence" />
       </p>
 
       <footer className="lp-footer">
