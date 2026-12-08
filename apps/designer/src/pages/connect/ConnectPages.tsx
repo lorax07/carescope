@@ -698,15 +698,9 @@ function AppsView() {
   });
   return (
     <>
-      <section className="lims-panel migration-panel connect-catalog" aria-labelledby="app-connectors-heading">
-        <div className="migration-panel-head">
-          <div>
-            <h2 id="app-connectors-heading">{state.connections.length} connected · {APP_CONNECTORS.length} known apps</h2>
-            <p>Grouped by what they do. Open one to start its API connection.</p>
-          </div>
-        </div>
+      <section className="lims-panel migration-panel connect-catalog" aria-label="App connectors">
         <div className="connect-app-toolbar">
-          <div className="filter-button-01 is-plus-3" role="tablist" aria-label="App connectors">
+          <div className="filter-button-01 is-plus-1" role="tablist" aria-label="App connectors">
             <button type="button" role="tab" aria-selected={appTab === "all"} className={appTab === "all" ? "is-current" : undefined} onClick={() => setAppTab("all")}>All apps</button>
             <button type="button" role="tab" aria-selected={appTab === "connected"} className={appTab === "connected" ? "is-current" : undefined} onClick={() => setAppTab("connected")}>Connected Apps</button>
           </div>
