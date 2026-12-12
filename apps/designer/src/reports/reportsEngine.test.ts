@@ -17,6 +17,9 @@ import {
   processQueue,
   recordDownload,
   releaseReport,
+  resendJob,
+  withDeliveryExamples,
+  deliveryOutcome,
   retryJob,
   saveConfiguration,
   saveRule,
@@ -238,6 +241,23 @@ describe("distribution", () => {
     const nack = applyAcknowledgment(sent.db, queued.value[0]!.id, "MSA|AR|MSG|rejected", "M. Chen", NOW);
     if (!nack.ok) throw new Error(nack.error);
     expect(nack.value.status).toBe("failed");
+  });
+
+  it("records a resend without marking an unconfigured provider as delivered", () => {
+    const seeded = withDeliveryExamples(emptyDatabase("lab-north"));
+    expect(seeded.jobs.some((job) => deliveryOutcome(job.status) === "success")).toBe(true);
+    expect(seeded.jobs.some((job) => deliveryOutcome(job.status) === "failed")).toBe(true);
+    const original = seeded.jobs.find((job) => job.status === "delivered");
+    if (!original) throw new Error("missing success");
+    expect(resendJob(seeded, original.id, "readonly", NOW).ok).toBe(false);
+    const resent = resendJob(seeded, original.id, "M. Chen", NOW);
+    if (!resent.ok) throw new Error(resent.error);
+    expect(resent.value.status).toBe("pending");
+    const processed = processQueue(resent.db, builtinAdapters(), "M. Chen", NOW);
+    if (!processed.ok) throw new Error(processed.error);
+    expect(processed.db.jobs.find((job) => job.id === original.id)?.status).toBe("delivered");
+    expect(processed.db.jobs.find((job) => job.id === resent.value.id)?.status).toBe("requires_manual_review");
+    expect(processed.db.attempts.filter((item) => item.jobId === resent.value.id)).toHaveLength(1);
   });
 });
 
