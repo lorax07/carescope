@@ -177,8 +177,8 @@ createRoot(document.getElementById("root")!).render(
           <Route path="migration" element={<MigrationPage />} />
           <Route path="resources" element={<LabResourcesPage />} />
           <Route path="resources/:resourceId" element={<LabResourcesPage />} />
-          <Route path="reports/templates/:templateId" element={<ReportsWorkspace />} />
-          <Route path="reports/history/:reportId" element={<ReportsWorkspace />} />
+          <Route path="reports/templates/:templateId" element={<Navigate to="/app/reports/designer" replace />} />
+          <Route path="reports/history/:reportId" element={<Navigate to="/app/reports" replace />} />
           <Route path="reports/:section" element={<ReportsWorkspace />} />
           <Route path="reports" element={<ReportsWorkspace />} />
           <Route path="design" element={<WorkflowDesignPage />} />

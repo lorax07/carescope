@@ -133,13 +133,7 @@ export const CONNECT_CHAPTERS: ModuleChapter[] = [
 ];
 
 export const REPORT_CHAPTERS: ModuleChapter[] = [
-  { id: "dashboard", to: "/app/reports", label: "Dashboard", question: "What has been issued and what is still waiting.", end: true, hideTools: true, tools: [{ to: "/app/reports", label: "Dashboard", match: "/app/reports" }] },
-  { id: "templates", to: "/app/reports/templates", label: "Templates", question: "Design, approve, and version report templates.", hideTools: true, tools: [{ to: "/app/reports/templates", label: "Templates", match: "/app/reports/templates" }] },
-  { id: "delivery", to: "/app/reports/delivery", label: "Delivery", question: "Reusable delivery setups.", hideTools: true, tools: [{ to: "/app/reports/delivery", label: "Delivery", match: "/app/reports/delivery" }] },
-  { id: "rules", to: "/app/reports/rules", label: "Rules", question: "Where a released report should go.", hideTools: true, tools: [{ to: "/app/reports/rules", label: "Rules", match: "/app/reports/rules" }] },
-  { id: "queue", to: "/app/reports/queue", label: "Queue", question: "Each destination and its status.", hideTools: true, tools: [{ to: "/app/reports/queue", label: "Queue", match: "/app/reports/queue" }] },
-  { id: "history", to: "/app/reports/history", label: "History", question: "Issued reports, corrections, and downloads.", hideTools: true, tools: [{ to: "/app/reports/history", label: "History", match: "/app/reports/history" }] },
-  { id: "admin", to: "/app/reports/admin", label: "Administration", question: "Retention, roles, and provider requirements.", hideTools: true, tools: [{ to: "/app/reports/admin", label: "Administration", match: "/app/reports/admin" }] },
+  { id: "designer", to: "/app/reports/designer", label: "Report Designer", question: "Designs grouped by report type.", hideTools: true, tools: [{ to: "/app/reports/designer", label: "Report Designer", match: "/app/reports/designer" }] },
 ];
 
 export const REVENUE_CHAPTERS: ModuleChapter[] = [

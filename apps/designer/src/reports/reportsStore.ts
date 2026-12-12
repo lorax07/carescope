@@ -17,6 +17,8 @@ import {
   newTemplateVersion,
   planDistribution,
   processQueue,
+  resendJob,
+  withDeliveryExamples,
   builtinAdapters,
   recordDownload,
   releaseReport,
@@ -34,6 +36,7 @@ import {
   reportRole,
   type CorrectionKind,
   type DeliveryConfiguration,
+  type DeliveryJob,
   type DistributionRule,
   type EngineResult,
   type ReportDatabase,
@@ -51,8 +54,15 @@ function keyFor(instanceId = currentInstanceId()): string {
 function load(): ReportDatabase {
   const instanceId = currentInstanceId();
   const stored = readJson<ReportDatabase>(keyFor(instanceId));
-  if (!stored || stored.version !== 1 || stored.instanceId !== instanceId) return emptyDatabase(instanceId);
-  return stored;
+  const base = !stored || stored.version !== 1 || stored.instanceId !== instanceId ? emptyDatabase(instanceId) : stored;
+  if (base.jobs.length > 0) return base;
+  const seeded = withDeliveryExamples(base);
+  try {
+    writeJson(keyFor(instanceId), seeded);
+  } catch {
+    /* Storage can be unavailable while tests import the module. */
+  }
+  return seeded;
 }
 
 let current = load();
@@ -264,6 +274,15 @@ export function runDeliveryQueue() {
 
 export function retryDelivery(jobId: string) {
   return apply(retryJob(current, jobId, reportActor(), new Date()));
+}
+
+export function resendDelivery(jobId: string): EngineResult<DeliveryJob> {
+  const requested = apply(resendJob(current, jobId, reportActor(), new Date()));
+  if (!requested.ok) return requested;
+  const processed = apply(processQueue(current, builtinAdapters(), reportActor(), new Date()));
+  if (!processed.ok) return { ok: false, error: processed.error };
+  const job = current.jobs.find((item) => item.id === requested.value.id);
+  return job ? { ok: true, db: current, value: job } : requested;
 }
 
 export function cancelDelivery(jobId: string) {
