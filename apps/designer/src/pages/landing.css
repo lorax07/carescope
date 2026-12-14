@@ -3100,6 +3100,18 @@
   padding: 2rem var(--lp-gutter) 2.5rem;
 }
 
+.lp-page > .lp-footer {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.lp-page > .lp-footer .lp-footer-inner {
+  box-sizing: border-box;
+  width: min(var(--lp-measure), 100%);
+  padding-left: var(--lp-gutter);
+  padding-right: var(--lp-gutter);
+}
+
 .lp-footer-inner {
   width: min(var(--lp-measure), 100%);
   margin: 0 auto;
@@ -3295,8 +3307,16 @@ body:has(.lp) {
 
 .lp-page {
   --lp-navy: #0b1f44;
+  --lp-gutter: 2.25rem;
+  --lp-measure: 1250px;
   min-height: 100%;
   background: #f6f5f4;
+}
+
+@media (max-width: 560px) {
+  .lp-page {
+    --lp-gutter: 1rem;
+  }
 }
 
 .lp-nav {
@@ -4237,9 +4257,9 @@ img.lp-logo-sequence {
   align-items: center;
   gap: 2.5rem 3.5rem;
   box-sizing: border-box;
-  width: min(var(--lp-measure), calc(100% - 2 * var(--lp-gutter)));
+  width: min(var(--lp-measure), 100%);
   margin: 0 auto;
-  padding: 3.2rem 0 2.6rem;
+  padding: 3.2rem var(--lp-gutter) 2.6rem;
 }
 
 .lp-module-copy h1 {
@@ -4281,9 +4301,9 @@ img.lp-logo-sequence {
   justify-content: center;
   gap: 0.7rem 2.2rem;
   box-sizing: border-box;
-  width: min(var(--lp-measure), calc(100% - 2 * var(--lp-gutter)));
+  width: min(var(--lp-measure), 100%);
   margin: 0 auto;
-  padding: 1.15rem 0.5rem;
+  padding: 1.15rem var(--lp-gutter);
   list-style: none;
   border-top: 1px solid #ececec;
   border-bottom: 1px solid #ececec;
@@ -4295,9 +4315,9 @@ img.lp-logo-sequence {
 
 .lp-mod-drive {
   box-sizing: border-box;
-  width: min(var(--lp-measure), calc(100% - 2 * var(--lp-gutter)));
+  width: min(var(--lp-measure), 100%);
   margin: 0 auto;
-  padding: 4.4rem 0 0.4rem;
+  padding: 4.4rem var(--lp-gutter) 0.4rem;
 }
 
 .lp-mod-drive h2,
@@ -4372,19 +4392,20 @@ img.lp-logo-sequence {
 }
 
 .lp-mod-results {
+  --lp-mod-pad: max(var(--lp-gutter), calc((100% - var(--lp-measure)) / 2 + var(--lp-gutter)));
   box-sizing: border-box;
   width: 100%;
   margin-top: 4.2rem;
-  padding: 4.2rem var(--lp-gutter) 4.6rem;
+  padding: 4.2rem var(--lp-mod-pad) 4.6rem;
   background: #f6f6f6;
 }
 
 .lp-mod-results > h2,
 .lp-mod-results-card,
 .lp-mod-split {
-  width: min(var(--lp-measure), 100%);
-  margin-left: auto;
-  margin-right: auto;
+  width: 100%;
+  margin-left: 0;
+  margin-right: 0;
 }
 
 .lp-mod-results > h2 {
