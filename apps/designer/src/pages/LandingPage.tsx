@@ -645,6 +645,12 @@ const CONNECT_NODES: { id: string; group: (typeof CONNECT_TOPICS)[number]["id"];
 function ConnectSection() {
   const [topicId, setTopicId] = useState<(typeof CONNECT_TOPICS)[number]["id"]>("ehr");
   const topic = CONNECT_TOPICS.find((item) => item.id === topicId) ?? CONNECT_TOPICS[0];
+  const advanceTopic = useCallback(() => {
+    setTopicId((current) => {
+      const index = CONNECT_TOPICS.findIndex((item) => item.id === current);
+      return CONNECT_TOPICS[(index + 1) % CONNECT_TOPICS.length].id;
+    });
+  }, []);
 
   return (
     <section className="lp-connect" id="connect" aria-labelledby="connect-heading">
@@ -679,7 +685,14 @@ function ConnectSection() {
                   <button type="button" aria-expanded={on} onClick={() => setTopicId(item.id)}>
                     {item.title}
                   </button>
-                  {on ? <p>{item.body}</p> : null}
+                  {on ? (
+                    <>
+                      <p>{item.body}</p>
+                      <span className="lp-connect-progress">
+                        <i onAnimationEnd={advanceTopic} />
+                      </span>
+                    </>
+                  ) : null}
                 </div>
               );
             })}

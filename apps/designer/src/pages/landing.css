@@ -8308,14 +8308,33 @@ img.lp-logo-sequence {
   border-color: #e4e4e4;
 }
 
-.lp-connect-item.is-on::after {
-  content: "";
+.lp-connect-progress {
   display: block;
-  width: 2.5rem;
   height: 3px;
-  margin: 0.85rem 1.05rem 0.95rem;
+  margin: 0.9rem 1.05rem 1rem;
   border-radius: 2px;
+  background: #e6e6e6;
+  overflow: hidden;
+}
+
+.lp-connect-progress i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
   background: #111;
+  animation: lp-connect-fill 5.5s linear forwards;
+}
+
+@keyframes lp-connect-fill {
+  to { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-connect-progress i {
+    animation: none;
+    width: 100%;
+  }
 }
 
 .lp-connect-copy .lp-pill {
