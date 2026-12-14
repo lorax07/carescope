@@ -89,16 +89,6 @@ export function SiteHeader() {
                     ))}
                   </div>
                 </div>
-                <aside className="lp-product-preview">
-                  <div className="lp-product-stage">
-                    <img src="/carescope-mark.png" width={86} height={97} alt="" />
-                    <img src="/sequence-logo.png" width={1790} height={291} alt="Sequence" />
-                  </div>
-                  <div className="lp-product-note">
-                    <strong>Sequence Operations</strong>
-                    <p>The core LIMS for the laboratory queue. A sample is received, tested, reviewed, and released as one record.</p>
-                  </div>
-                </aside>
               </div>
             ) : null}
           </div>
