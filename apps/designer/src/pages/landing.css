@@ -7415,10 +7415,20 @@ img.lp-logo-sequence {
   max-width: 100cqi;
   margin-left: calc(50% - 50cqi);
   margin-right: calc(50% - 50cqi);
-  padding: 3.4rem 1.5rem 4.2rem;
+  padding: 4.2rem 1.5rem 4.2rem;
   scroll-margin-top: 5.25rem;
   background: #f4f2ee;
   color: #1c1c1c;
+}
+
+#less-friction.lp-solve-gallery h2 {
+  max-width: 1120px;
+  margin: 0 auto 2.4rem;
+  color: #111;
+  font-size: clamp(2.45rem, 5.6vw, 4.6rem);
+  font-weight: 750;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
 }
 
 .lp-solve-pills {
@@ -7649,6 +7659,10 @@ img.lp-logo-sequence {
 }
 
 @media (max-width: 980px) {
+  #less-friction.lp-solve-gallery {
+    scroll-margin-top: 11.5rem;
+  }
+
   .lp-solve-gallery-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
