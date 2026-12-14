@@ -594,13 +594,8 @@ function ComplianceSection() {
     <section className="lp-rigor" id="compliance" aria-labelledby="rigor-heading">
       <div className="lp-rigor-copy">
         <p className="lp-rigor-kicker">2. Regulatory</p>
-        <h2 id="rigor-heading" className="lp-rigor-heading">
-          <span>Build with regulatory rigor in mind.</span>
-          <span className="lp-rigor-quiet">Sequence helps quality leadership feel at ease.</span>
-        </h2>
-        <p className="lp-rigor-lede">
-          The Core product and all modules continuously meet regulatory scrutiny across multiple industries.
-        </p>
+        <h2 id="rigor-heading" className="lp-rigor-heading">Build with regulatory rigor in mind.</h2>
+        <p className="lp-rigor-lede">Sequence helps quality leadership feel at ease.</p>
         <label className="lp-reg-search">
           <span className="lp-sr">Find your regulatory framework</span>
           <input
