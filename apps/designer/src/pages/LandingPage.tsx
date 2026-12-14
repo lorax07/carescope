@@ -4,7 +4,6 @@ import { ModuleGlyph, type ModuleSlug } from "../sequenceModules";
 import { BuildPlanDialog } from "./BuildPlanDialog";
 import { MARKETING_MODULES } from "./marketingModules";
 import { SiteHeader } from "./SiteHeader";
-import { SolveGallery } from "./SolveGallery";
 import "./landing.css";
 
 export function LandingPage() {
@@ -16,9 +15,9 @@ export function LandingPage() {
   }, []);
 
   useEffect(() => {
-    if (window.location.hash !== "#less-friction") return;
+    if (window.location.hash !== "#modules" && window.location.hash !== "#less-friction") return;
     const frame = window.requestAnimationFrame(() => {
-      document.getElementById("less-friction")?.scrollIntoView({ block: "start" });
+      document.getElementById("modules")?.scrollIntoView({ block: "start" });
     });
     return () => window.cancelAnimationFrame(frame);
   }, []);
@@ -52,7 +51,6 @@ export function LandingPage() {
         <div className="lp">
       <CoreHero />
       <WhyChoose />
-      <SolveGallery />
       <PlatformBand />
       <ComplianceSection />
       <ItFriendly />
@@ -251,6 +249,7 @@ function PlatformBand() {
     <section className="lp-section lp-platform" id="modules" aria-labelledby="platform-heading">
       <div className="lp-section-inner">
         <div className="lp-section-head">
+          <p className="lp-rigor-kicker">1. Modules</p>
           <h2 id="platform-heading" className="lp-display-head lp-module-lead">
             No makeshift integrations,
             <br />
@@ -299,7 +298,7 @@ function ItFriendly() {
   return (
     <section className="lp-section lp-it" id="it-friendly" aria-labelledby="it-friendly-heading">
       <div className="lp-it-band">
-        <p className="lp-it-kicker">IT</p>
+        <p className="lp-it-kicker">3. IT</p>
         <div className="lp-it-top">
           <h2 id="it-friendly-heading">
             <span>IT friendly by design.</span>
@@ -423,7 +422,7 @@ function MetricsSection() {
       <div className="lp-metrics-inner">
         <div className="lp-metrics-head">
           <div>
-            <p className="lp-metrics-kicker">Business metrics</p>
+            <p className="lp-metrics-kicker">4. Business metrics</p>
             <h2 id="metrics-heading">See the laboratory in the numbers it already keeps</h2>
             <Link to="/app/insights" className="lp-pill lp-pill-dark">Open Insights</Link>
           </div>
@@ -515,7 +514,7 @@ function ComplianceSection() {
   return (
     <section className="lp-rigor" id="compliance" aria-labelledby="rigor-heading">
       <div className="lp-rigor-copy">
-        <p className="lp-rigor-kicker">Regulatory</p>
+        <p className="lp-rigor-kicker">2. Regulatory</p>
         <h2 id="rigor-heading" className="lp-rigor-heading">
           <span>Build with regulatory rigor in mind.</span>
           <span className="lp-rigor-quiet">Sequence helps quality leadership feel at ease.</span>

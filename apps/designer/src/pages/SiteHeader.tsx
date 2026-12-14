@@ -53,7 +53,7 @@ export function SiteHeader() {
           <Link to="/" aria-current={pathname === "/" ? "page" : undefined}>
             Home
           </Link>
-          <a href="/#less-friction">What we solve</a>
+          <a href="/#modules">What we solve</a>
           <div className={`lp-modules${open ? " is-open" : ""}`} ref={rootRef}>
             <button
               type="button"
