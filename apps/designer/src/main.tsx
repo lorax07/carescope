@@ -110,7 +110,7 @@ createRoot(document.getElementById("root")!).render(
     <BrowserRouter>
       <Routes>
         <Route index element={<LandingPage />} />
-        <Route path="what-we-solve" element={<Navigate to="/#less-friction" replace />} />
+        <Route path="what-we-solve" element={<Navigate to="/#modules" replace />} />
         <Route path="modules/:slug" element={<ModuleStoryPage />} />
         <Route path="pricing" element={<PricingPage />} />
         <Route path="intrasite" element={<IntrasiteRoot />}>
