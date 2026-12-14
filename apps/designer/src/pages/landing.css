@@ -5272,6 +5272,17 @@ img.lp-logo-sequence {
 .lp-module-card.is-client { background: #c9e3f6; }
 .lp-module-card.is-revenue { background: #f8d4c2; }
 .lp-module-card.is-insights { background: #d5efe4; }
+.lp-module-card.is-reports { background: #ddd6ff; }
+.lp-module-card.is-connect { background: #d4e4f2; }
+.lp-module-card.is-murmur { background: #f0e2c8; }
+.lp-module-card.is-design { background: #e4e0f4; }
+.lp-module-card.is-resources { background: #dcead4; }
+
+.lp-platform-icon.reports { background: #f4f1ff; color: #5b45c6; }
+.lp-platform-icon.connect { background: #eef5fb; color: #1d5f8a; }
+.lp-platform-icon.murmur { background: #fbf3e4; color: #8a5a12; }
+.lp-platform-icon.design { background: #f4f1fb; color: #5c4d86; }
+.lp-platform-icon.resources { background: #f1f7ee; color: #3d6b32; }
 
 .lp-module-card:hover {
   filter: saturate(1.05);
@@ -6223,6 +6234,17 @@ img.lp-logo-sequence {
   margin-left: 0;
   margin-right: 0;
   font-weight: 400;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.lp-page .lp-platform .lp-section-head .lp-rigor-kicker {
+  width: auto;
+  max-width: none;
+  margin: 0 0 1.15rem;
+  color: #111;
+  font-size: 1rem;
+  font-weight: 500;
   line-height: 1.2;
   text-align: left;
 }
