@@ -4217,17 +4217,29 @@ img.lp-logo-sequence {
 }
 
 .lp-module {
-  padding-top: 3.2rem;
-  padding-bottom: 4.5rem;
+  --mod: #e4dcf3;
+  padding-top: 0;
+  padding-bottom: 0;
   background: #fff;
   border-top: 0;
 }
+
+.lp-module.is-operations { --mod: #e4dcf3; }
+.lp-module.is-instruments { --mod: #f4e7ae; }
+.lp-module.is-compliance { --mod: #f6cddd; }
+.lp-module.is-client { --mod: #c9e3f6; }
+.lp-module.is-revenue { --mod: #f8d4c2; }
+.lp-module.is-insights { --mod: #d5efe4; }
 
 .lp-module-hero {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(16rem, 0.95fr);
   align-items: center;
   gap: 2.5rem 3.5rem;
+  box-sizing: border-box;
+  width: min(var(--lp-measure), calc(100% - 2 * var(--lp-gutter)));
+  margin: 0 auto;
+  padding: 3.2rem 0 2.6rem;
 }
 
 .lp-module-copy h1 {
@@ -4250,7 +4262,7 @@ img.lp-logo-sequence {
   line-height: 1.5;
 }
 
-.lp-module-copy .lp-nav-solid {
+.lp-module-copy .lp-pill {
   margin-top: 1.6rem;
 }
 
@@ -4261,6 +4273,294 @@ img.lp-logo-sequence {
   object-position: left top;
   border-radius: 22px;
   background: #f3f3f3;
+}
+
+.lp-mod-covers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem 2.2rem;
+  box-sizing: border-box;
+  width: min(var(--lp-measure), calc(100% - 2 * var(--lp-gutter)));
+  margin: 0 auto;
+  padding: 1.15rem 0.5rem;
+  list-style: none;
+  border-top: 1px solid #ececec;
+  border-bottom: 1px solid #ececec;
+  color: #8d8d8d;
+  font-size: 0.95rem;
+  font-weight: 550;
+  letter-spacing: -0.015em;
+}
+
+.lp-mod-drive {
+  box-sizing: border-box;
+  width: min(var(--lp-measure), calc(100% - 2 * var(--lp-gutter)));
+  margin: 0 auto;
+  padding: 4.4rem 0 0.4rem;
+}
+
+.lp-mod-drive h2,
+.lp-mod-results > h2 {
+  display: flex;
+  flex-direction: column;
+  gap: 0.08em;
+  max-width: 14em;
+  margin: 0 auto 2rem;
+  color: #111;
+  font-size: clamp(2.05rem, 3.4vw, 2.85rem);
+  font-weight: 650;
+  letter-spacing: -0.038em;
+  line-height: 1.08;
+  text-align: center;
+}
+
+.lp-mod-drive h2 span,
+.lp-mod-results > h2 span {
+  color: #8a8a8a;
+  font-weight: 500;
+  font-style: italic;
+}
+
+.lp-mod-drive ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lp-mod-drive li {
+  margin: 0;
+  padding: 1.35rem 1.3rem 1.5rem;
+  background: #f6f6f6;
+  border-radius: 18px;
+}
+
+.lp-mod-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 999px;
+  background: var(--mod);
+  color: #1a1a1a;
+  font-size: 0.82rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.lp-mod-drive h3,
+.lp-mod-see h3,
+.lp-mod-results-copy h3 {
+  margin: 1rem 0 0.4rem;
+  color: #111;
+  font-size: 1.15rem;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+
+.lp-mod-drive p,
+.lp-mod-see li span {
+  margin: 0;
+  color: #5c5c5c;
+  font-size: 0.98rem;
+  line-height: 1.45;
+}
+
+.lp-mod-results {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 4.2rem;
+  padding: 4.2rem var(--lp-gutter) 4.6rem;
+  background: #f6f6f6;
+}
+
+.lp-mod-results > h2,
+.lp-mod-results-card,
+.lp-mod-split {
+  width: min(var(--lp-measure), 100%);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.lp-mod-results > h2 {
+  margin-bottom: 1.7rem;
+}
+
+.lp-mod-results-card,
+.lp-mod-path,
+.lp-mod-see {
+  background: #fff;
+  border: 1px solid #ececec;
+  border-radius: 20px;
+}
+
+.lp-mod-results-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(16rem, 0.85fr);
+  gap: 0.4rem;
+  padding: 0.55rem 0.55rem 0.55rem 0;
+  overflow: hidden;
+}
+
+.lp-mod-results-copy {
+  padding: 1.35rem 1.5rem 1.5rem 1.7rem;
+}
+
+.lp-mod-results-copy h3 {
+  max-width: 16em;
+  margin-top: 0.15rem;
+  font-size: clamp(1.45rem, 2vw, 1.85rem);
+  letter-spacing: -0.032em;
+  line-height: 1.15;
+}
+
+.lp-mod-results-copy ul,
+.lp-mod-see ul,
+.lp-mod-path ol {
+  margin: 1.15rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lp-mod-results-copy li,
+.lp-mod-see li {
+  padding: 0.85rem 0;
+  border-top: 1px solid #ececec;
+  color: #222;
+  font-size: 0.98rem;
+  line-height: 1.4;
+}
+
+.lp-mod-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+  min-height: 18rem;
+  padding: 1.4rem;
+  background: var(--mod);
+  border-radius: 16px;
+}
+
+.lp-mod-stage > p {
+  margin: 0;
+  color: #1a1a1a;
+  font-size: 0.95rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.lp-mod-stage > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+}
+
+.lp-mod-stage span {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 5.4rem;
+  padding: 0.75rem 0.8rem;
+  background: #fff;
+  border-radius: 14px;
+  color: #111;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.lp-mod-stage small {
+  color: #6d6d6d;
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+
+.lp-mod-split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  gap: 0.9rem;
+  margin-top: 0.9rem;
+}
+
+.lp-mod-path,
+.lp-mod-see {
+  padding: 1.35rem 1.4rem 1.5rem;
+}
+
+.lp-mod-path-box {
+  margin-top: 0.85rem;
+  padding: 1rem 1rem 0.45rem;
+  background: var(--mod);
+  border-radius: 14px;
+}
+
+.lp-mod-path-box strong {
+  display: block;
+  color: #111;
+  font-size: 0.95rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.lp-mod-path li {
+  position: relative;
+  margin: 0.55rem 0 0 0.35rem;
+  padding: 0.55rem 0 0.55rem 0.9rem;
+  border-top: 1px solid rgba(17, 17, 17, 0.08);
+  color: #1a1a1a;
+  font-size: 0.95rem;
+}
+
+.lp-mod-path li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.95rem;
+  width: 0.4rem;
+  height: 1px;
+  background: rgba(17, 17, 17, 0.35);
+}
+
+.lp-mod-see h3 {
+  max-width: 16em;
+  margin-top: 0.2rem;
+  font-size: clamp(1.35rem, 2vw, 1.7rem);
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.lp-mod-see li {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.lp-mod-see strong {
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+@media (max-width: 900px) {
+  .lp-mod-drive ol,
+  .lp-mod-results-card,
+  .lp-mod-split {
+    grid-template-columns: 1fr;
+  }
+
+  .lp-mod-results-card {
+    padding: 0.55rem;
+  }
+
+  .lp-mod-results-copy {
+    padding: 1rem 0.8rem 0.4rem;
+  }
 }
 
 .lp-story {
