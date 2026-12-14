@@ -56,6 +56,7 @@ export function LandingPage() {
       <PlatformBand />
       <ComplianceSection />
       <ItFriendly />
+      <MetricsSection />
 
       <p className="lp-brand-lockup">
         <img className="lp-footer-mark" src="/carescope-mark.png" alt="" />
@@ -336,6 +337,151 @@ function ItFriendly() {
               </li>
             ))}
           </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const METRIC_VIEWS = [
+  {
+    id: "work",
+    label: "Work",
+    caption: "Open samples, by the stage they are in",
+    summary: "12 open in the lab · 5 awaiting review · 1 on hold",
+    bars: [8, 10, 12, 14, 18, 22, 28, 36, 44, 52, 48, 40, 62, 78, 92, 70, 54, 46, 38, 42, 36, 30, 34, 28, 24, 32, 40, 36, 22, 18, 26, 20, 16, 14, 18, 12],
+    axis: [
+      { name: "Received", value: "3" },
+      { name: "Testing", value: "4" },
+      { name: "Review", value: "5" },
+      { name: "On hold", value: "1" },
+      { name: "Released", value: "126" },
+    ],
+  },
+  {
+    id: "cash",
+    label: "Cash",
+    caption: "Money on the accession, from the charge to the payment",
+    summary: "$618 collected · $390 still open · 1 denial",
+    bars: [12, 14, 16, 18, 22, 20, 24, 30, 28, 34, 40, 36, 48, 56, 44, 38, 32, 42, 50, 46, 34, 28, 36, 30, 22, 26, 18, 16, 20, 14, 12, 16, 10, 8, 12, 10],
+    axis: [
+      { name: "Charge", value: "$160" },
+      { name: "Claim", value: "2" },
+      { name: "Collected", value: "$618" },
+      { name: "Open", value: "$390" },
+      { name: "Denial", value: "1" },
+    ],
+  },
+  {
+    id: "accounts",
+    label: "Accounts",
+    caption: "Account health, from the work and the cash under that name",
+    summary: "6 accounts · 3 healthy · 2 at risk",
+    bars: [18, 20, 16, 22, 26, 24, 30, 28, 34, 32, 26, 22, 36, 42, 38, 30, 24, 28, 34, 40, 32, 26, 22, 18, 24, 20, 16, 14, 18, 12, 10, 14, 8, 10, 12, 8],
+    axis: [
+      { name: "Healthy", value: "3" },
+      { name: "Watch", value: "1" },
+      { name: "At risk", value: "2" },
+      { name: "Open work", value: "12" },
+      { name: "Collected", value: "$618" },
+    ],
+  },
+] as const;
+
+function MetricBars({ heights }: { heights: readonly number[] }) {
+  const width = 640;
+  const height = 168;
+  const gap = 4;
+  const barWidth = (width - gap * (heights.length - 1)) / heights.length;
+  return (
+    <svg className="lp-metrics-chart" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+      {heights.map((value, index) => {
+        const bar = Math.max(3, (value / 100) * (height - 6));
+        const tone = index % 3 === 0 ? "#1d4e89" : index % 3 === 1 ? "#5b93d4" : "#b9d2f0";
+        return (
+          <rect
+            key={index}
+            x={index * (barWidth + gap)}
+            y={height - bar}
+            width={barWidth}
+            height={bar}
+            rx="1.4"
+            fill={tone}
+          />
+        );
+      })}
+    </svg>
+  );
+}
+
+function MetricsSection() {
+  const [viewId, setViewId] = useState<(typeof METRIC_VIEWS)[number]["id"]>("work");
+  const view = METRIC_VIEWS.find((item) => item.id === viewId) ?? METRIC_VIEWS[0];
+
+  return (
+    <section className="lp-metrics" aria-labelledby="metrics-heading">
+      <div className="lp-metrics-inner">
+        <div className="lp-metrics-head">
+          <div>
+            <p className="lp-metrics-kicker">Business metrics</p>
+            <h2 id="metrics-heading">See the laboratory in the numbers it already keeps</h2>
+            <Link to="/app/insights" className="lp-pill lp-pill-dark">Open Insights</Link>
+          </div>
+          <p>
+            Turnaround, cash, and account health are counted from the accession, the claim, and the account. The operating picture is the work itself.
+          </p>
+        </div>
+        <div className="lp-metrics-board">
+          <article className="lp-metrics-card">
+            <div className="lp-metrics-tabs" role="tablist" aria-label="Business metrics">
+              {METRIC_VIEWS.map((item) => {
+                const on = item.id === view.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={on}
+                    className={on ? "is-on" : undefined}
+                    onClick={() => setViewId(item.id)}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="lp-metrics-caption">{view.caption}</p>
+            <p className="lp-metrics-summary">{view.summary}</p>
+            <MetricBars heights={view.bars} />
+            <ol className="lp-metrics-axis">
+              {view.axis.map((item) => (
+                <li key={item.name}>
+                  <span>{item.name}</span>
+                  <strong>{item.value}</strong>
+                </li>
+              ))}
+            </ol>
+          </article>
+          <div className="lp-metrics-side">
+            <article className="lp-metrics-card">
+              <h3>Release pace</h3>
+              <p>Samples released this week, counted on the accession.</p>
+              <ul className="lp-metrics-stats">
+                <li><i className="is-green" />On time<strong>94%</strong></li>
+                <li><i className="is-ink" />Released<strong>126</strong></li>
+                <li><i className="is-blue" />Turnaround<strong>18.4 h</strong></li>
+              </ul>
+            </article>
+            <article className="lp-metrics-card">
+              <h3>What needs a person</h3>
+              <p>The next action stays on the record it belongs to.</p>
+              <ul className="lp-metrics-list">
+                <li><span>STAT still open</span><small>SCP-20491</small></li>
+                <li><span>Denial on the claim</span><small>Helix Biologics</small></li>
+                <li><span>Account to call</span><small>Northwind Foods</small></li>
+              </ul>
+            </article>
+          </div>
         </div>
       </div>
     </section>
