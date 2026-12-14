@@ -8,13 +8,23 @@ export function ModuleStoryPage() {
   const module = moduleBySlug(slug);
   if (!module) return <Navigate to="/" replace />;
 
+  const shortName = module.title.replace(/^Sequence /, "");
+
   return (
     <div className="lp-page">
       <SiteHeader />
       <article className="lp-section lp-module">
         <div className="lp-section-inner">
-          <p className="lp-module-kicker">{module.title}</p>
-          <h1>{module.problemTitle}</h1>
+          <header className="lp-module-hero">
+            <div className="lp-module-copy">
+              <h1>{module.headline}</h1>
+              <p>{module.lede}</p>
+              <Link to={module.appPath} className="lp-nav-solid">
+                Try {shortName} free for 30 days
+              </Link>
+            </div>
+            <img src={module.photo} alt="" />
+          </header>
           <div className="lp-story">
             <section>
               <h2>The problem</h2>
@@ -29,14 +39,6 @@ export function ModuleStoryPage() {
                 ))}
               </ul>
             </section>
-          </div>
-          <div className="lp-module-actions">
-            <Link to={module.appPath} className="lp-btn lp-btn-demo">
-              Open this module
-            </Link>
-            <Link to="/app" className="lp-nav-text">
-              Try free for 30 days
-            </Link>
           </div>
         </div>
       </article>
