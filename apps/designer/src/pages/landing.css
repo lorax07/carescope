@@ -7408,3 +7408,264 @@ img.lp-logo-sequence {
     min-height: 16rem;
   }
 }
+
+#less-friction.lp-solve-gallery {
+  box-sizing: border-box;
+  width: 100cqi;
+  max-width: 100cqi;
+  margin-left: calc(50% - 50cqi);
+  margin-right: calc(50% - 50cqi);
+  padding: 3.4rem 1.5rem 4.2rem;
+  scroll-margin-top: 5.25rem;
+  background: #f4f2ee;
+  color: #1c1c1c;
+}
+
+.lp-solve-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55rem;
+  max-width: 920px;
+  margin: 0 auto 1.7rem;
+}
+
+.lp-solve-pills button {
+  min-height: 2.35rem;
+  padding: 0.4rem 1rem;
+  border: 1px solid #e3e0da;
+  border-radius: 999px;
+  background: #fff;
+  color: #2a2a2a;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 550;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+}
+
+.lp-solve-pills button.is-on {
+  border-color: #1a1a1a;
+  background: #1a1a1a;
+  color: #fff;
+}
+
+.lp-solve-pills button:focus-visible {
+  outline: 2px solid #1a1a1a;
+  outline-offset: 3px;
+}
+
+.lp-solve-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.15rem;
+  max-width: 1120px;
+  margin: 0 auto;
+  animation: lp-solve-in 0.35s ease;
+}
+
+@keyframes lp-solve-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.lp-solve-gallery-grid article h3 {
+  margin: 0.95rem 0 0.35rem;
+  font-size: 1.02rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.lp-solve-gallery-grid article p {
+  margin: 0;
+  color: #6d6a64;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.lp-solve-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 17.5rem;
+  padding: 1.15rem;
+  border-radius: 18px;
+  background: #eceae6;
+}
+
+.lp-solve-menu {
+  width: min(100%, 15.5rem);
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(28, 28, 28, 0.06);
+}
+
+.lp-solve-menu li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin: 0.2rem 0;
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  color: #3a3a3a;
+  font-size: 0.78rem;
+}
+
+.lp-solve-menu li.is-marked {
+  background: #f3f1ed;
+}
+
+.lp-solve-menu svg {
+  flex: none;
+  width: 0.7rem;
+  height: 0.7rem;
+  color: #8a8680;
+}
+
+.lp-solve-page {
+  width: min(100%, 16rem);
+  min-height: 13.5rem;
+  padding: 1.15rem 1.05rem;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgba(28, 28, 28, 0.06);
+}
+
+.lp-solve-page p {
+  margin: 0;
+  color: #3f3f3f;
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+.lp-solve-page mark {
+  padding: 0 0.12rem;
+  border-radius: 2px;
+  background: #ddd6fe;
+  color: inherit;
+}
+
+.lp-solve-visual.is-still {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+  background: #1c1c1c;
+}
+
+.lp-solve-visual.is-still img {
+  width: 100%;
+  height: 17.5rem;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.lp-solve-kicker {
+  position: absolute;
+  top: 0.85rem;
+  left: 0.85rem;
+  max-width: 70%;
+  color: #fff;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+
+.lp-solve-caption {
+  position: absolute;
+  left: 0.85rem;
+  bottom: 0.85rem;
+  padding: 0.35rem 0.55rem;
+  border-radius: 6px;
+  background: rgba(20, 20, 20, 0.72);
+  color: #fff;
+  font-size: 0.72rem;
+}
+
+.lp-solve-visual.is-brief {
+  position: relative;
+  overflow: hidden;
+}
+
+.lp-solve-brief-back {
+  position: absolute;
+  top: 1.6rem;
+  right: 1.3rem;
+  width: 72%;
+  height: 78%;
+  border-radius: 12px;
+  background: linear-gradient(160deg, #f7f7f7, #dedad4);
+  transform: rotate(8deg);
+}
+
+.lp-solve-brief {
+  position: relative;
+  width: min(100%, 15.2rem);
+  padding: 0.75rem 0.8rem 0.85rem;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 14px 32px rgba(28, 28, 28, 0.08);
+}
+
+.lp-solve-brief header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-bottom: 0.45rem;
+}
+
+.lp-solve-brief header strong {
+  font-size: 0.72rem;
+}
+
+.lp-solve-brief header span {
+  padding: 0.12rem 0.4rem;
+  border: 1px solid #e4e1db;
+  border-radius: 999px;
+  color: #6d6a64;
+  font-size: 0.65rem;
+}
+
+.lp-solve-brief h4 {
+  margin: 0.35rem 0 0.15rem;
+  font-size: 0.72rem;
+}
+
+.lp-solve-brief p,
+.lp-solve-brief li {
+  margin: 0;
+  color: #5c5954;
+  font-size: 0.68rem;
+  line-height: 1.4;
+}
+
+.lp-solve-brief ul {
+  margin: 0.15rem 0 0;
+  padding-left: 0.9rem;
+}
+
+@media (max-width: 980px) {
+  .lp-solve-gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .lp-solve-gallery {
+    padding-inline: 1rem;
+  }
+
+  .lp-solve-gallery-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-solve-gallery-grid {
+    animation: none;
+  }
+}
