@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type AnimationEvent as ReactAnimationEvent } from "react";
 import { Link } from "react-router-dom";
+import { ModuleGlyph, type ModuleSlug } from "../sequenceModules";
 import { BuildPlanDialog } from "./BuildPlanDialog";
 import { MARKETING_MODULES } from "./marketingModules";
 import { SiteHeader } from "./SiteHeader";
@@ -51,7 +52,6 @@ export function LandingPage() {
         <div className="lp">
       <CoreHero />
       <WhyChoose />
-      <FounderQuote />
       <SolveGallery />
       <PlatformBand />
       <ComplianceSection />
@@ -79,72 +79,102 @@ export function LandingPage() {
   );
 }
 
-function prefersStackedSolve() {
-  return window.matchMedia("(max-width: 900px), (prefers-reduced-motion: reduce)").matches;
-}
-
-
-const HERO_STAGES = ["Received", "Testing", "Review", "Released"] as const;
+const TOUR: { slug: ModuleSlug; title: string; detail: string; photo: string; url: string }[] = [
+  {
+    slug: "operations",
+    title: "Operations",
+    detail: "One record from receipt through testing, review, and release, so the queue is the accession.",
+    photo: "/modules/operations.png",
+    url: "sequence.app/operations",
+  },
+  {
+    slug: "instruments",
+    title: "Instruments",
+    detail: "Each instrument keeps its identity, interface, and place, and the list shows a running sequence or an idle bench.",
+    photo: "/modules/instruments.png",
+    url: "sequence.app/instruments",
+  },
+  {
+    slug: "compliance",
+    title: "Compliance",
+    detail: "Deviations, CAPA, change control, and the audit trail stay with the work, and a signature is bound to the section it approves.",
+    photo: "/modules/compliance.png",
+    url: "sequence.app/compliance",
+  },
+  {
+    slug: "client",
+    title: "CRM",
+    detail: "Contacts, agreements, and issues sit with the accessions under that name.",
+    photo: "/modules/client.png",
+    url: "sequence.app/crm",
+  },
+  {
+    slug: "revenue",
+    title: "Revenue",
+    detail: "Charge capture, claims, payments, and denials stay on the account and the accession.",
+    photo: "/modules/revenue.png",
+    url: "sequence.app/revenue",
+  },
+  {
+    slug: "insights",
+    title: "Insights",
+    detail: "Accounts, open work, and revenue sit on one page. The chat answers from that briefing.",
+    photo: "/modules/insights.png",
+    url: "sequence.app/insights",
+  },
+];
 
 function CoreHero() {
+  const [index, setIndex] = useState(0);
+  const active = TOUR[index];
+
+  function advance(event: ReactAnimationEvent<HTMLSpanElement>) {
+    if (event.animationName !== "lp-tour-progress") return;
+    const from = index;
+    setIndex((current) => (current === from ? (current + 1) % TOUR.length : current));
+  }
+
   return (
-    <section className="lp-core-hero" aria-labelledby="core-hero-caption">
-      <div className="lp-core-stage">
-        <div className="lp-core-product">
-        <div className="lp-core-glow" aria-hidden="true" />
-        <div className="lp-core-rig" aria-hidden="true">
-          <div className="lp-core-shadow" />
-          <article className="lp-core-window">
-            <header className="lp-core-chrome">
-              <img src="/sequence-logo.png" alt="" />
-              <span>Core</span>
-            </header>
-            <div className="lp-core-body">
-              <p className="lp-core-kicker">Accession</p>
-              <h2>SCP-20491</h2>
-              <p className="lp-core-meta">
-                HPLC Assay · USP
-                <span>Aether Pharma</span>
-              </p>
-              <ol className="lp-core-stages">
-                {HERO_STAGES.map((stage) => (
-                  <li key={stage}>{stage}</li>
-                ))}
-              </ol>
-              <div className="lp-core-track">
-                <span className="lp-core-track-fill" />
-                <span className="lp-core-orb" />
-              </div>
-              <svg className="lp-core-trace" viewBox="0 0 640 80">
-                <path d="M4 58C28 58 48 54 70 46S110 22 140 40 180 66 220 48 270 12 320 30 370 62 420 40 470 18 520 34 570 52 636 28" />
-              </svg>
-            </div>
-            <div className="lp-core-sheen" />
-          </article>
-          <p className="lp-core-float is-instrument">
-            <span>Instrument</span>
-            <strong>Agilent 1260 HPLC</strong>
-          </p>
-          <p className="lp-core-float is-release">
-            <span>Same record</span>
-            <strong>Ready to release</strong>
-          </p>
-        </div>
-        </div>
-        <div className="lp-core-software" aria-hidden="true">
-          <div className="lp-core-screen">
-            <img className="is-queue" src="/hero-software-queue.png" alt="" />
-            <img className="is-record" src="/hero-software-record.png" alt="" />
-            <span className="lp-core-click" />
-            <svg className="lp-core-cursor" viewBox="0 0 18 18">
-              <path d="M1 1v14.2l3.7-3.6 2.7 5.4 2.2-1.1-2.7-5.3 4.6-.2L1 1z" />
-            </svg>
-          </div>
+    <section className="lp-tour" aria-label="Sequence modules">
+      <div className="lp-tour-menu" role="tablist" aria-label="Modules">
+        {TOUR.map((item, itemIndex) => {
+          const on = itemIndex === index;
+          return (
+            <button
+              key={item.slug}
+              type="button"
+              role="tab"
+              id={`tour-tab-${item.slug}`}
+              aria-selected={on}
+              aria-controls="tour-panel"
+              className={on ? "is-on" : undefined}
+              onClick={() => setIndex(itemIndex)}
+            >
+              <ModuleGlyph slug={item.slug} size={18} />
+              <span>
+                <strong>{item.title}</strong>
+                {on ? <small>{item.detail}</small> : null}
+                <span className="lp-tour-bar" aria-hidden="true">
+                  <span key={on ? index : "idle"} className={on ? "is-run" : undefined} onAnimationEnd={on ? advance : undefined} />
+                </span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="lp-tour-stage" role="tabpanel" id="tour-panel" aria-labelledby={`tour-tab-${active.slug}`}>
+        <div className="lp-tour-window">
+          <header>
+            <span className="lp-tour-dots" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+            <span className="lp-tour-url">{active.url}</span>
+          </header>
+          <img key={active.slug} src={active.photo} alt="" />
         </div>
       </div>
-      <p className="lp-core-caption" id="core-hero-caption">
-        One record, from receipt to release.
-      </p>
     </section>
   );
 }
@@ -208,73 +238,6 @@ function WhyChoose() {
             <p>{item.body}</p>
           </article>
         ))}
-      </div>
-    </section>
-  );
-}
-
-function SequenceWord({ tight = false }: { tight?: boolean }) {
-  return <img className={`lp-founder-logo${tight ? " is-tight" : ""}`} src="/sequence-logo.png" alt="Sequence" />;
-}
-
-const FOUNDER_LINES = [
-  <>Many laboratory systems are too complex, forcing labs to rely on expensive consultants and disconnected tools.</>,
-  <><SequenceWord /> was built as a result of that frustration.</>,
-  <>With <SequenceWord tight />, your scientists, IT teams and operation leaders can simplify workflows, reduce integration complexity, and make changes faster.</>,
-];
-
-function FounderQuote() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const [staged, setStaged] = useState(() => (typeof window === "undefined" ? false : !prefersStackedSolve()));
-  const [reveal, setReveal] = useState(0);
-
-  useLayoutEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-
-    const update = () => {
-      if (prefersStackedSolve()) {
-        setStaged(false);
-        setReveal(FOUNDER_LINES.length - 1);
-        return;
-      }
-      const scrollable = section.offsetHeight - window.innerHeight;
-      const progress = scrollable <= 0 ? 0 : Math.min(1, Math.max(0, -section.getBoundingClientRect().top / scrollable));
-      const step = Math.min(FOUNDER_LINES.length - 1, Math.floor(Math.min(FOUNDER_LINES.length - 1e-4, progress * FOUNDER_LINES.length)));
-      setStaged(true);
-      setReveal((prev) => (prev === step ? prev : step));
-    };
-
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, []);
-
-  return (
-    <section
-      className={`lp-founder${staged ? " is-staged" : ""}`}
-      ref={sectionRef}
-      aria-labelledby="founder-quote-heading"
-    >
-      <div className="lp-founder-stage">
-        <div className="lp-founder-panel">
-          <p className="lp-founder-by">
-            <span className="lp-founder-thumb" aria-hidden="true">LA</span>
-            <span>Loris Azo, CEO, Carescope</span>
-          </p>
-          <blockquote className={reveal >= FOUNDER_LINES.length - 1 ? "is-closed" : undefined}>
-            <h2 id="founder-quote-heading" className="lp-sr">From the founder</h2>
-            {FOUNDER_LINES.map((line, index) => (
-              <p key={index} className={`lp-founder-line${reveal >= index ? " is-on" : ""}`} aria-hidden={staged && reveal < index}>
-                {line}
-              </p>
-            ))}
-          </blockquote>
-        </div>
       </div>
     </section>
   );

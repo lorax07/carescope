@@ -252,11 +252,13 @@ export function SolveGallery() {
 
   return (
     <section id="less-friction" className="lp-solve-gallery" aria-labelledby="what-we-solve-heading">
-      <h2 id="what-we-solve-heading">
-        Sequence is the laboratory
-        <br />
-        platform for the work you run
-      </h2>
+      <div className="lp-section-head">
+        <h2 id="what-we-solve-heading" className="lp-display-head lp-module-lead">
+          Sequence is the laboratory
+          <br />
+          platform for the work you run
+        </h2>
+      </div>
       <div className="lp-solve-pills" role="tablist" aria-label="What we solve">
         {SOLVE_TABS.map((item) => {
           const on = item.id === tab.id;
