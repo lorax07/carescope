@@ -62,10 +62,9 @@ describe("client and revenue chapters", () => {
     expect(chapterForPath(CONNECT_CHAPTERS, "/app/connect/apps")?.id).toBe("apps");
   });
 
-  it("places report pages under Report Manager", () => {
-    expect(REPORT_CHAPTERS.map((chapter) => chapter.label)).toEqual(["Dashboard", "Templates", "Delivery", "Rules", "Queue", "History", "Administration"]);
-    expect(chapterForPath(REPORT_CHAPTERS, "/app/reports")?.id).toBe("dashboard");
-    expect(chapterForPath(REPORT_CHAPTERS, "/app/reports/templates/TPL-0001")?.id).toBe("templates");
-    expect(chapterForPath(REPORT_CHAPTERS, "/app/reports/history/RPT-0001")?.id).toBe("history");
+  it("places report pages under Report Studio", () => {
+    expect(REPORT_CHAPTERS.map((chapter) => chapter.label)).toEqual(["Report Designer"]);
+    expect(chapterForPath(REPORT_CHAPTERS, "/app/reports")).toBeNull();
+    expect(chapterForPath(REPORT_CHAPTERS, "/app/reports/designer")?.id).toBe("designer");
   });
 });

@@ -12,6 +12,7 @@ import { readLimsSession } from "./limsSession";
 import { startConnectAutomation } from "./connectAutomation/runtime";
 import { InstrumentCatalogScreen, InstrumentConnectionScreen } from "./pages/connect/ConnectPages";
 import { MigrationRun } from "./pages/migration/MigrationEngine";
+import { ReportDesignScreen } from "./pages/reports/ReportDesignScreen";
 import { SampleDetailBody } from "./pages/SampleDetailPage";
 import { findSample, getSamples } from "./samples";
 import { SectionTabStrip, SectionTabsProvider, sectionFromPath, useSectionTabs, type PinnedTab } from "./sectionTabs";
@@ -31,7 +32,7 @@ const NAV = [
   { to: "/app/insights", label: "Sequence Insights" },
   { to: "/app/connect", label: "Sequence Connect" },
   { to: "/app/migration", label: "Murmur" },
-  { to: "/app/reports", label: "Report Manager" },
+  { to: "/app/reports", label: "Report Studio" },
 ] as const;
 
 function shortNavLabel(label: string): string {
@@ -42,7 +43,7 @@ function shortNavLabel(label: string): string {
     "Sequence Insights": "Insights",
     "Sequence Connect": "Connect",
     Murmur: "Murmur",
-    "Report Manager": "Report Manager",
+    "Report Studio": "Report Studio",
     "Sequence Compliance": "Compliance",
     "Sequence Revenue": "Revenue",
     "Workflow design": "Workflow Designer",
@@ -322,7 +323,7 @@ function workspaceTabLabel(section: string, menu: { view: string; label: string 
       migration: "Murmur",
       connect: "Sequence Connect",
       resources: "Lab Resources",
-      reports: "Report Manager",
+      reports: "Report Studio",
     }[section] ??
     "Workspace"
   );
@@ -348,6 +349,9 @@ function PinnedScreen({ tab }: { tab: PinnedTab }) {
   }
   if (tab.kind === "migration-run") {
     return <div className="lims-page"><MigrationRun templateId={tab.recordId} /></div>;
+  }
+  if (tab.kind === "report-design") {
+    return <div className="lims-page"><ReportDesignScreen designId={tab.recordId} /></div>;
   }
   const instrument = findInstrument(tab.recordId);
   if (!instrument) return null;

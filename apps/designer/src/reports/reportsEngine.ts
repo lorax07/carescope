@@ -1,5 +1,5 @@
 /**
- * Report Manager.
+ * Report Studio.
  *
  * Issued reports are snapshots. Rendering and delivery read the snapshot,
  * never the live order. External providers stay inactive until credentials
@@ -1232,6 +1232,26 @@ export function retryJob(db: ReportDatabase, jobId: string, actor: string, now: 
   return { ok: true, db: audit(replaceJob(db, next), actor, "Delivery retry requested", jobId, now), value: next };
 }
 
+/** A new delivery of the same report. The copy stays pending until a provider confirms it. */
+export function resendJob(db: ReportDatabase, jobId: string, actor: string, now: Date): EngineResult<DeliveryJob> {
+  if (!canPerform(actor, "retry")) return fail("You cannot resend a report.");
+  const current = db.jobs.find((item) => item.id === jobId && item.instanceId === db.instanceId);
+  if (!current) return fail("Delivery not found.");
+  const issued = nextId(db, "JOB");
+  const job: DeliveryJob = {
+    ...current,
+    id: issued.id,
+    status: "pending",
+    attempts: 0,
+    error: "",
+    confirmation: "",
+    createdAt: stamp(now),
+    lastAttemptAt: "",
+    nextRetryAt: "",
+  };
+  return { ok: true, db: audit({ ...issued.db, jobs: [job, ...issued.db.jobs] }, actor, "Report resend requested", job.id, now), value: job };
+}
+
 export function cancelJob(db: ReportDatabase, jobId: string, actor: string, now: Date): EngineResult<DeliveryJob> {
   if (!canPerform(actor, "resolve")) return fail("You cannot cancel a delivery.");
   const current = db.jobs.find((item) => item.id === jobId && item.instanceId === db.instanceId);
@@ -1353,4 +1373,162 @@ export function dashboard(db: ReportDatabase, filter: DashboardFilter = {}) {
 
 export function reportsForInstance(db: ReportDatabase): GeneratedReport[] {
   return db.reports.filter((report) => report.instanceId === db.instanceId);
+}
+
+export function deliveryOutcome(status: JobStatus): "success" | "failed" | "pending" {
+  if (status === "delivered" || status === "acknowledged" || status === "sent") return "success";
+  if (status === "failed" || status === "cancelled" || status === "requires_manual_review") return "failed";
+  return "pending";
+}
+
+export function deliveryMethodLabel(method: DeliveryMethod): string {
+  const labels: Record<DeliveryMethod, string> = {
+    fax: "Fax",
+    secure_email: "Email",
+    hl7: "HL7",
+    sftp: "SFTP",
+    patient_portal: "Patient portal",
+    manual_download: "Manual download",
+    fhir: "FHIR",
+    direct: "Direct",
+    sms: "SMS",
+    physical_mail: "Mail",
+  };
+  return labels[method];
+}
+
+type StudioSeed = {
+  reportId: string;
+  jobId: string;
+  accessionId: string;
+  client: string;
+  site: string;
+  tests: string;
+  method: DeliveryMethod;
+  address: string;
+  status: JobStatus;
+  attempts: number;
+  error: string;
+  confirmation: string;
+  when: string;
+};
+
+const STUDIO_SEED: StudioSeed[] = [
+  { reportId: "RPT-9001", jobId: "JOB-9001", accessionId: "SCP-20491", client: "Northwind Clinics", site: "North", tests: "CBC", method: "secure_email", address: "results@northwind.example", status: "delivered", attempts: 1, error: "", confirmation: "Accepted by the mail gateway", when: "2026-12-10T15:14:00.000Z" },
+  { reportId: "RPT-9002", jobId: "JOB-9002", accessionId: "SCP-20492", client: "Northwind Clinics", site: "North", tests: "CMP", method: "fax", address: "+1-312-555-0148", status: "failed", attempts: 3, error: "The fax provider did not accept the report.", confirmation: "", when: "2026-12-10T16:02:00.000Z" },
+  { reportId: "RPT-9003", jobId: "JOB-9003", accessionId: "SCP-18820", client: "Harbor Health", site: "Harbor", tests: "Lipid panel", method: "patient_portal", address: "portal:harbor", status: "acknowledged", attempts: 1, error: "", confirmation: "Portal receipt AA", when: "2026-12-09T14:40:00.000Z" },
+  { reportId: "RPT-9004", jobId: "JOB-9004", accessionId: "SCP-18821", client: "Harbor Health", site: "Harbor", tests: "TSH", method: "hl7", address: "mllp://ehr.harbor.example:2575", status: "failed", attempts: 2, error: "No HL7 endpoint answered.", confirmation: "", when: "2026-12-09T18:11:00.000Z" },
+  { reportId: "RPT-9005", jobId: "JOB-9005", accessionId: "SCP-17702", client: "Metro Labs", site: "Metro", tests: "HbA1c", method: "sftp", address: "sftp://drop.metro.example/out", status: "delivered", attempts: 2, error: "", confirmation: "File stored", when: "2026-12-08T13:05:00.000Z" },
+  { reportId: "RPT-9006", jobId: "JOB-9006", accessionId: "SCP-17703", client: "Metro Labs", site: "Metro", tests: "Urinalysis", method: "fax", address: "+1-312-555-0190", status: "requires_manual_review", attempts: 4, error: "Fax needs a person before it can leave Sequence.", confirmation: "", when: "2026-12-08T20:22:00.000Z" },
+];
+
+function studioReport(instanceId: string, row: StudioSeed): GeneratedReport {
+  const lines = [
+    "Sequence Laboratory",
+    row.reportId,
+    `Sample ${row.accessionId}`,
+    `Client ${row.client}`,
+    `Site ${row.site}`,
+    `Test ${row.tests}`,
+    "Status Released",
+    "This page is the issued PDF.",
+  ];
+  const source: ReportSource = {
+    instanceId,
+    labId: "studio",
+    labName: "Sequence Laboratory",
+    accessionId: row.accessionId,
+    orderId: `ORD-${row.accessionId}`,
+    sampleId: 1,
+    client: row.client,
+    site: row.site,
+    tests: row.tests,
+    matrix: "Serum",
+    priority: "Routine",
+    status: "released",
+    condition: "acceptable",
+    received: row.when,
+    patientName: "On file",
+    patientIdentifier: "On file",
+    physician: "Ordering physician",
+    results: [{ analyte: row.tests, result: "Released", unit: "", limit: "", flag: "" }],
+  };
+  return {
+    id: row.reportId,
+    instanceId,
+    labId: source.labId,
+    status: "released",
+    reportType: "final",
+    templateId: "TPL-STUDIO",
+    templateVersion: 1,
+    accessionId: row.accessionId,
+    orderId: source.orderId,
+    sampleId: 1,
+    client: row.client,
+    tests: row.tests,
+    snapshot: {
+      source,
+      templateId: "TPL-STUDIO",
+      templateVersion: 1,
+      templateName: "Final result",
+      sections: defaultSections(),
+      issuedAt: row.when,
+      reviewer: "A. Ruiz",
+      signatureMeaning: "Authorized",
+      correctionBanner: "",
+      lines,
+    },
+    pdfBase64: buildPdf(lines),
+    generatedAt: row.when,
+    generatedBy: "M. Chen",
+    releasedAt: row.when,
+    releasedBy: "A. Ruiz",
+    supersedesId: "",
+    supersededById: "",
+  };
+}
+
+function studioAttempts(row: StudioSeed): DeliveryAttempt[] {
+  const attempts: DeliveryAttempt[] = [];
+  for (let index = 1; index <= row.attempts; index += 1) {
+    const last = index === row.attempts;
+    const at = new Date(new Date(row.when).getTime() - (row.attempts - index) * 15 * 60 * 1000).toISOString();
+    attempts.push({
+      id: `ATT-${row.jobId}-${index}`,
+      jobId: row.jobId,
+      at,
+      status: last ? row.status : "failed",
+      detail: last ? row.confirmation || row.error || row.status : "The destination did not accept the report.",
+    });
+  }
+  return attempts;
+}
+
+/** Sample sent and failed deliveries for an account that has not recorded any yet. */
+export function withDeliveryExamples(db: ReportDatabase): ReportDatabase {
+  if (db.jobs.length > 0) return db;
+  const reports = STUDIO_SEED.map((row) => studioReport(db.instanceId, row));
+  const jobs: DeliveryJob[] = STUDIO_SEED.map((row) => ({
+    id: row.jobId,
+    instanceId: db.instanceId,
+    reportId: row.reportId,
+    ruleId: "",
+    method: row.method,
+    address: row.address,
+    label: deliveryMethodLabel(row.method),
+    status: row.status,
+    attempts: row.attempts,
+    maxAttempts: 4,
+    error: row.error,
+    confirmation: row.confirmation,
+    createdAt: row.when,
+    lastAttemptAt: row.when,
+    nextRetryAt: "",
+  }));
+  return {
+    ...db,
+    reports: [...reports, ...db.reports],
+    jobs,
+    attempts: [...STUDIO_SEED.flatMap(studioAttempts), ...db.attempts],
+  };
 }
