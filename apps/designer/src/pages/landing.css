@@ -8418,8 +8418,21 @@ img.lp-logo-sequence {
 .lp-reg-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2.2rem 2.4rem;
+  gap: 1.15rem;
   margin-top: 2.2rem;
+}
+
+.lp-reg-grid article {
+  margin: 0;
+  padding: 1.15rem 1.15rem 1.2rem;
+  border: 1px solid #111;
+  border-radius: 14px;
+  background: #fff;
+  transition: box-shadow 0.18s ease;
+}
+
+.lp-reg-grid article:hover {
+  box-shadow: 0 6px 16px rgba(17, 17, 17, 0.14);
 }
 
 .lp-reg-grid h3 {
