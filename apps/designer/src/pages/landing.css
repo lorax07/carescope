@@ -12,8 +12,8 @@
   --lp-navy: #0b1f44;
   --lp-green: #16a34a;
   --lp-green-deep: #15803d;
-  --lp-font: "Plus Jakarta Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --lp-display: "Plus Jakarta Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --lp-font: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --lp-display: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --lp-gutter: 2.25rem;
   --lp-measure: 1250px;
   max-width: var(--lp-measure);
@@ -22,6 +22,7 @@
   background: #fff;
   color: var(--lp-ink);
   font-family: var(--lp-font);
+  font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -6700,16 +6701,20 @@ img.lp-logo-sequence {
 }
 
 .lp-it {
-  --lp-it-pad: max(1.5rem, calc((100% - var(--lp-measure)) / 2 + var(--lp-gutter)));
   box-sizing: border-box;
   width: 100cqi;
   max-width: 100cqi;
   margin-left: calc(50% - 50cqi);
   margin-right: calc(50% - 50cqi);
-  padding: 4.6rem var(--lp-it-pad) 4.8rem;
+  padding: 4.6rem 1.5rem 4.8rem;
   background: #f6f5f2;
   color: #16181d;
   border-top: 0;
+}
+
+.lp-it-inner {
+  width: min(1180px, 100%);
+  margin: 0 auto;
 }
 
 .lp-it-kicker {
@@ -7056,15 +7061,15 @@ img.lp-logo-sequence {
   }
 }
 
-/* Glide-style marketing chrome. Plus Jakarta Sans is the page face:
-   Glide's Booton is a commercial Displaay typeface and is not shipped. */
+/* Glide-style marketing chrome. Inter is the page face. */
 .lp-page {
-  --lp-font: "Plus Jakarta Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --lp-display: "Plus Jakarta Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --lp-font: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --lp-display: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
   background: #fff;
   color: #000;
   font-family: var(--lp-font);
   font-weight: 450;
+  font-optical-sizing: auto;
 }
 
 .lp-home {
@@ -8333,5 +8338,218 @@ img.lp-logo-sequence {
 
   .lp-connect-node {
     transform: translate(-50%, -50%) rotate(calc(360deg * var(--i) / var(--n) - 90deg)) translateX(7.2rem) rotate(calc(-360deg * var(--i) / var(--n) + 90deg));
+  }
+}
+
+.lp-reg-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 14rem;
+  gap: 2rem 3rem;
+  align-items: center;
+}
+
+.lp-reg-seal {
+  display: block;
+  width: 13.5rem;
+  height: auto;
+  justify-self: end;
+}
+
+.lp-reg-choose {
+  margin: 2.6rem 0 0;
+  color: #3a3a3a;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.lp-reg-regions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin: 0.9rem 0 0;
+}
+
+.lp-reg-regions button,
+.lp-reg-regions a {
+  display: inline-flex;
+  align-items: center;
+  height: 2.6rem;
+  padding: 0 1.15rem;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.06);
+  color: #16181d;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.lp-reg-regions .is-on {
+  background: #e4dcf3;
+  box-shadow: none;
+}
+
+.lp-reg-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.2rem 2.4rem;
+  margin-top: 2.2rem;
+}
+
+.lp-reg-grid h3 {
+  margin: 0;
+  color: #111;
+  font-family: var(--lp-font);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+}
+
+.lp-reg-status {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.55rem 0 0;
+  color: #1a1a1a;
+  font-size: 0.95rem;
+  font-weight: 550;
+}
+
+.lp-reg-status svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
+.lp-reg-grid p:not(.lp-reg-status) {
+  margin: 0.7rem 0 0;
+  color: #2c2c2c;
+  font-size: 0.98rem;
+  font-weight: 450;
+  letter-spacing: -0.011em;
+  line-height: 1.5;
+}
+
+.lp-reg-more {
+  display: inline-block;
+  margin-top: 0.95rem;
+  color: #1d4e89;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.lp-reg-home {
+  box-sizing: border-box;
+  width: min(1180px, 100%);
+  margin: 0 auto;
+  padding: 3.2rem 1.5rem 4.8rem;
+}
+
+.lp-reg-home h1 {
+  margin: 0;
+  color: #111;
+  font-family: var(--lp-font);
+  font-size: clamp(2.4rem, 4vw, 3.4rem);
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+.lp-reg-home-name {
+  margin: 0.7rem 0 0;
+  color: #3a3a3a;
+  font-size: 1.15rem;
+  line-height: 1.4;
+}
+
+.lp-reg-home-about {
+  max-width: 44rem;
+  margin: 1.4rem 0 0;
+  color: #1c1c1c;
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
+.lp-reg-meet {
+  margin-top: 2.2rem;
+}
+
+.lp-reg-meet h2,
+.lp-reg-also h2 {
+  margin: 0;
+  color: #111;
+  font-family: var(--lp-font);
+  font-size: 1.45rem;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.lp-reg-meet > p {
+  max-width: 42rem;
+  margin: 0.7rem 0 0;
+  color: #2c2c2c;
+  font-size: 1.02rem;
+  line-height: 1.5;
+}
+
+.lp-reg-meet ul {
+  display: grid;
+  gap: 0.85rem;
+  margin: 1.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lp-reg-meet li {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0.95rem 1rem;
+  border-radius: 14px;
+  background: #f6f5f2;
+}
+
+.lp-reg-meet a {
+  color: #111;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.lp-reg-meet a:hover {
+  text-decoration: underline;
+}
+
+.lp-reg-meet li span {
+  color: #3a3a3a;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.lp-reg-also {
+  margin-top: 3rem;
+}
+
+@media (max-width: 860px) {
+  .lp-reg-top {
+    grid-template-columns: 1fr;
+  }
+
+  .lp-reg-seal {
+    display: none;
+  }
+
+  .lp-reg-grid {
+    grid-template-columns: 1fr;
   }
 }
