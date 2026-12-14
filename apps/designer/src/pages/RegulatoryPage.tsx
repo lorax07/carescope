@@ -40,7 +40,7 @@ export function RegulatoryPage() {
           })}
         </div>
 
-        <p className="lp-reg-status"><SupportedMark />Supported</p>
+        <p className="lp-reg-status"><i aria-hidden="true" />Supported</p>
         <p className="lp-reg-home-about">{regulation.about}</p>
 
         <section className="lp-reg-meet" aria-labelledby="reg-meet-heading">
@@ -62,8 +62,8 @@ export function RegulatoryPage() {
             <div className="lp-reg-grid">
               {others.map((item) => (
                 <article key={item.slug}>
+                  <p className="lp-reg-status"><i aria-hidden="true" />Supported</p>
                   <h3>{item.code}</h3>
-                  <p className="lp-reg-status"><SupportedMark />Supported</p>
                   <p>{item.summary}</p>
                   <Link to={regulationHref(item.slug, region)} className="lp-reg-more">Learn more</Link>
                 </article>
@@ -76,11 +76,3 @@ export function RegulatoryPage() {
   );
 }
 
-function SupportedMark() {
-  return (
-    <svg viewBox="0 0 16 16" aria-hidden="true">
-      <circle cx="8" cy="8" r="8" fill="#1f8a4c" />
-      <path d="M4.5 8.2 6.8 10.5 11.6 5.6" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
