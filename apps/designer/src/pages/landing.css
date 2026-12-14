@@ -7383,8 +7383,9 @@ img.lp-logo-sequence {
   display: grid;
   grid-template-columns: minmax(16.5rem, 22.5rem) minmax(0, 1fr);
   gap: 1.15rem;
-  width: min(1120px, calc(100% - 3rem));
-  margin: 0.4rem auto 3.2rem;
+  width: min(1400px, calc(100vw - 3rem));
+  margin: 0.4rem 0 3.2rem;
+  margin-left: calc(50% - min(700px, 50vw - 1.5rem));
   align-items: stretch;
 }
 
@@ -7416,6 +7417,11 @@ img.lp-logo-sequence {
   color: #8d8d8d;
 }
 
+.lp-tour-menu button > span {
+  flex: 1;
+  min-width: 0;
+}
+
 .lp-tour-menu button strong {
   display: block;
   font-size: 0.98rem;
@@ -7426,13 +7432,36 @@ img.lp-logo-sequence {
 .lp-tour-menu button small {
   display: block;
   margin-top: 0.35rem;
-  padding-bottom: 0.55rem;
-  border-bottom: 2px solid #4c6fff;
   color: #4a4a4a;
   font-size: 0.9rem;
   font-weight: 450;
   letter-spacing: -0.011em;
   line-height: 1.4;
+}
+
+.lp-tour-bar {
+  display: block;
+  height: 2px;
+  margin-top: 0.55rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e4e7f2;
+}
+
+.lp-tour-bar span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: #4c6fff;
+}
+
+.lp-tour-bar span.is-run {
+  animation: lp-tour-progress 5.2s linear forwards;
+}
+
+@keyframes lp-tour-progress {
+  from { width: 0; }
+  to { width: 100%; }
 }
 
 .lp-tour-menu button.is-on {
@@ -7464,7 +7493,7 @@ img.lp-logo-sequence {
 }
 
 .lp-tour-window {
-  width: min(100%, 46rem);
+  width: 100%;
   overflow: hidden;
   border-radius: 16px;
   background: #fff;
@@ -7527,7 +7556,9 @@ img.lp-logo-sequence {
 @media (max-width: 900px) {
   .lp-tour {
     grid-template-columns: 1fr;
-    width: min(1120px, calc(100% - 2rem));
+    width: calc(100% - 2rem);
+    margin-left: auto;
+    margin-right: auto;
   }
 
   .lp-tour-stage {
@@ -7541,7 +7572,8 @@ img.lp-logo-sequence {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lp-tour-window img {
+  .lp-tour-window img,
+  .lp-tour-bar span.is-run {
     animation: none;
   }
 }

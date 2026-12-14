@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type AnimationEvent as ReactAnimationEvent } from "react";
 import { Link } from "react-router-dom";
 import { ModuleGlyph, type ModuleSlug } from "../sequenceModules";
 import { BuildPlanDialog } from "./BuildPlanDialog";
@@ -128,13 +128,11 @@ function CoreHero() {
   const [index, setIndex] = useState(0);
   const active = TOUR[index];
 
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setInterval(() => {
-      setIndex((current) => (current + 1) % TOUR.length);
-    }, 5200);
-    return () => window.clearInterval(timer);
-  }, [index]);
+  function advance(event: ReactAnimationEvent<HTMLSpanElement>) {
+    if (event.animationName !== "lp-tour-progress") return;
+    const from = index;
+    setIndex((current) => (current === from ? (current + 1) % TOUR.length : current));
+  }
 
   return (
     <section className="lp-tour" aria-label="Sequence modules">
@@ -156,6 +154,9 @@ function CoreHero() {
               <span>
                 <strong>{item.title}</strong>
                 {on ? <small>{item.detail}</small> : null}
+                <span className="lp-tour-bar" aria-hidden="true">
+                  <span key={on ? index : "idle"} className={on ? "is-run" : undefined} onAnimationEnd={on ? advance : undefined} />
+                </span>
               </span>
             </button>
           );
