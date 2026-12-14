@@ -2,21 +2,40 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ModuleGlyph, type ModuleSlug } from "../sequenceModules";
 import { MARKETING_MODULES } from "./marketingModules";
+import { IMPLEMENTATION, SUPPORT } from "./pricingQuote";
+
+type MenuId = "products" | "services";
+
+function MenuChevron() {
+  return (
+    <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true">
+      <path
+        d="M2.2 4.3 6 8.1l3.8-3.8"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
 export function SiteHeader() {
-  const menuId = useId();
-  const rootRef = useRef<HTMLDivElement>(null);
+  const productsMenuId = useId();
+  const servicesMenuId = useId();
+  const navRef = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<MenuId | null>(null);
 
   useEffect(() => {
     if (!open) return;
     function onPointer(event: MouseEvent) {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+      if (!navRef.current?.contains(event.target as Node)) setOpen(null);
     }
     function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") setOpen(null);
     }
     document.addEventListener("mousedown", onPointer);
     document.addEventListener("keydown", onKey);
@@ -30,6 +49,10 @@ export function SiteHeader() {
     const event = new CustomEvent("carescope-build-plan", { cancelable: true });
     if (!window.dispatchEvent(event)) return;
     navigate("/pricing", { state: { buildPlan: true } });
+  }
+
+  function toggle(menu: MenuId) {
+    setOpen((current) => (current === menu ? null : menu));
   }
 
   return (
@@ -49,45 +72,68 @@ export function SiteHeader() {
           </Link>
         </div>
 
-        <nav className="lp-nav-links" aria-label="Primary">
+        <nav className="lp-nav-links" aria-label="Primary" ref={navRef}>
           <Link to="/" aria-current={pathname === "/" ? "page" : undefined}>
             Home
           </Link>
-          <a href="/#modules">What we solve</a>
-          <div className={`lp-modules${open ? " is-open" : ""}`} ref={rootRef}>
+          <div className={`lp-modules${open === "products" ? " is-open" : ""}`}>
             <button
               type="button"
               className="lp-modules-btn"
-              aria-expanded={open}
+              aria-expanded={open === "products"}
               aria-haspopup="menu"
-              aria-controls={menuId}
+              aria-controls={productsMenuId}
               aria-current={pathname.startsWith("/modules") ? "page" : undefined}
-              onClick={() => setOpen((current) => !current)}
+              onClick={() => toggle("products")}
             >
-              Product
-              <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true">
-                <path
-                  d="M2.2 4.3 6 8.1l3.8-3.8"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              Products
+              <MenuChevron />
             </button>
-            {open ? (
-              <div className="lp-product-menu" id={menuId} role="menu">
+            {open === "products" ? (
+              <div className="lp-product-menu" id={productsMenuId} role="menu">
                 <div className="lp-product-main">
                   <p className="lp-product-kicker">Modules</p>
                   <div className="lp-product-grid">
                     {MARKETING_MODULES.map((item) => (
-                      <Link key={item.slug} role="menuitem" to={`/modules/${item.slug}`} onClick={() => setOpen(false)}>
+                      <Link key={item.slug} role="menuitem" to={`/modules/${item.slug}`} onClick={() => setOpen(null)}>
                         <ModuleGlyph slug={item.slug as ModuleSlug} size={18} />
                         {item.title.replace(/^Sequence /, "")}
                       </Link>
                     ))}
                   </div>
+                </div>
+              </div>
+            ) : null}
+          </div>
+          <div className={`lp-modules${open === "services" ? " is-open" : ""}`}>
+            <button
+              type="button"
+              className="lp-modules-btn"
+              aria-expanded={open === "services"}
+              aria-haspopup="menu"
+              aria-controls={servicesMenuId}
+              onClick={() => toggle("services")}
+            >
+              Services
+              <MenuChevron />
+            </button>
+            {open === "services" ? (
+              <div className="lp-product-menu lp-service-menu" id={servicesMenuId} role="menu">
+                <p className="lp-product-kicker">Implementation</p>
+                <div className="lp-product-grid">
+                  {IMPLEMENTATION.map((item) => (
+                    <Link key={item.id} role="menuitem" to="/pricing#implementation-heading" onClick={() => setOpen(null)}>
+                      {item.name}
+                    </Link>
+                  ))}
+                </div>
+                <p className="lp-product-kicker">Support</p>
+                <div className="lp-product-grid">
+                  {SUPPORT.map((item) => (
+                    <Link key={item.id} role="menuitem" to="/pricing#support-heading" onClick={() => setOpen(null)}>
+                      {item.name}
+                    </Link>
+                  ))}
                 </div>
               </div>
             ) : null}
