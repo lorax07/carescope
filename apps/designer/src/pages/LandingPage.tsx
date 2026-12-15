@@ -351,9 +351,9 @@ function PlatformBand() {
     <section className="lp-section lp-platform" id="modules" aria-labelledby="platform-heading">
       <div className="lp-section-inner">
         <div className="lp-section-head">
-          <p className="lp-rigor-kicker">1. Modules</p>
+          <p className="lp-rigor-kicker">1. The technology</p>
           <h2 id="platform-heading" className="lp-display-head lp-module-lead">
-            No makeshift integrations, just genuine tools tailored for laboratory operation
+            Sequence is not a tool, it is an all in one laboratory operating system
           </h2>
         </div>
       </div>
