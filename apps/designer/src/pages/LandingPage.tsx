@@ -442,7 +442,10 @@ function ItFriendly() {
     <section className="lp-section lp-it" id="it-friendly" aria-labelledby="it-friendly-heading">
       <div className="lp-it-inner">
       <p className="lp-it-kicker">3. IT</p>
-      <h2 id="it-friendly-heading">IT friendly by design.</h2>
+      <h2 id="it-friendly-heading">
+        IT Infrastructure<br />
+        friendly by design
+      </h2>
       <ul className="lp-it-cards">
         {IT_CARDS.map((card) => (
           <li key={card.title}>
