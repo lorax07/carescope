@@ -6270,12 +6270,14 @@ img.lp-logo-sequence {
 .lp-page .lp-platform .lp-section-head .lp-rigor-kicker {
   width: auto;
   max-width: none;
-  margin: 0 0 1.15rem;
-  color: #111;
-  font-size: 1rem;
-  font-weight: 500;
+  margin: 0 0 0.7rem;
+  color: #5c46df;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.14em;
   line-height: 1.2;
   text-align: left;
+  text-transform: uppercase;
 }
 
 .lp-solve-banner,
@@ -6304,12 +6306,13 @@ img.lp-logo-sequence {
 }
 
 .lp-rigor-kicker {
-  margin: 0 0 1.15rem;
-  color: #111;
-  font-size: 1rem;
-  font-weight: 500;
-  letter-spacing: -0.011em;
+  margin: 0 0 0.7rem;
+  color: #5c46df;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.14em;
   line-height: 1.2;
+  text-transform: uppercase;
 }
 
 .lp-rigor-heading {
@@ -6718,11 +6721,11 @@ img.lp-logo-sequence {
 }
 
 .lp-it-kicker {
-  margin: 0 0 0.85rem;
-  color: #111;
-  font-size: 0.78rem;
+  margin: 0 0 0.7rem;
+  color: #5c46df;
+  font-size: 0.72rem;
   font-weight: 650;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.14em;
   line-height: 1.2;
   text-transform: uppercase;
 }
@@ -7362,6 +7365,12 @@ img.lp-logo-sequence {
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.16);
 }
 
+.lp-service-menu {
+  left: 0;
+  width: min(32rem, calc(100vw - 2rem));
+  transform: none;
+}
+
 .lp-product-kicker {
   margin: 0.85rem 0 0.35rem;
   color: #8a8a8a;
@@ -7406,7 +7415,8 @@ img.lp-logo-sequence {
 }
 
 @media (max-width: 980px) {
-  .lp-product-menu {
+  .lp-product-menu,
+  .lp-service-menu {
     left: 0;
     width: min(28rem, calc(100vw - 1.25rem));
     transform: none;
@@ -7920,12 +7930,13 @@ img.lp-logo-sequence {
 }
 
 .lp-metrics-kicker {
-  margin: 0 0 1.15rem;
-  color: #111;
-  font-size: 1rem;
-  font-weight: 500;
-  letter-spacing: -0.011em;
+  margin: 0 0 0.7rem;
+  color: #5c46df;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.14em;
   line-height: 1.2;
+  text-transform: uppercase;
 }
 
 .lp-metrics h2 {
@@ -8360,20 +8371,6 @@ img.lp-logo-sequence {
   }
 }
 
-.lp-reg-top {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 14rem;
-  gap: 2rem 3rem;
-  align-items: center;
-}
-
-.lp-reg-seal {
-  display: block;
-  width: 13.5rem;
-  height: auto;
-  justify-self: end;
-}
-
 .lp-reg-choose {
   margin: 2.6rem 0 0;
   color: #3a3a3a;
@@ -8582,14 +8579,6 @@ img.lp-logo-sequence {
 }
 
 @media (max-width: 860px) {
-  .lp-reg-top {
-    grid-template-columns: 1fr;
-  }
-
-  .lp-reg-seal {
-    display: none;
-  }
-
   .lp-reg-grid {
     grid-template-columns: 1fr;
   }

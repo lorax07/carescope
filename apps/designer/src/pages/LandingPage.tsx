@@ -704,17 +704,6 @@ function ConnectSection() {
   );
 }
 
-function RegSeal() {
-  return (
-    <svg className="lp-reg-seal" viewBox="0 0 220 180" aria-hidden="true">
-      <path d="M54 28h92c8 0 14 6 14 14v92c0 10-8 16-16 20l-44 16-44-16c-8-4-16-10-16-20V42c0-8 6-14 14-14Z" fill="#e7e4fb" />
-      <path d="M78 52h48M78 70h64M78 88h40" fill="none" stroke="#6d63b8" strokeWidth="4" strokeLinecap="round" />
-      <circle cx="158" cy="118" r="28" fill="#f0b429" />
-      <path d="M146 118.5 154.5 127.5 171 110" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 function ComplianceSection() {
   const [region, setRegion] = useState<RegionId>("eu");
   const visible = regulationsFor(region);
@@ -722,13 +711,10 @@ function ComplianceSection() {
   return (
     <section className="lp-rigor" id="compliance" aria-labelledby="rigor-heading">
       <div className="lp-rigor-copy">
-        <div className="lp-reg-top">
-          <div>
-            <p className="lp-rigor-kicker">2. Regulatory</p>
-            <h2 id="rigor-heading" className="lp-rigor-heading">Build with regulatory rigor in mind.</h2>
-            <p className="lp-rigor-lede">Sequence helps quality leadership feel at ease.</p>
-          </div>
-          <RegSeal />
+        <div>
+          <p className="lp-rigor-kicker">2. Regulatory</p>
+          <h2 id="rigor-heading" className="lp-rigor-heading">Build with regulatory rigor in mind.</h2>
+          <p className="lp-rigor-lede">Sequence helps quality leadership feel at ease.</p>
         </div>
         <p className="lp-reg-choose">Choose a region</p>
         <div className="lp-reg-regions" role="tablist" aria-label="Choose a region">
