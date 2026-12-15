@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState, type AnimationEvent as ReactAnimationEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type AnimationEvent as ReactAnimationEvent, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ModuleGlyph, type ModuleSlug } from "../sequenceModules";
+import { AppMark } from "./connect/AppMark";
 import { BuildPlanDialog } from "./BuildPlanDialog";
 import { MARKETING_MODULES } from "./marketingModules";
 import { SiteHeader } from "./SiteHeader";
@@ -55,6 +56,7 @@ export function LandingPage() {
       <ComplianceSection />
       <ItFriendly />
       <MetricsSection />
+      <ConnectSection />
 
       <p className="lp-brand-lockup">
         <img className="lp-footer-mark" src="/carescope-mark.png" alt="" />
@@ -560,6 +562,86 @@ function MetricsSection() {
               </ul>
             </article>
           </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const CONNECT_TOPICS = [
+  {
+    id: "ehr",
+    title: "Electronic health records",
+    body: "Epic, Oracle Health, and athenahealth are built in. Patients and orders arrive on the laboratory record.",
+  },
+  {
+    id: "instruments",
+    title: "Instruments",
+    body: "Chemistry, hematology, microbiology, and chromatography analyzers are in the catalog. Orders go down and results come back.",
+  },
+  {
+    id: "apps",
+    title: "Enterprise apps",
+    body: "Messaging, CRM, email, storage, and identity apps are already in Connect. Open one and start the API connection.",
+  },
+] as const;
+
+const CONNECT_NODES: { id: string; group: (typeof CONNECT_TOPICS)[number]["id"]; label: string; mark?: string }[] = [
+  { id: "epic", group: "ehr", label: "Epic", mark: "epic" },
+  { id: "slack", group: "apps", label: "Slack", mark: "slack" },
+  { id: "roche", group: "instruments", label: "Roche" },
+  { id: "salesforce", group: "apps", label: "Salesforce", mark: "salesforce" },
+  { id: "oracle", group: "ehr", label: "Oracle Health", mark: "oracle-health" },
+  { id: "teams", group: "apps", label: "Teams", mark: "teams" },
+  { id: "sysmex", group: "instruments", label: "Sysmex" },
+  { id: "okta", group: "apps", label: "Okta", mark: "okta" },
+  { id: "athena", group: "ehr", label: "athenahealth", mark: "athena" },
+  { id: "agilent", group: "instruments", label: "Agilent" },
+];
+
+function ConnectSection() {
+  const [topicId, setTopicId] = useState<(typeof CONNECT_TOPICS)[number]["id"]>("ehr");
+  const topic = CONNECT_TOPICS.find((item) => item.id === topicId) ?? CONNECT_TOPICS[0];
+
+  return (
+    <section className="lp-connect" id="connect" aria-labelledby="connect-heading">
+      <p className="lp-metrics-kicker">5. Connect</p>
+      <div className="lp-connect-layout">
+        <div className="lp-connect-stage">
+          <div className="lp-connect-orbit">
+            <div className="lp-connect-ring" />
+            <div className="lp-connect-hub">
+              <img src="/carescope-mark.png" alt="" />
+            </div>
+            {CONNECT_NODES.map((node, index) => (
+              <span
+                key={node.id}
+                className={node.group === topic.id ? "lp-connect-node is-on" : "lp-connect-node"}
+                style={{ "--i": index, "--n": CONNECT_NODES.length } as CSSProperties}
+                title={node.label}
+              >
+                {node.mark ? <AppMark id={node.mark} /> : <b>{node.label}</b>}
+              </span>
+            ))}
+          </div>
+        </div>
+        <div className="lp-connect-copy">
+          <h2 id="connect-heading">Connect the laboratory to the systems it already runs</h2>
+          <p>Electronic health records, instruments, and the enterprise apps built into Sequence Connect.</p>
+          <div className="lp-connect-list">
+            {CONNECT_TOPICS.map((item) => {
+              const on = item.id === topic.id;
+              return (
+                <div key={item.id} className={on ? "lp-connect-item is-on" : "lp-connect-item"}>
+                  <button type="button" aria-expanded={on} onClick={() => setTopicId(item.id)}>
+                    {item.title}
+                  </button>
+                  {on ? <p>{item.body}</p> : null}
+                </div>
+              );
+            })}
+          </div>
+          <Link to="/app/connect" className="lp-pill lp-pill-dark">Open Connect</Link>
         </div>
       </div>
     </section>
