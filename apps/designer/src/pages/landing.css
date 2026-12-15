@@ -8598,8 +8598,13 @@ img.lp-logo-sequence {
   line-height: 1.02;
 }
 
+.lp-connect > .lp-metrics-kicker,
+.lp-connect > h2 {
+  text-align: right;
+}
+
 .lp-connect > h2 {
   max-width: 16em;
-  margin: 0 0 1.6rem;
+  margin: 0 0 1.6rem auto;
   color: #111;
 }
