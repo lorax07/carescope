@@ -8583,3 +8583,28 @@ img.lp-logo-sequence {
     grid-template-columns: 1fr;
   }
 }
+
+.lp-page .lp-section-head h2.lp-module-lead,
+.lp-page .lp-it h2,
+.lp-metrics h2,
+.lp-connect > h2,
+.lp-rigor-heading,
+.lp-module-copy h1,
+.lp-mod-drive h2,
+.lp-mod-results > h2 {
+  font-size: clamp(2.35rem, 4.1vw, 3.65rem);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+
+.lp-connect > .lp-metrics-kicker,
+.lp-connect > h2 {
+  text-align: right;
+}
+
+.lp-connect > h2 {
+  max-width: 16em;
+  margin: 0 0 1.6rem auto;
+  color: #111;
+}
