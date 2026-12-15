@@ -4,6 +4,7 @@ import { ModuleGlyph, type ModuleSlug } from "../sequenceModules";
 import { AppMark } from "./connect/AppMark";
 import { BuildPlanDialog } from "./BuildPlanDialog";
 import { MARKETING_MODULES } from "./marketingModules";
+import { REGIONS, regulationHref, regulationsFor, type RegionId } from "./regulations";
 import { SiteHeader } from "./SiteHeader";
 import "./landing.css";
 
@@ -443,6 +444,7 @@ function ItArtOwnership() {
 function ItFriendly() {
   return (
     <section className="lp-section lp-it" id="it-friendly" aria-labelledby="it-friendly-heading">
+      <div className="lp-it-inner">
       <p className="lp-it-kicker">3. IT</p>
       <h2 id="it-friendly-heading">IT friendly by design.</h2>
       <ul className="lp-it-cards">
@@ -459,6 +461,7 @@ function ItFriendly() {
           </li>
         ))}
       </ul>
+      </div>
     </section>
   );
 }
@@ -688,63 +691,63 @@ function ConnectSection() {
   );
 }
 
-const REGULATIONS = [
-  { code: "21 CFR 11", name: "Electronic records and signatures", image: "/regulations/reg-cfr-11.jpg", meets: "Sequence binds each signature to the section it approves and keeps the audit trail on that same electronic record." },
-  { code: "21 CFR 58", name: "Good Laboratory Practice", image: "/regulations/reg-cfr-58.jpg", meets: "Sequence Operations keeps the study sample, the instrument that tested it, and the people who handled it on one record." },
-  { code: "21 CFR 210", name: "Drug manufacturing practice", image: "/regulations/reg-cfr-210.jpg", meets: "Sequence holds the batch steps, the holds, and the laboratory controls on the accession the laboratory is already running." },
-  { code: "21 CFR 211", name: "Finished pharmaceuticals", image: "/regulations/reg-cfr-211.jpg", meets: "Sequence records laboratory control, review, and release on the finished-product accession instead of a separate batch file." },
-  { code: "21 CFR 820", name: "Quality system regulation", image: "/regulations/reg-cfr-820.jpg", meets: "Sequence Compliance keeps the device change, the deviation, and the controlled document together, with the approval on the section it covers." },
-  { code: "ISO 17025", name: "Testing laboratory competence", image: "/regulations/reg-iso-17025.jpg", meets: "Sequence keeps the method, the instrument, and the result on the testing record, and the audit trail shows who changed each one." },
-  { code: "ISO 15189", name: "Medical laboratories", image: "/regulations/reg-iso-15189.jpg", meets: "Sequence Operations carries a clinical sample from receipt through review, with the site and any hold visible on that accession." },
-  { code: "CLIA", name: "Clinical laboratory quality", image: "/regulations/reg-clia.jpg", meets: "Sequence keeps the patient test, its review, and the released result on one accession." },
-  { code: "CAP", name: "Laboratory accreditation", image: "/regulations/reg-cap.jpg", meets: "Sequence Compliance keeps deviations, CAPA, and the audit trail in the same module the laboratory uses for the work." },
-  { code: "EU Annex 11", name: "Computerized systems", image: "/regulations/reg-annex-11.jpg", meets: "Sequence records who changed a workflow and keeps the audit trail on that change in the designer." },
-  { code: "ICH Q7", name: "API good manufacturing", image: "/regulations/reg-ich-q7.jpg", meets: "Sequence keeps the ingredient batch, its tests, and the release decision on one record, and Sequence Compliance records a deviation beside that batch." },
-  { code: "HIPAA", name: "Protected health information", image: "/regulations/reg-hipaa.jpg", meets: "Sequence CRM keeps the account and its accessions together, so the laboratory work stays on that account rather than a separate list." },
-] as const;
+function SupportedMark() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <circle cx="8" cy="8" r="8" fill="#1f8a4c" />
+      <path d="M4.5 8.2 6.8 10.5 11.6 5.6" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function RegSeal() {
+  return (
+    <svg className="lp-reg-seal" viewBox="0 0 220 180" aria-hidden="true">
+      <path d="M54 28h92c8 0 14 6 14 14v92c0 10-8 16-16 20l-44 16-44-16c-8-4-16-10-16-20V42c0-8 6-14 14-14Z" fill="#e7e4fb" />
+      <path d="M78 52h48M78 70h64M78 88h40" fill="none" stroke="#6d63b8" strokeWidth="4" strokeLinecap="round" />
+      <circle cx="158" cy="118" r="28" fill="#f0b429" />
+      <path d="M146 118.5 154.5 127.5 171 110" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 function ComplianceSection() {
-  const [query, setQuery] = useState("");
-  const normalized = query.trim().toLowerCase();
-  const visible = normalized
-    ? REGULATIONS.filter((item) =>
-        `${item.code} ${item.name} ${item.meets}`.toLowerCase().includes(normalized),
-      )
-    : REGULATIONS;
+  const [region, setRegion] = useState<RegionId>("eu");
+  const visible = regulationsFor(region);
 
   return (
     <section className="lp-rigor" id="compliance" aria-labelledby="rigor-heading">
       <div className="lp-rigor-copy">
-        <p className="lp-rigor-kicker">2. Regulatory</p>
-        <h2 id="rigor-heading" className="lp-rigor-heading">Build with regulatory rigor in mind.</h2>
-        <p className="lp-rigor-lede">Sequence helps quality leadership feel at ease.</p>
-        <label className="lp-reg-search">
-          <span className="lp-sr">Find your regulatory framework</span>
-          <input
-            type="search"
-            value={query}
-            placeholder="Find your regulatory framework"
-            onChange={(event) => setQuery(event.target.value)}
-            aria-controls="regulation-row"
-          />
-        </label>
-      </div>
-      {visible.length === 0 ? (
-        <p className="lp-reg-empty" role="status">No framework matches that search.</p>
-      ) : (
-        <div className="lp-reg-scroll" id="regulation-row" tabIndex={0} aria-label="Regulatory frameworks">
+        <div className="lp-reg-top">
+          <div>
+            <p className="lp-rigor-kicker">2. Regulatory</p>
+            <h2 id="rigor-heading" className="lp-rigor-heading">Build with regulatory rigor in mind.</h2>
+            <p className="lp-rigor-lede">Sequence helps quality leadership feel at ease.</p>
+          </div>
+          <RegSeal />
+        </div>
+        <p className="lp-reg-choose">Choose a region</p>
+        <div className="lp-reg-regions" role="tablist" aria-label="Choose a region">
+          {REGIONS.map((item) => {
+            const on = item.id === region;
+            return (
+              <button key={item.id} type="button" role="tab" aria-selected={on} className={on ? "is-on" : undefined} onClick={() => setRegion(item.id)}>
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+        <div className="lp-reg-grid" role="tabpanel" aria-label={REGIONS.find((item) => item.id === region)?.label}>
           {visible.map((item) => (
-            <article className="lp-reg-card" key={item.code}>
-              <img src={item.image} alt="" />
-              <div className="lp-reg-caption">
-                <b>{item.code}</b>
-                <small>{item.name}</small>
-                <p>{item.meets}</p>
-              </div>
+            <article key={item.slug}>
+              <h3>{item.code}</h3>
+              <p className="lp-reg-status"><SupportedMark />Supported</p>
+              <p>{item.summary}</p>
+              <Link to={regulationHref(item.slug, region)} className="lp-reg-more">Learn more</Link>
             </article>
           ))}
         </div>
-      )}
+      </div>
     </section>
   );
 }
