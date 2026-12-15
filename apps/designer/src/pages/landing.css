@@ -6749,7 +6749,7 @@ img.lp-logo-sequence {
 }
 
 .lp-page .lp-it h2 {
-  max-width: 14em;
+  max-width: none;
   margin: 0;
   color: #111;
   font-family: var(--lp-font);
@@ -6757,6 +6757,7 @@ img.lp-logo-sequence {
   font-weight: 650;
   letter-spacing: -0.04em;
   line-height: 1.05;
+  white-space: nowrap;
 }
 
 .lp-it-cards {
@@ -7941,10 +7942,7 @@ img.lp-logo-sequence {
 }
 
 .lp-metrics-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(14rem, 0.7fr);
-  gap: 2rem 3rem;
-  align-items: start;
+  display: block;
 }
 
 .lp-metrics-kicker {
@@ -7958,13 +7956,23 @@ img.lp-logo-sequence {
 }
 
 .lp-metrics h2 {
-  max-width: 11em;
-  margin: 0 0 1.25rem;
+  max-width: 14em;
+  margin: 0;
   color: #111;
   font-size: clamp(2.5rem, 4.4vw, 3.55rem);
   font-weight: 600;
   letter-spacing: -0.04em;
   line-height: 1.05;
+}
+
+.lp-metrics-lede {
+  max-width: 40rem;
+  margin: 1rem 0 1.25rem;
+  color: #2c2c2c;
+  font-size: 1.05rem;
+  font-weight: 450;
+  letter-spacing: -0.011em;
+  line-height: 1.45;
 }
 
 .lp-metrics .lp-pill {
@@ -8636,12 +8644,12 @@ img.lp-logo-sequence {
 }
 
 .lp-nimble h2 {
-  max-width: 11em;
+  max-width: 16em;
   margin: 0;
   color: #111;
 }
 
-.lp-nimble > p {
+.lp-nimble-lede {
   max-width: 40rem;
   margin: 1.2rem 0 0;
   color: #2c2c2c;
@@ -8698,7 +8706,7 @@ img.lp-logo-sequence {
 .lp-flow-stage {
   position: relative;
   margin: 0.4rem 0.35rem 0.2rem;
-  padding: 2.4rem 1rem 2.6rem;
+  padding: 2.4rem 1rem 1.15rem;
   border: 1.5px dashed #cfc9ea;
   border-radius: 28px;
 }
@@ -8719,14 +8727,6 @@ img.lp-logo-sequence {
   text-transform: uppercase;
 }
 
-.lp-flow-loop.is-bottom {
-  top: auto;
-  bottom: 0;
-  transform: translate(-50%, 50%);
-  border-color: #d9d4c8;
-  background: #fff;
-  color: #6a6458;
-}
 
 .lp-flow-cols {
   display: grid;
@@ -8940,5 +8940,11 @@ img.lp-logo-sequence {
 
   .lp-it-move ul {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .lp-page .lp-it h2 {
+    font-size: 7.6vw;
   }
 }
