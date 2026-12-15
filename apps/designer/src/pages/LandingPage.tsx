@@ -353,11 +353,7 @@ function PlatformBand() {
         <div className="lp-section-head">
           <p className="lp-rigor-kicker">1. Modules</p>
           <h2 id="platform-heading" className="lp-display-head lp-module-lead">
-            No makeshift integrations,
-            <br />
-            just genuine tools
-            <br />
-            tailored for laboratory operation
+            No makeshift integrations, just genuine tools tailored for laboratory operation
           </h2>
         </div>
       </div>
@@ -655,6 +651,7 @@ function ConnectSection() {
   return (
     <section className="lp-connect" id="connect" aria-labelledby="connect-heading">
       <p className="lp-metrics-kicker">5. Connect</p>
+      <h2 id="connect-heading">Connect the laboratory to the systems it already runs</h2>
       <div className="lp-connect-layout">
         <div className="lp-connect-stage">
           <div className="lp-connect-orbit">
@@ -675,7 +672,6 @@ function ConnectSection() {
           </div>
         </div>
         <div className="lp-connect-copy">
-          <h2 id="connect-heading">Connect the laboratory to the systems it already runs</h2>
           <p>Electronic health records, instruments, and the enterprise apps built into Sequence Connect.</p>
           <div className="lp-connect-list">
             {CONNECT_TOPICS.map((item) => {
@@ -713,7 +709,7 @@ function ComplianceSection() {
       <div className="lp-rigor-copy">
         <div>
           <p className="lp-rigor-kicker">2. Regulatory</p>
-          <h2 id="rigor-heading" className="lp-rigor-heading">Build with regulatory rigor in mind.</h2>
+          <h2 id="rigor-heading" className="lp-rigor-heading">Built with regulatory rigor in mind.</h2>
           <p className="lp-rigor-lede">Sequence helps quality leadership feel at ease.</p>
         </div>
         <p className="lp-reg-choose">Choose a region</p>
