@@ -315,6 +315,36 @@ const BUILT_APP_MODULES: { slug: string; title: string; detail: string; tone: st
   },
 ];
 
+const MODULE_CARDS = [
+  ...MARKETING_MODULES.map((pillar) => ({
+    slug: pillar.slug,
+    title: pillar.title,
+    detail: pillar.detail,
+    tone: pillar.tone,
+    href: `/modules/${pillar.slug}`,
+    icon: pillar.icon,
+  })),
+  ...BUILT_APP_MODULES,
+];
+
+function ModuleCardList({ hidden = false }: { hidden?: boolean }) {
+  return (
+    <ul className="lp-module-row" aria-hidden={hidden || undefined}>
+      {MODULE_CARDS.map((pillar) => (
+        <li key={pillar.slug} className={MODULES_BOUNCING_UP.has(pillar.slug) ? "is-up" : "is-down"}>
+          <Link to={pillar.href} tabIndex={hidden ? -1 : undefined} className={`lp-module-card is-${pillar.slug}`}>
+            <span className={`lp-platform-icon ${pillar.tone}`} aria-hidden="true">
+              {pillar.icon}
+            </span>
+            <strong>{pillar.title}</strong>
+            <span>{pillar.detail}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function PlatformBand() {
   return (
     <section className="lp-section lp-platform" id="modules" aria-labelledby="platform-heading">
@@ -329,96 +359,106 @@ function PlatformBand() {
             tailored for laboratory operation
           </h2>
         </div>
-        <ul className="lp-module-row">
-          {[
-            ...MARKETING_MODULES.map((pillar) => ({
-              slug: pillar.slug,
-              title: pillar.title,
-              detail: pillar.detail,
-              tone: pillar.tone,
-              href: `/modules/${pillar.slug}`,
-              icon: pillar.icon,
-            })),
-            ...BUILT_APP_MODULES,
-          ].map((pillar) => (
-            <li key={pillar.slug} className={MODULES_BOUNCING_UP.has(pillar.slug) ? "is-up" : "is-down"}>
-              <Link to={pillar.href} className={`lp-module-card is-${pillar.slug}`}>
-                <span className={`lp-platform-icon ${pillar.tone}`} aria-hidden="true">
-                  {pillar.icon}
-                </span>
-                <strong>{pillar.title}</strong>
-                <span>{pillar.detail}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+      </div>
+      <div className="lp-module-marquee">
+        <div className="lp-module-track">
+          <ModuleCardList />
+          <ModuleCardList hidden />
+        </div>
       </div>
     </section>
   );
 }
 
 
-const IT_BADGES = ["Directory", "Storage", "Instruments", "Network"] as const;
-
-const IT_OWNERSHIP = [
+const IT_CARDS = [
   {
-    title: "Grant access once",
-    detail: "People in the laboratory get access in Sequence, instead of a separate account in every connected tool.",
+    title: "Existing systems",
+    body: "Connect to the directory, storage, and instruments already in place.",
+    points: ["Directory", "Storage", "Instruments"],
+    art: <ItArtSystems />,
   },
   {
-    title: "Review the record itself",
-    detail: "Who opened or changed an accession is on that accession, so a security review does not start in a second system.",
+    title: "Simpler maintenance",
+    body: "One system to install, update, and support.",
+    points: ["One install", "One update", "One place to support"],
+    art: <ItArtMaintain />,
   },
   {
-    title: "Keep ownership in one place",
-    detail: "Retention, export, and who can see the data are decisions IT makes in the system the laboratory runs.",
+    title: "Access and ownership",
+    body: "Who can see the data, and who changed a record, stays in Sequence.",
+    points: ["Grant access once", "Review the record", "Keep the data"],
+    art: <ItArtOwnership />,
   },
 ] as const;
+
+function ItCheck() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M3.2 8.3 6.3 11.3 12.8 4.7" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function ItArtSystems() {
+  return (
+    <svg className="lp-it-art" viewBox="0 0 280 148" aria-hidden="true">
+      <rect x="16" y="50" width="78" height="48" rx="12" />
+      <text x="55" y="78">Directory</text>
+      <path d="M94 74h22" />
+      <rect x="116" y="46" width="56" height="56" rx="14" className="is-ink" />
+      <text x="144" y="78" className="is-on-ink">Lab</text>
+      <path d="M172 62h14l10-22h8M172 86h14l10 22h8" />
+      <rect x="204" y="18" width="70" height="36" rx="10" />
+      <text x="239" y="40">Storage</text>
+      <rect x="196" y="96" width="76" height="36" rx="10" />
+      <text x="234" y="118">Instruments</text>
+    </svg>
+  );
+}
+
+function ItArtMaintain() {
+  return (
+    <svg className="lp-it-art" viewBox="0 0 280 148" aria-hidden="true">
+      <rect x="78" y="24" width="124" height="100" rx="16" />
+      <path d="M96 48h52M96 66h72M96 84h40" />
+      <circle cx="176" cy="100" r="16" className="is-fill" />
+      <path d="M168 100.5 173.2 106 184.5 94" className="is-check" />
+    </svg>
+  );
+}
+
+function ItArtOwnership() {
+  return (
+    <svg className="lp-it-art" viewBox="0 0 280 148" aria-hidden="true">
+      <rect x="78" y="18" width="86" height="112" rx="12" />
+      <path d="M94 46h28M130 46h18M94 68h28M130 68h18M94 90h28M130 90h12" />
+      <path d="M168 74h22" />
+      <circle cx="214" cy="74" r="22" />
+      <path d="M204 74.5 210.5 81.5 225 66" className="is-check" />
+    </svg>
+  );
+}
 
 function ItFriendly() {
   return (
     <section className="lp-section lp-it" id="it-friendly" aria-labelledby="it-friendly-heading">
-      <div className="lp-it-band">
-        <p className="lp-it-kicker">3. IT</p>
-        <div className="lp-it-top">
-          <h2 id="it-friendly-heading">
-            <span>IT friendly by design.</span>
-            <span className="lp-it-quiet">Carescope Sequence is designed to</span>
-          </h2>
-          <ul className="lp-it-badges" aria-label="Systems Sequence connects">
-            {IT_BADGES.map((label) => (
-              <li key={label}>
-                <svg viewBox="0 0 120 120" aria-hidden="true">
-                  <circle cx="60" cy="60" r="46" />
-                  <circle cx="60" cy="60" r="38" />
-                  <text x="60" y="64">{label}</text>
-                </svg>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <p className="lp-it-problem">Many laboratory systems add unnecessary complexity to traditional IT infrastructure.</p>
-        <Link to="/app" className="lp-it-cta">Try free for 30 days</Link>
-        <ol className="lp-it-parts">
-          <li>integrate seamlessly with existing systems</li>
-          <li>simplify maintenance</li>
-          <li>and give IT teams greater flexibility and control</li>
-        </ol>
-        <div className="lp-it-own">
-          <h3>Security and data ownership are easier to manage.</h3>
-          <p>
-            Splitting laboratory data across a LIMS, a file share, and a vendor portal makes security and ownership harder to manage. Sequence keeps that data in one system the laboratory controls.
-          </p>
-          <ul>
-            {IT_OWNERSHIP.map((item) => (
-              <li key={item.title}>
-                <strong>{item.title}</strong>
-                {item.detail}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
+      <p className="lp-it-kicker">3. IT</p>
+      <h2 id="it-friendly-heading">IT friendly by design.</h2>
+      <ul className="lp-it-cards">
+        {IT_CARDS.map((card) => (
+          <li key={card.title}>
+            {card.art}
+            <h3>{card.title}</h3>
+            <p>{card.body}</p>
+            <ul>
+              {card.points.map((point) => (
+                <li key={point}><ItCheck />{point}</li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
