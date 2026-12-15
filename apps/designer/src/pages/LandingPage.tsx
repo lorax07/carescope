@@ -376,6 +376,63 @@ function NimbleSection() {
       <p>
         Lab team and leaders can design and iterate on process workflows in record time without initiating a change and without the assistance of a software engineer
       </p>
+      <figure className="lp-flow" aria-label="A live laboratory workflow being edited in Sequence">
+        <div className="lp-flow-status">
+          <span><i aria-hidden="true" />Workflow live</span>
+          <p><strong>Editing</strong> the release step. The laboratory keeps running.</p>
+        </div>
+        <div className="lp-flow-stage">
+          <span className="lp-flow-loop">Feedback loop</span>
+          <div className="lp-flow-cols">
+            <div className="lp-flow-col">
+              <span className="lp-flow-pill">Lab process</span>
+              <article>
+                <i className="is-violet" aria-hidden="true" />
+                <strong>Accession</strong>
+                <p>The sample arrives with the order the laboratory already knows.</p>
+              </article>
+            </div>
+            <div className="lp-flow-col" aria-hidden="true"><span className="lp-flow-arrow" /></div>
+            <div className="lp-flow-col">
+              <span className="lp-flow-pill is-muted">The path</span>
+              <article>
+                <i className="is-green" aria-hidden="true" />
+                <strong>Change a step</strong>
+                <p>Add a check, move a review, or drop a handoff.</p>
+              </article>
+              <span className="lp-flow-swap" aria-hidden="true">
+                <svg viewBox="0 0 16 16"><path d="M8 2.5v11M5 5.2 8 2.2l3 3M5 10.8 8 13.8l3-3" /></svg>
+              </span>
+              <article>
+                <i className="is-blue" aria-hidden="true" />
+                <strong>Try it again</strong>
+                <p>The next version is ready before this run finishes.</p>
+              </article>
+            </div>
+            <div className="lp-flow-col" aria-hidden="true"><span className="lp-flow-arrow" /></div>
+            <div className="lp-flow-col is-focus">
+              <span className="lp-flow-pill is-accent">Sequence</span>
+              <article className="is-hot">
+                <i className="is-hot" aria-hidden="true" />
+                <strong>Publish the path</strong>
+                <p>The new step is live. No ticket, and no engineer.</p>
+              </article>
+              <article>
+                <i className="is-soft" aria-hidden="true" />
+                <strong>The record stays</strong>
+                <p>Who changed the workflow, and when, stays on the accession.</p>
+              </article>
+            </div>
+            <div className="lp-flow-col" aria-hidden="true"><span className="lp-flow-arrow is-short" /></div>
+            <ul className="lp-flow-outs">
+              <li>Receipt</li>
+              <li>Result</li>
+              <li>Release</li>
+            </ul>
+          </div>
+          <span className="lp-flow-loop is-bottom">The bench</span>
+        </div>
+      </figure>
     </section>
   );
 }
@@ -472,8 +529,88 @@ function ItFriendly() {
           </li>
         ))}
       </ul>
+      <div className="lp-it-move">
+        <h3>From one lab system to Sequence</h3>
+        <p>State of the art, and frictionless. The laboratory keeps the day moving while the system changes.</p>
+        <ul>
+          <li>
+            <MoveArtSystems />
+            <h4>The record comes with you</h4>
+            <p>Samples, results, and who changed them move from the one system the laboratory runs today.</p>
+          </li>
+          <li>
+            <MoveArtConnectors />
+            <h4>The connections stay on</h4>
+            <p>Instruments, the directory, and storage attach to Sequence. The move is not a second integration.</p>
+          </li>
+          <li>
+            <MoveArtFlow />
+            <h4>The day does not stop</h4>
+            <p>Receipt, testing, and release continue through the change. No freeze, and no engineer in the middle.</p>
+          </li>
+        </ul>
+      </div>
       </div>
     </section>
+  );
+}
+
+function MoveArtSystems() {
+  return (
+    <svg className="lp-move-art" viewBox="0 0 280 168" aria-hidden="true">
+      <rect x="36" y="28" width="70" height="112" rx="14" fill="#f6f6f7" stroke="#e6e6ea" />
+      <rect x="48" y="42" width="46" height="12" rx="3" fill="#ececef" />
+      <rect x="48" y="62" width="46" height="34" rx="4" fill="#ececef" />
+      <rect x="48" y="104" width="20" height="18" rx="3" fill="#ececef" />
+      <rect x="74" y="104" width="20" height="18" rx="3" fill="#ececef" />
+      <rect x="174" y="28" width="70" height="112" rx="14" fill="#fff" stroke="#e4e4e8" />
+      <rect x="186" y="42" width="46" height="12" rx="3" fill="#f3f3f5" />
+      <rect x="186" y="62" width="46" height="34" rx="4" fill="#f3f3f5" />
+      <rect x="186" y="104" width="20" height="18" rx="3" fill="#f3f3f5" />
+      <rect x="212" y="104" width="20" height="18" rx="3" fill="#f3f3f5" />
+      <path d="M114 112c18 0 22-46 46-46" fill="none" stroke="#2f6bff" strokeWidth="2.4" strokeLinecap="round" />
+      <circle cx="114" cy="112" r="4.2" fill="none" stroke="#2f6bff" strokeWidth="2" />
+      <path d="M156 60l8 6-8 6" fill="none" stroke="#2f6bff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function MoveArtConnectors() {
+  return (
+    <svg className="lp-move-art" viewBox="0 0 280 168" aria-hidden="true">
+      <g fill="none" strokeLinecap="round">
+        <path d="M46 48h28" stroke="#2f6bff" strokeWidth="2" />
+        <circle cx="46" cy="48" r="4" stroke="#2f6bff" strokeWidth="2" />
+        <path d="M206 48h28" stroke="#2f6bff" strokeWidth="2" />
+        <path d="M228 42l8 6-8 6" stroke="#2f6bff" strokeWidth="2" />
+        <path d="M46 84h28" stroke="#c5c5cc" strokeWidth="2" strokeDasharray="3 4" />
+        <circle cx="46" cy="84" r="4" stroke="#c5c5cc" strokeWidth="2" />
+        <path d="M206 84h28" stroke="#c5c5cc" strokeWidth="2" strokeDasharray="3 4" />
+        <path d="M228 78l8 6-8 6" stroke="#c5c5cc" strokeWidth="2" />
+        <path d="M46 120h28" stroke="#6d4aff" strokeWidth="2" />
+        <circle cx="46" cy="120" r="4" stroke="#6d4aff" strokeWidth="2" />
+        <path d="M206 120h28" stroke="#6d4aff" strokeWidth="2" />
+        <path d="M228 114l8 6-8 6" stroke="#6d4aff" strokeWidth="2" />
+      </g>
+      <rect x="78" y="34" width="124" height="28" rx="8" fill="#2f6bff" />
+      <text x="140" y="52" fill="#fff" fontSize="12" fontFamily="Inter, sans-serif" textAnchor="middle">Instrument</text>
+      <rect x="78" y="70" width="124" height="28" rx="14" fill="#f4f4f6" stroke="#e1e1e6" />
+      <text x="140" y="88" fill="#8d8d96" fontSize="12" fontFamily="Inter, sans-serif" textAnchor="middle">Directory</text>
+      <rect x="78" y="106" width="124" height="28" rx="8" fill="#6d4aff" />
+      <text x="140" y="124" fill="#fff" fontSize="12" fontFamily="Inter, sans-serif" textAnchor="middle">Storage</text>
+    </svg>
+  );
+}
+
+function MoveArtFlow() {
+  return (
+    <svg className="lp-move-art" viewBox="0 0 280 168" aria-hidden="true">
+      <rect x="108" y="18" width="64" height="26" rx="13" fill="#fff" stroke="#e4e4e8" />
+      <text x="140" y="35" fill="#6b6b73" fontSize="12" fontFamily="Inter, sans-serif" textAnchor="middle">Running</text>
+      <path d="M140 58l28 26-28 26-28-26z" fill="#f5c542" />
+      <rect x="108" y="124" width="64" height="26" rx="13" fill="#fff" stroke="#e4e4e8" />
+      <text x="140" y="141" fill="#6b6b73" fontSize="12" fontFamily="Inter, sans-serif" textAnchor="middle">Still on</text>
+    </svg>
   );
 }
 
