@@ -4274,9 +4274,9 @@ button.crm-record-link {
 }
 
 .btn-mini {
-  padding: 0.2rem 0.45rem;
-  font-size: 0.72rem;
-  border-radius: 6px;
+  padding: 0.28rem 0.7rem;
+  font-size: 0.75rem;
+  border-radius: 999px;
 }
 
 .lims-modal-backdrop {
@@ -4403,10 +4403,10 @@ button.crm-record-link {
   font-size: 0.8rem;
 }
 
-.result-flag-note .btn.is-on {
-  background: #b91c1c;
-  border-color: #b91c1c;
-  color: #fff;
+.result-flag-note > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
 }
 
 .lims-dialog-bar {

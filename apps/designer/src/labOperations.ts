@@ -105,19 +105,6 @@ function mergeButtons(saved: LabButton[] | undefined): LabButton[] {
   return [...intake, ...merged.filter((button) => button.id !== "receive" && button.id !== "logSample")];
 }
 
-export function buttonStyle(color: string): { background: string; borderColor: string; color: string } {
-  const hex = color.replace("#", "");
-  const red = Number.parseInt(hex.slice(0, 2), 16);
-  const green = Number.parseInt(hex.slice(2, 4), 16);
-  const blue = Number.parseInt(hex.slice(4, 6), 16);
-  const light = (red * 299 + green * 587 + blue * 114) / 1000 > 160;
-  return {
-    background: color,
-    borderColor: light ? "#c5cfdd" : color,
-    color: light ? "#16325c" : "#ffffff",
-  };
-}
-
 const MENU_VIEWS = new Set(DEFAULT_LAB_OPERATIONS.menu.map((item) => item.view));
 
 function mergeMenu(saved: LabMenuItem[] | undefined): LabMenuItem[] {

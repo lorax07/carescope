@@ -1,4 +1,5 @@
 import { Fragment, useState } from "react";
+import { buttonFormat1 } from "../buttonFormat1";
 import { readLimsSession } from "../limsSession";
 import { pinState, verifyReviewerPin } from "../reviewerPin";
 import {
@@ -117,7 +118,7 @@ export function ResultWindow({
                                     <button
                                       key={reason}
                                       type="button"
-                                      className={`btn btn-mini${draftReason === reason ? " is-on" : ""}`}
+                                      className={buttonFormat1(draftReason === reason)}
                                       onClick={() => {
                                         setDraftReason(reason);
                                         setPinError("");
@@ -137,7 +138,7 @@ export function ResultWindow({
                                     onChange={(event) => setPin(event.target.value)}
                                   />
                                 </label>
-                                <button type="button" className="btn btn-mini" onClick={() => confirmFlag(key)}>
+                                <button type="button" className="btn btn-primary btn-mini" onClick={() => confirmFlag(key)}>
                                   Confirm
                                 </button>
                                 {flag ? (
