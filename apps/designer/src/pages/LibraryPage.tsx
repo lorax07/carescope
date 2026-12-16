@@ -1,6 +1,7 @@
 import {
   useEffect,
   useMemo,
+  useRef,
   useState,
   type Dispatch,
   type PointerEvent as ReactPointerEvent,
@@ -10,6 +11,98 @@ import { Link, useNavigate } from "react-router-dom";
 import { ModuleHeader } from "./ModuleHeader";
 import { workflowService } from "../platform";
 import { SYSTEM_WORKFLOWS, systemWorkflowTree, type SystemWorkflowDefinition } from "../systemWorkflows";
+
+function SystemModuleCard({
+  group,
+  onOpen,
+  onPreview,
+}: {
+  group: ReturnType<typeof systemWorkflowTree>[number];
+  onOpen: (workflow: SystemWorkflowDefinition) => void;
+  onPreview: (id: string) => void;
+}) {
+  const rowRef = useRef<HTMLDivElement>(null);
+  const [overflow, setOverflow] = useState(false);
+  const [canLeft, setCanLeft] = useState(false);
+  const [canRight, setCanRight] = useState(false);
+  const [selected, setSelected] = useState<string | null>(null);
+  const count = group.submodules.reduce((sum, item) => sum + item.workflows.length, 0);
+  const openSubmodule = group.submodules.find((item) => item.name === selected);
+
+  useEffect(() => {
+    const row = rowRef.current;
+    if (!row) return;
+    const measure = () => {
+      const max = row.scrollWidth - row.clientWidth;
+      setOverflow(max > 2);
+      setCanLeft(row.scrollLeft > 2);
+      setCanRight(row.scrollLeft < max - 2);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(row);
+    row.addEventListener("scroll", measure, { passive: true });
+    return () => {
+      observer.disconnect();
+      row.removeEventListener("scroll", measure);
+    };
+  }, [group.submodules.length]);
+
+  const nudge = (direction: -1 | 1) => {
+    const row = rowRef.current;
+    if (!row) return;
+    const card = row.querySelector<HTMLElement>(".system-workflow-submodule-card");
+    const width = (card?.offsetWidth ?? 148) + 12;
+    const page = Math.max(width, row.clientWidth - width);
+    row.scrollBy({ left: direction * page, behavior: "smooth" });
+  };
+
+  return (
+    <section className="system-workflow-module">
+      <div className="system-workflow-module-head">
+        <h3>{group.module}</h3>
+        <span>{count} workflow{count === 1 ? "" : "s"}</span>
+      </div>
+      <div className="system-workflow-module-row">
+        {overflow ? (
+          <button type="button" className="system-workflow-arrow is-left" aria-label={`Earlier ${group.module} submodules`} disabled={!canLeft} onClick={() => nudge(-1)}>
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M10 3.2 5.2 8 10 12.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </button>
+        ) : null}
+        <div className={`system-workflow-submodules${overflow ? " is-overflow" : ""}`} ref={rowRef}>
+          {group.submodules.map((submodule) => (
+            <button
+              type="button"
+              key={submodule.name}
+              className={`system-workflow-submodule-card${selected === submodule.name ? " is-on" : ""}`}
+              aria-pressed={selected === submodule.name}
+              onClick={() => setSelected((current) => (current === submodule.name ? null : submodule.name))}
+            >
+              <span>{submodule.name}</span>
+              <strong>{submodule.workflows.length}</strong>
+              <small>{submodule.workflows.length === 1 ? "workflow" : "workflows"}</small>
+            </button>
+          ))}
+        </div>
+        {overflow ? (
+          <button type="button" className="system-workflow-arrow is-right" aria-label={`Later ${group.module} submodules`} disabled={!canRight} onClick={() => nudge(1)}>
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.2 10.8 8 6 12.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </button>
+        ) : null}
+      </div>
+      {openSubmodule ? (
+        <ul className="system-workflow-picks">
+          {openSubmodule.workflows.map((workflow) => (
+            <li key={workflow.id}>
+              <button type="button" onClick={() => onOpen(workflow)}>{workflow.name}</button>
+              <button type="button" onClick={() => onPreview(workflow.id)}>Preview screens</button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
+  );
+}
 
 const WORKFLOW_TUTORIALS = [
   {
@@ -271,38 +364,9 @@ export function LibraryPage() {
           <span className="lims-count">{SYSTEM_WORKFLOWS.length} workflows</span>
         </div>
         <div className="system-workflow-modules">
-          {systemWorkflowTree().map((group) => {
-            const count = group.submodules.reduce((sum, item) => sum + item.workflows.length, 0);
-            return (
-            <section className="system-workflow-module" key={group.module}>
-              <div className="system-workflow-module-head">
-                <h3>{group.module}</h3>
-                <span>{count} workflow{count === 1 ? "" : "s"}</span>
-              </div>
-              {group.submodules.map((submodule) => (
-                <div className="system-workflow-submodule" key={submodule.name}>
-                  <h4>{submodule.name}</h4>
-                  <div className="system-workflow-grid">
-                    {submodule.workflows.map((workflow) => (
-                      <article className="system-workflow-card" key={workflow.id}>
-                        <div className="system-workflow-card-head"><span>Built in application</span><b>{workflow.stages.length} stages</b></div>
-                        <h3>{workflow.name}</h3>
-                        <p>{workflow.description}</p>
-                        <ol>
-                          {workflow.stages.map((stage, index) => <li key={stage.id}><span>{index + 1}</span>{stage.label}</li>)}
-                        </ol>
-                        <div className="wf-card-actions">
-                          <button type="button" className="btn btn-primary" onClick={() => openSystemWorkflow(workflow)}>View workflows</button>
-                          <button type="button" className="btn" onClick={() => openPreview(workflow.id)}>Preview screens</button>
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </section>
-            );
-          })}
+          {systemWorkflowTree().map((group) => (
+            <SystemModuleCard key={group.module} group={group} onOpen={openSystemWorkflow} onPreview={openPreview} />
+          ))}
         </div>
       </section>
 
