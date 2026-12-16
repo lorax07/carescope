@@ -34,6 +34,10 @@ Full screen view shows that same catalog or connection in place of the list. The
 
 The card and the bell flyout that list work still waiting. Each card is a module the signed-in person can open, and only a module that still has something to do. The count sits above the card. A button on the card adds one of that module’s submodules, and the added submodule stays on the card with its own count. Recent Messages is not part of this card. The pin keeps the card on the page.
 
+## workflowUpdate01
+
+When a workflow changes while the app is being designed, update the system workflows and the Workflow Designer in the same change. The Workflow Designer lists every module except itself. Under each module, list that module’s submodules. Under each submodule, list the unique workflows a person can finish there. A unique workflow is one path, with its stages, and it is not a copy of another path in that submodule. If a screen, button, or step changes, change the matching workflow’s stages and the cards on the Workflow Designer. If a submodule is added or renamed in navigation, add or rename it on that list. Do not leave a submodule with an empty workflow list. The list lives in `systemWorkflows.ts` and is shown by `systemWorkflowTree()` on the Workflow Designer.
+
 ## FilterButton01
 
 A row of pill buttons that filters a list, such as All, Success, Failed, Retrying, Held, Delivered, and Date range. Each pill is fully rounded. At rest the fill is light lavender and the label is dark purple. The selected pill is a darker purple with a white label. Add the class `filter-button-01`. Mark the selected button with `is-current`. Add `is-plus-1` for one size larger, or `is-plus-3` when the pills should be three sizes larger: the label is 1.125rem and the padding is roomier.

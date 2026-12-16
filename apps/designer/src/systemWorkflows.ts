@@ -26,6 +26,7 @@ export type SystemWorkflowEdge = {
 export type SystemWorkflowDefinition = {
   id: string;
   module: string;
+  submodule: string;
   name: string;
   description: string;
   stages: SystemWorkflowStage[];
@@ -33,6 +34,30 @@ export type SystemWorkflowDefinition = {
   triggers?: { eventType: SystemEventType | string; module: LimsModule }[];
   modules?: LimsModule[];
 };
+
+function pathWorkflow(
+  id: string,
+  module: string,
+  submodule: string,
+  name: string,
+  description: string,
+  steps: string[],
+): SystemWorkflowDefinition {
+  return {
+    id,
+    module,
+    submodule,
+    name,
+    description,
+    stages: steps.map((label, index) => ({
+      id: `${id}-${index}`,
+      label,
+      description: `${label} in ${name}.`,
+      type: index === 0 ? "start" : /review|approve|close|accept|authorize/i.test(label) ? "review" : "task",
+      screen: screen(label, label, `${label}. ${description}`, "Record\nStatus\nNotes", index === steps.length - 1 ? "Complete" : "Continue"),
+    })),
+  };
+}
 
 const screen = (
   name: string,
@@ -46,6 +71,7 @@ export const SYSTEM_WORKFLOWS: SystemWorkflowDefinition[] = [
   {
     id: "operations-home",
     module: "Sequence Operations",
+    submodule: "Home",
     name: "Home — Sample Intake & Work Queues",
     description: "Every Home action from electronic receipt and manual logging through filters, sample details, records, results, and workflow configuration.",
     modules: ["sample_lifecycle", "chain_of_custody", "results_entry", "customer_portal", "workflow_automation"],
@@ -84,6 +110,7 @@ export const SYSTEM_WORKFLOWS: SystemWorkflowDefinition[] = [
   {
     id: "operations-testing",
     module: "Sequence Operations",
+    submodule: "Testing",
     name: "Testing — Instrument Runs & Sample Testing",
     description: "Every Testing action, including run monitoring, instrument control, intake, filters, sample records, and the complete Start Testing workflow.",
     modules: ["test_scheduling", "instrument_integration", "sample_lifecycle", "inventory", "reagents", "standards"],
@@ -131,6 +158,7 @@ export const SYSTEM_WORKFLOWS: SystemWorkflowDefinition[] = [
   {
     id: "operations-review",
     module: "Sequence Operations",
+    submodule: "Review",
     name: "Review — Results Review & Authorization",
     description: "Every Review action from resulted-sample filtering and individual or batch selection through flags, PIN authorization, and sample records.",
     modules: ["results_entry", "electronic_signatures", "role_approvals", "sample_lifecycle"],
@@ -175,6 +203,7 @@ export const SYSTEM_WORKFLOWS: SystemWorkflowDefinition[] = [
   {
     id: "operations-release",
     module: "Sequence Operations",
+    submodule: "Release",
     name: "Release — Ready for Release Queue",
     description: "Every Release action for ready and released samples, including priority branches, intake, wildcard filters, records, paperwork, accounts, and result review.",
     modules: ["coa_generation", "reporting", "results_entry", "sample_lifecycle", "customer_portal"],
@@ -207,23 +236,67 @@ export const SYSTEM_WORKFLOWS: SystemWorkflowDefinition[] = [
       { source: "priority", target: "release", label: "Apply priority" },
     ],
   },
-  ...[
-    ["quality-capa", "Sequence Compliance", "Deviation & CAPA", "Report deviations, contain impact, investigate root cause, implement CAPA, and verify effectiveness.", ["Report", "Containment", "Investigation", "CAPA", "QA close"]],
-    ["instrument-qualification", "Sequence Instruments", "Instrument Qualification & Calibration", "Add instruments, qualify interfaces, schedule calibration, and retain maintenance evidence.", ["Identity", "Interface", "Qualification", "Calibration", "In service"]],
-    ["revenue-cycle", "Sequence Revenue", "Laboratory Revenue Cycle", "Create charges from completed testing, resolve exceptions, and route approved billing.", ["Charge capture", "Coding", "Exception review", "Approval", "Invoice"]],
-    ["client-environment", "Sequence CRM", "Client & Lab Environment Setup", "Create a client, configure laboratories and environments, assign modules, and promote an installation.", ["Create client", "Add laboratory", "Configure environment", "Assign modules", "Promote"]],
-    ["insight-escalation", "Sequence Insights", "Operational Insight Escalation", "Detect an operational signal, assemble supporting records, assign an owner, and track resolution.", ["Signal detected", "Evidence assembled", "Owner assigned", "Action tracked", "Resolved"]],
-  ].map(([id, module, name, description, labels]) => ({
-    id: id as string,
-    module: module as string,
-    name: name as string,
-    description: description as string,
-    stages: (labels as string[]).map((label, index) => ({
-      id: `${id}-${index}`,
-      label,
-      description: `${label} in the ${name} workflow.`,
-      type: /review/i.test(label) ? "review" : /approval|promote/i.test(label) ? "approval" : "task",
-      screen: screen(label, label, `${label} for ${description.toString().charAt(0).toLowerCase()}${description.toString().slice(1)}`, "Owner\nStatus\nNotes", index === (labels as string[]).length - 1 ? "Complete" : "Continue"),
-    })),
-  } satisfies SystemWorkflowDefinition)),
+  pathWorkflow("instruments-registry", "Sequence Instruments", "Registry", "Add an instrument", "Name, model, interface, and place for an instrument that is ready to run.", ["Name the instrument", "Qualify the interface", "Mark it ready"]),
+  pathWorkflow("instruments-queue", "Sequence Instruments", "Queue", "Submit a sequence", "Prepare a sequence and send it to the adapter.", ["Choose samples", "Build the sequence", "Submit to the adapter"]),
+  pathWorkflow("instruments-acquire", "Sequence Instruments", "Acquisition", "Store a confirmed run", "Keep the run the acquisition service has confirmed.", ["Confirm the run", "Store the chromatogram"]),
+  pathWorkflow("instruments-review", "Sequence Instruments", "Review", "Review a chromatogram", "Read peaks and provenance on a stored chromatogram.", ["Open the chromatogram", "Check the peaks", "Accept the provenance"]),
+  pathWorkflow("resources-patients", "Lab Resources", "Patients", "Open a patient", "Find the person the laboratory tests or treats.", ["Find the person", "Open the record"]),
+  pathWorkflow("resources-inventory", "Lab Resources", "Inventory", "Record stock on hand", "See the materials the laboratory keeps.", ["Find the material", "Record what is on hand"]),
+  pathWorkflow("resources-sites", "Lab Resources", "Laboratories & sites", "Record a site", "Keep the sites that belong to this laboratory.", ["Open the site", "Record what belongs there"]),
+  pathWorkflow("resources-storage", "Lab Resources", "Storage locations", "Record a storage place", "Name where a sample or a material sits.", ["Name the place", "Record what sits there"]),
+  pathWorkflow("resources-lots", "Lab Resources", "Lots & materials", "Open a lot", "Keep the lot and the material it belongs to.", ["Open the lot", "Record the material"]),
+  pathWorkflow("resources-reference", "Lab Resources", "Shared reference data", "Update a shared list", "Change a list the laboratory shares across sites.", ["Open the list", "Update the shared value"]),
+  pathWorkflow("crm-account", "Sequence CRM", "Accounts", "Open an account", "The account, its people, and the laboratory work under that name.", ["Open the account", "Read the laboratory work"]),
+  pathWorkflow("crm-contact", "Sequence CRM", "Accounts", "Add a contact", "A person on the account.", ["Find the person", "Add them to the account"]),
+  pathWorkflow("crm-agreement", "Sequence CRM", "Accounts", "File an agreement", "An agreement stays with the account.", ["Open the account", "File the agreement"]),
+  pathWorkflow("crm-health", "Sequence CRM", "Accounts", "Read account health", "Holds, denials, issues, and overdue tasks on the account.", ["Open health", "Open the account"]),
+  pathWorkflow("crm-case", "Sequence CRM", "Cases", "Open a case", "Work that is due for a client.", ["Open the case", "Record what is due"]),
+  pathWorkflow("crm-activity", "Sequence CRM", "Cases", "Record activity", "What happened on the case.", ["Open the case", "Record the activity"]),
+  pathWorkflow("crm-issue", "Sequence CRM", "Cases", "Link an issue", "A quality issue stays with the case.", ["Open the case", "Link the issue"]),
+  pathWorkflow("crm-marketing", "Sequence CRM", "Marketing", "Move an opportunity", "Work moving through the laboratory.", ["Open the opportunity", "Move it forward"]),
+  pathWorkflow("crm-growth", "Sequence CRM", "Growth Hub", "Read where the book can grow", "The book of business, in one place.", ["Open the book", "Read the next opening"]),
+  pathWorkflow("crm-inbox", "Sequence CRM", "Inbox", "Read a message", "A message with a person on a client account.", ["Open the message", "Read it on the account"]),
+  pathWorkflow("crm-reply", "Sequence CRM", "Inbox", "Reply to a message", "The reply stays with the account.", ["Open the message", "Send the reply"]),
+  pathWorkflow("compliance-deviation", "Sequence Compliance", "Deviations", "Work a deviation", "A deviation stays with the sample, from report through close.", ["Report", "Contain", "Investigate", "Disposition", "Close"]),
+  pathWorkflow("compliance-capa", "Sequence Compliance", "CAPA", "Close a CAPA", "The action and the effectiveness check stay with the source.", ["Plan", "Record evidence", "Check effectiveness", "Close"]),
+  pathWorkflow("compliance-document", "Sequence Compliance", "Documents", "Issue a controlled document", "A version is reviewed, approved, and issued.", ["Revise", "Approve", "Issue"]),
+  pathWorkflow("compliance-change", "Sequence Compliance", "Changes", "Release a change", "A method, instrument, or workflow change, from proposal to close.", ["Propose", "Assess impact", "Approve", "Implement", "Close"]),
+  pathWorkflow("compliance-audit", "Sequence Compliance", "Audits", "Close an audit finding", "The finding stays with the audit.", ["Schedule", "Record findings", "Close the finding"]),
+  pathWorkflow("revenue-capture", "Sequence Revenue", "Claims", "Capture a charge", "The charge starts from the accession.", ["Open the accession", "Capture the charge"]),
+  pathWorkflow("revenue-claim", "Sequence Revenue", "Claims", "Submit a claim", "The claim moves from the charge to submission.", ["Open the claim", "Submit it"]),
+  pathWorkflow("revenue-exception", "Sequence Revenue", "Exceptions", "Clear a blocked charge", "What is blocked until someone acts.", ["Open the blocked charge", "Clear the exception"]),
+  pathWorkflow("revenue-payment", "Sequence Revenue", "Cash", "Post a payment", "What was paid on the charge.", ["Open the charge", "Post the payment"]),
+  pathWorkflow("revenue-denial", "Sequence Revenue", "Cash", "Work a denial", "What was refused, on the same charge.", ["Open the denial", "Record the next action"]),
+  pathWorkflow("revenue-ar", "Sequence Revenue", "Cash", "Review what is owed", "Aging that still belongs to the account.", ["Open the balance", "Read what is owed"]),
+  pathWorkflow("revenue-performance", "Sequence Revenue", "Performance", "Read the money pattern", "The pattern behind claims, denials, and cash.", ["Open performance", "Read the pattern"]),
+  pathWorkflow("insights-brief", "Sequence Insights", "Briefing", "Read the operating picture", "Accounts, laboratory work, revenue, and pipeline on one page.", ["Open the briefing", "Read the figures"]),
+  pathWorkflow("insights-ask", "Sequence Insights", "Briefing", "Ask from the briefing", "The chat answers only from the briefing text.", ["Ask", "Answer from that text"]),
+  pathWorkflow("connect-channel", "Sequence Connect", "EHR Integration", "Open a channel", "A connection to a system that exchanges lab data.", ["Choose the system", "Open the channel"]),
+  pathWorkflow("connect-mapping", "Sequence Connect", "EHR Integration", "Map a message", "The message fields stay with the channel.", ["Open the message", "Map the fields"]),
+  pathWorkflow("connect-failure", "Sequence Connect", "EHR Integration", "Clear a failed delivery", "A delivery that still needs a person.", ["Open the failure", "Send it again or hold it"]),
+  pathWorkflow("connect-instrument", "Sequence Connect", "Instrument Manager", "See a connected instrument", "An instrument on this lab instance.", ["Open the instrument", "Read the connection"]),
+  pathWorkflow("connect-app", "Sequence Connect", "App connectors", "Connect an app", "A known app connected by API.", ["Choose the app", "Connect it"]),
+  pathWorkflow("murmur-move", "Murmur", "Migration Engine", "Move one table", "A laboratory database moves onto Sequence one table at a time.", ["Choose the template", "Connect the database", "Move one table"]),
+  pathWorkflow("reports-design", "Report Studio", "Report Designer", "Send a designed report", "Design a report, send it, and keep what went out.", ["Design the report", "Send it", "Keep what went out"]),
 ];
+
+export function systemWorkflowTree(): { module: string; submodules: { name: string; workflows: SystemWorkflowDefinition[] }[] }[] {
+  const modules: string[] = [];
+  for (const workflow of SYSTEM_WORKFLOWS) {
+    if (!modules.includes(workflow.module)) modules.push(workflow.module);
+  }
+  return modules.map((module) => {
+    const rows = SYSTEM_WORKFLOWS.filter((workflow) => workflow.module === module);
+    const names: string[] = [];
+    for (const workflow of rows) {
+      if (!names.includes(workflow.submodule)) names.push(workflow.submodule);
+    }
+    return {
+      module,
+      submodules: names.map((name) => ({
+        name,
+        workflows: rows.filter((workflow) => workflow.submodule === name),
+      })),
+    };
+  });
+}

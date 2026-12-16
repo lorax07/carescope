@@ -9,7 +9,7 @@ import {
 import { Link, useNavigate } from "react-router-dom";
 import { ModuleHeader } from "./ModuleHeader";
 import { workflowService } from "../platform";
-import { SYSTEM_WORKFLOWS, type SystemWorkflowDefinition } from "../systemWorkflows";
+import { SYSTEM_WORKFLOWS, systemWorkflowTree, type SystemWorkflowDefinition } from "../systemWorkflows";
 
 const WORKFLOW_TUTORIALS = [
   {
@@ -189,7 +189,7 @@ export function LibraryPage() {
       })) ?? [],
       modules: systemWorkflow.modules ?? [],
       entityTypes: systemWorkflow.module === "Sequence Operations" ? ["sample", "test", "result", "instrument_run"] : [],
-      tags: [systemWorkflow.module, "system-workflow", systemWorkflow.id],
+      tags: [systemWorkflow.module, systemWorkflow.submodule, "system-workflow", systemWorkflow.id],
     }) ?? created;
     const screens = systemWorkflow.stages.map((stage) => ({
       id: `${systemWorkflow.id}-${stage.id}`,
@@ -271,30 +271,38 @@ export function LibraryPage() {
           <span className="lims-count">{SYSTEM_WORKFLOWS.length} workflows</span>
         </div>
         <div className="system-workflow-modules">
-          {[...new Set(SYSTEM_WORKFLOWS.map((workflow) => workflow.module))].map((module) => (
-            <section className="system-workflow-module" key={module}>
+          {systemWorkflowTree().map((group) => {
+            const count = group.submodules.reduce((sum, item) => sum + item.workflows.length, 0);
+            return (
+            <section className="system-workflow-module" key={group.module}>
               <div className="system-workflow-module-head">
-                <h3>{module}</h3>
-                <span>{SYSTEM_WORKFLOWS.filter((workflow) => workflow.module === module).length} workflow{SYSTEM_WORKFLOWS.filter((workflow) => workflow.module === module).length === 1 ? "" : "s"}</span>
+                <h3>{group.module}</h3>
+                <span>{count} workflow{count === 1 ? "" : "s"}</span>
               </div>
-              <div className="system-workflow-grid">
-                {SYSTEM_WORKFLOWS.filter((workflow) => workflow.module === module).map((workflow) => (
-                  <article className="system-workflow-card" key={workflow.id}>
-                    <div className="system-workflow-card-head"><span>Built in application</span><b>{workflow.stages.length} stages</b></div>
-                    <h3>{workflow.name}</h3>
-                    <p>{workflow.description}</p>
-                    <ol>
-                      {workflow.stages.map((stage, index) => <li key={stage.id}><span>{index + 1}</span>{stage.label}</li>)}
-                    </ol>
-                    <div className="wf-card-actions">
-                      <button type="button" className="btn btn-primary" onClick={() => openSystemWorkflow(workflow)}>View workflows</button>
-                      <button type="button" className="btn" onClick={() => openPreview(workflow.id)}>Preview screens</button>
-                    </div>
-                  </article>
-                ))}
-              </div>
+              {group.submodules.map((submodule) => (
+                <div className="system-workflow-submodule" key={submodule.name}>
+                  <h4>{submodule.name}</h4>
+                  <div className="system-workflow-grid">
+                    {submodule.workflows.map((workflow) => (
+                      <article className="system-workflow-card" key={workflow.id}>
+                        <div className="system-workflow-card-head"><span>Built in application</span><b>{workflow.stages.length} stages</b></div>
+                        <h3>{workflow.name}</h3>
+                        <p>{workflow.description}</p>
+                        <ol>
+                          {workflow.stages.map((stage, index) => <li key={stage.id}><span>{index + 1}</span>{stage.label}</li>)}
+                        </ol>
+                        <div className="wf-card-actions">
+                          <button type="button" className="btn btn-primary" onClick={() => openSystemWorkflow(workflow)}>View workflows</button>
+                          <button type="button" className="btn" onClick={() => openPreview(workflow.id)}>Preview screens</button>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              ))}
             </section>
-          ))}
+            );
+          })}
         </div>
       </section>
 
