@@ -873,17 +873,21 @@ function ComplianceSection() {
             <div className="lp-reg-flow-board">
               <p>Change</p>
               <ol>
-                <li>Propose</li>
-                <li>Review</li>
-                <li>Released</li>
+                <li>Proposed</li>
+                <li>Assess impact</li>
+                <li>Approve</li>
+                <li>Implement</li>
+                <li>Close</li>
               </ol>
             </div>
             <div className="lp-reg-flow-board is-incident">
               <p>Incident</p>
               <ol>
-                <li>Event</li>
+                <li>Reported</li>
+                <li>Contain</li>
                 <li>Investigate</li>
-                <li>Closed</li>
+                <li>Disposition</li>
+                <li>Close</li>
               </ol>
             </div>
           </figure>

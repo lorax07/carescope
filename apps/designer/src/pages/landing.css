@@ -8466,11 +8466,12 @@ img.lp-logo-sequence {
 .lp-reg-flow-board li {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.4rem;
   color: #161616;
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   font-weight: 650;
   letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .lp-reg-flow-board li:not(:last-child)::after {
