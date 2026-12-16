@@ -797,7 +797,7 @@ function ConnectSection() {
   return (
     <section className="lp-connect" id="connect" aria-labelledby="connect-heading">
       <p className="lp-metrics-kicker">6. Connect</p>
-      <h2 id="connect-heading">Connect the laboratory to the systems it already runs</h2>
+      <h2 id="connect-heading">Built in connectors to make your lab run smoothly</h2>
       <div className="lp-connect-layout">
         <div className="lp-connect-stage">
           <div className="lp-connect-orbit">
