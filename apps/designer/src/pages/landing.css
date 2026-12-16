@@ -6328,7 +6328,7 @@ img.lp-logo-sequence {
   color: #111;
   font-family: var(--lp-font);
   max-width: 16em;
-  font-size: clamp(2.35rem, 4.1vw, 3.65rem);
+  font-size: clamp(1.63rem, 2.85vw, 2.53rem);
   font-weight: 650;
   letter-spacing: -0.035em;
   line-height: 1.02;
@@ -8609,7 +8609,7 @@ img.lp-logo-sequence {
   margin: 0;
   color: #111;
   font-family: var(--lp-font);
-  font-size: clamp(2.4rem, 4vw, 3.4rem);
+  font-size: clamp(1.67rem, 2.78vw, 2.36rem);
   font-weight: 650;
   letter-spacing: -0.04em;
   line-height: 1.05;
@@ -8706,7 +8706,7 @@ img.lp-logo-sequence {
 .lp-module-copy h1,
 .lp-mod-drive h2,
 .lp-mod-results > h2 {
-  font-size: clamp(2.35rem, 4.1vw, 3.65rem);
+  font-size: clamp(1.63rem, 2.85vw, 2.53rem);
   font-weight: 650;
   letter-spacing: -0.035em;
   line-height: 1.02;
@@ -9030,8 +9030,3 @@ img.lp-logo-sequence {
   }
 }
 
-@media (max-width: 720px) {
-  .lp-page .lp-it h2 {
-    font-size: 7.6vw;
-  }
-}
