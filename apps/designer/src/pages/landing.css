@@ -5199,6 +5199,10 @@ img.lp-logo-sequence {
   overflow: hidden;
 }
 
+.lp-page .lp-platform .lp-module-marquee {
+  padding-top: calc(1.35rem + 2.2rem + 28px);
+}
+
 .lp-module-track {
   display: flex;
   width: max-content;
