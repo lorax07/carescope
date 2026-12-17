@@ -844,6 +844,7 @@ type InstrumentListTab = "all" | "connected";
 
 type InstrumentRow = {
   key: string;
+  label: string;
   name: string;
   type: string;
   maker: string;
@@ -855,24 +856,29 @@ type InstrumentRow = {
 
 function instrumentRows(tab: InstrumentListTab, connected: { id: string; catalogId: string; name: string; category: string; protocol: string; site: string; status: "Online" | "Idle" }[]): InstrumentRow[] {
   if (tab === "connected") {
-    return connected.map((item) => ({
-      key: item.id,
-      name: item.name,
-      type: item.category,
-      maker: INSTRUMENT_CATALOG.find((catalog) => catalog.id === item.catalogId)?.maker ?? "",
-      protocol: item.protocol,
-      site: item.site,
-      status: item.status,
-      connectionId: item.id,
-    }));
+    return connected.map((item) => {
+      const catalog = INSTRUMENT_CATALOG.find((entry) => entry.id === item.catalogId);
+      return {
+        key: item.id,
+        label: catalog?.label ?? "",
+        name: item.name,
+        type: catalog?.instrumentType ?? "",
+        maker: catalog?.maker ?? "",
+        protocol: item.protocol,
+        site: item.site,
+        status: item.status,
+        connectionId: item.id,
+      };
+    });
   }
   const live = new Map(connected.map((item) => [item.catalogId, item]));
   return INSTRUMENT_CATALOG.map((item) => {
     const connection = live.get(item.id);
     return {
       key: item.id,
+      label: item.label,
       name: item.name,
-      type: item.category,
+      type: item.instrumentType,
       maker: item.maker,
       protocol: item.protocol,
       site: connection?.site ?? "",
@@ -885,6 +891,7 @@ function instrumentRows(tab: InstrumentListTab, connected: { id: string; catalog
 function instrumentFilterOptions(rows: InstrumentRow[], showProtocol: boolean): Filter01Option[] {
   const unique = (values: string[]) => [...new Set(values.filter(Boolean))];
   return [
+    ...unique(rows.map((row) => row.label)).map((label) => ({ id: `label:${label}`, label, category: "Label/Name" })),
     ...unique(rows.map((row) => row.type)).map((label) => ({ id: `type:${label}`, label, category: "Instrument type" })),
     ...unique(rows.map((row) => row.maker)).map((label) => ({ id: `maker:${label}`, label, category: "Manufacturer" })),
     ...(showProtocol ? unique(rows.map((row) => row.protocol)).map((label) => ({ id: `protocol:${label}`, label, category: "Protocol" })) : []),
@@ -893,7 +900,7 @@ function instrumentFilterOptions(rows: InstrumentRow[], showProtocol: boolean): 
   ];
 }
 
-type InstrumentSortKey = "name" | "type" | "maker" | "protocol" | "site" | "status";
+type InstrumentSortKey = "label" | "name" | "type" | "maker" | "protocol" | "site" | "status";
 
 function InstrumentSortIcon({ dir }: { dir?: "asc" | "desc" }) {
   return (
@@ -906,18 +913,20 @@ function InstrumentSortIcon({ dir }: { dir?: "asc" | "desc" }) {
 
 function instrumentMatches(row: InstrumentRow, filters: string[], query: string, showProtocol: boolean): boolean {
   const picked = (prefix: string) => filters.filter((id) => id.startsWith(prefix)).map((id) => id.slice(prefix.length));
+  const labels = picked("label:");
   const types = picked("type:");
   const makers = picked("maker:");
   const protocols = showProtocol ? picked("protocol:") : [];
   const sites = picked("site:");
   const statuses = picked("status:");
+  if (labels.length && !labels.includes(row.label)) return false;
   if (types.length && !types.includes(row.type)) return false;
   if (makers.length && !makers.includes(row.maker)) return false;
   if (protocols.length && !protocols.includes(row.protocol)) return false;
   if (sites.length && !sites.includes(row.site)) return false;
   if (statuses.length && !statuses.includes(row.status)) return false;
   const searches = [query, ...picked("search:")].map((item) => item.trim()).filter(Boolean);
-  const text = `${row.name} ${row.type} ${row.maker} ${row.protocol} ${row.site} ${row.status}`;
+  const text = `${row.label} ${row.name} ${row.type} ${row.maker} ${row.protocol} ${row.site} ${row.status}`;
   return searches.every((search) => filter01Match(text, search));
 }
 
@@ -947,7 +956,7 @@ function InstrumentsView() {
   const allPicked = rows.length > 0 && rows.every((row) => pickedIds.has(row.key));
   const open = sectionTabs.presentation === "tab" ? sectionTabs.tabs.find((tab) => tab.id === sectionTabs.activeId) : undefined;
   const sideTab = open?.kind === "instrument-connection" || open?.kind === "instrument-catalog" ? open : undefined;
-  const columnCount = showProtocol ? 7 : 6;
+  const columnCount = showProtocol ? 8 : 7;
 
   function showList(next: InstrumentListTab) {
     setListTab(next);
@@ -1017,6 +1026,7 @@ function InstrumentsView() {
                 onChange={() => toggleVisible(!allPicked)}
               />
             </th>
+            {sortHeader("Label/Name", "label")}
             {sortHeader("Instrument", "name")}
             {sortHeader("Instrument type", "type")}
             {sortHeader("Manufacturer", "maker")}
@@ -1036,6 +1046,7 @@ function InstrumentsView() {
                   onChange={() => togglePicked(item.key)}
                 />
               </td>
+              <td>{item.label}</td>
               <td>
                 {item.connectionId ? (
                   <button
@@ -1336,7 +1347,7 @@ export function ConnectPage({ section }: { section?: string }) {
           </button>
         ) : undefined}
       />
-      {view === "instruments" ? <SectionTabStrip mainLabel="Instruments" always /> : null}
+      {view === "instruments" ? <SectionTabStrip mainLabel="Instruments" /> : null}
       {interfaceView ? <InterfaceTabs current={view} configureLabel={session ? session.setup.name.trim() || "New channel" : undefined} onCloseConfigure={closeConfigure} /> : null}
       {view === "overview" ? <OverviewView /> : null}
       {channelScreen ? <ChannelsView initialPane={view === "mapping" ? "mapping" : "messages"} onConfigure={openConfigure} /> : null}

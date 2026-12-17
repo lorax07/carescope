@@ -55,6 +55,8 @@ describe("sequence connect message handling", () => {
 
   it("starts one instrument integration for a lab", () => {
     const alinity = catalogInstrument("alinity-c");
+    expect(alinity).toMatchObject({ label: "CHEM-2", instrumentType: "Photometer" });
+    expect(catalogInstrument("exploris-120")).toMatchObject({ label: "MS-1", instrumentType: "Mass Spectrometer" });
     const seeded = initialConnectState();
     expect(seeded.instruments.map((item) => item.catalogId)).toEqual(["cobas-8000", "xn-1000", "bact-alert", "hplc-1260"]);
     const started = withInstrumentIntegration(seeded, alinity!, "East Lab", "lab-east", "Nov 17, 5:10 PM CT");
