@@ -94,6 +94,11 @@ describe("pricing quote", () => {
       "client",
       "revenue",
       "insights",
+      "reports",
+      "connect",
+      "murmur",
+      "design",
+      "resources",
     ]);
   });
 });

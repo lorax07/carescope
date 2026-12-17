@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { BuildPlanDialog } from "./BuildPlanDialog";
-import { MARKETING_MODULES } from "./marketingModules";
+import { allModuleCards } from "./marketingModules";
 import { QuoteStartDialog } from "./QuoteStartDialog";
 import {
   CORE_PLANS,
@@ -185,9 +185,9 @@ export function PricingPage() {
             <p>Sequence Operations is included in the core price. The other modules are a monthly add-on.</p>
           </div>
           <ul className="lp-price-modules">
-            {MARKETING_MODULES.map((module) => (
+            {allModuleCards().map((module) => (
               <li key={module.slug}>
-                <Link to={`/modules/${module.slug}`} className={`lp-module-card is-${module.slug}`}>
+                <Link to={module.href} className={`lp-module-card is-${module.slug}`}>
                   <span className={`lp-platform-icon ${module.tone}`} aria-hidden="true">
                     {module.icon}
                   </span>
