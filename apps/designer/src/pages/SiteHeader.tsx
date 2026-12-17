@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ModuleGlyph, type ModuleSlug } from "../sequenceModules";
 import { MARKETING_MODULES } from "./marketingModules";
-import { IMPLEMENTATION, SUPPORT } from "./pricingQuote";
+import { SUPPORT } from "./pricingQuote";
 
 type MenuId = "products" | "services";
 
@@ -112,6 +112,7 @@ export function SiteHeader() {
               aria-expanded={open === "services"}
               aria-haspopup="menu"
               aria-controls={servicesMenuId}
+              aria-current={pathname.startsWith("/implementation-services") ? "page" : undefined}
               onClick={() => toggle("services")}
             >
               Services
@@ -119,18 +120,13 @@ export function SiteHeader() {
             </button>
             {open === "services" ? (
               <div className="lp-product-menu lp-service-menu" id={servicesMenuId} role="menu">
-                <p className="lp-product-kicker">Implementation</p>
-                <div className="lp-product-grid">
-                  {IMPLEMENTATION.map((item) => (
-                    <Link key={item.id} role="menuitem" to="/pricing#implementation-heading" onClick={() => setOpen(null)}>
-                      {item.name}
-                    </Link>
-                  ))}
-                </div>
+                <Link className="lp-service-page" role="menuitem" to="/implementation-services" onClick={() => setOpen(null)}>
+                  Implementation services
+                </Link>
                 <p className="lp-product-kicker">Support</p>
                 <div className="lp-product-grid">
                   {SUPPORT.map((item) => (
-                    <Link key={item.id} role="menuitem" to="/pricing#support-heading" onClick={() => setOpen(null)}>
+                    <Link key={item.id} role="menuitem" to="/implementation-services#support-heading" onClick={() => setOpen(null)}>
                       {item.name}
                     </Link>
                   ))}

@@ -7389,6 +7389,26 @@ img.lp-logo-sequence {
   transform: none;
 }
 
+.lp-service-page {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin: 0.1rem 0 0.15rem;
+  padding: 0.62rem 0.85rem;
+  border: 1px solid #e4e4e4;
+  border-radius: 12px;
+  background: #fff;
+  color: #161616;
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-decoration: none;
+}
+
+.lp-service-page:hover {
+  background: #f6f6f4;
+}
+
 .lp-product-kicker {
   margin: 0.85rem 0 0.35rem;
   color: #8a8a8a;

@@ -5,7 +5,6 @@ import { MARKETING_MODULES } from "./marketingModules";
 import { QuoteStartDialog } from "./QuoteStartDialog";
 import {
   CORE_PLANS,
-  IMPLEMENTATION,
   MODULE_OFFERS,
   SUPPORT,
   formatMoney,
@@ -87,8 +86,8 @@ export function PricingPage() {
         <header className="lp-price-intro">
           <h1 className="lp-display-head">Pricing</h1>
           <p>
-            Sequence Operations is priced by the samples your laboratory runs in a year. Add modules,
-            implementation, and support only when you need them.
+            Sequence Operations is priced by the samples your laboratory runs in a year. Add modules and
+            support only when you need them.
           </p>
         </header>
 
@@ -195,42 +194,6 @@ export function PricingPage() {
                   <strong>{module.title}</strong>
                   <span className="lp-price-figure">{modulePriceLabel(module.slug)}</span>
                 </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="lp-price-block" aria-labelledby="implementation-heading">
-          <div className="lp-section-head">
-            <h2 id="implementation-heading" className="lp-display-head">First-time implementation</h2>
-            <p>Charged once, at the start. Each item can be taken on its own.</p>
-          </div>
-          <ul className="lp-price-fees">
-            {IMPLEMENTATION.map((item) => (
-              <li key={item.id}>
-                <h3>{item.name}</h3>
-                <strong>{item.priceLabel}</strong>
-                <span>One time</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="lp-price-block" aria-labelledby="support-heading">
-          <div className="lp-section-head">
-            <h2 id="support-heading" className="lp-display-head">Support</h2>
-            <p>
-              72 hour response is included. Standard is a reply within 24 hours, at 15% of the annual plan. Premium is a
-              reply within 4 hours, at 22% of the annual plan. On a $100K plan, Standard is $15K a year and Premium is
-              $22K a year. Enterprise support is part of the custom quote.
-            </p>
-          </div>
-          <ul className="lp-price-support">
-            {SUPPORT.map((tier) => (
-              <li key={tier.id}>
-                <h3>{tier.name}</h3>
-                <strong>{tier.priceLabel}</strong>
-                <p>{tier.detail}</p>
               </li>
             ))}
           </ul>
