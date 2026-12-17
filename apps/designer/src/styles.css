@@ -4587,22 +4587,17 @@ button.crm-record-link {
   font-size: 0.84rem;
 }
 
-.system-workflow-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 0.85rem;
-}
-
 .system-workflow-modules {
   display: grid;
   gap: 1rem;
 }
 
 .system-workflow-module {
-  padding: 0.9rem;
+  min-width: 0;
+  padding: 1rem 1.05rem 1.1rem;
   border: 1px solid var(--border-subtle);
-  border-radius: 14px;
-  background: #f8fafc;
+  border-radius: 16px;
+  background: #fff;
 }
 
 .system-workflow-module-head {
@@ -4610,39 +4605,191 @@ button.crm-record-link {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 0.7rem;
+  margin-bottom: 0.85rem;
 }
 
 .system-workflow-module-head h3 {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 1.05rem;
 }
 
 .system-workflow-module-head span {
   color: var(--text-muted);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
-.system-workflow-submodule {
+.system-workflow-module-row {
+  position: relative;
+}
+
+.system-workflow-submodules {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.65rem;
+  min-width: 0;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+.system-workflow-submodules::-webkit-scrollbar {
+  display: none;
+}
+
+.system-workflow-submodules.is-overflow {
+  padding-inline: 2.35rem;
+  scroll-padding-inline: 2.35rem;
+}
+
+.system-workflow-submodule-card {
+  display: flex;
+  flex: 0 0 8.6rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  min-height: 0;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #e4e1f4;
+  border-radius: 12px;
+  background: #f7f6fc;
+  color: #1e293b;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.system-workflow-submodule-card span {
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.system-workflow-submodule-card small {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.system-workflow-submodule-card.is-on,
+.system-workflow-submodule-card[aria-pressed="true"] {
+  border-color: rgba(27, 110, 243, 0.35);
+  background: var(--accent-soft);
+}
+
+.system-workflow-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  padding: 0;
+  border: 1px solid #e4e1f4;
+  border-radius: 999px;
+  background: #fff;
+  color: #334155;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.system-workflow-arrow.is-left {
+  left: 0;
+}
+
+.system-workflow-arrow.is-right {
+  right: 0;
+}
+
+.system-workflow-arrow:disabled {
+  color: #cbd5e1;
+  cursor: default;
+}
+
+.system-workflow-sheet {
+  display: grid;
+  gap: 0.55rem;
   margin-top: 0.85rem;
 }
 
-.system-workflow-submodule h4 {
-  margin: 0 0 0.5rem;
-  color: #334155;
-  font-size: 0.82rem;
+.system-workflow-path {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.85rem 0.95rem 0.8rem;
+  border: 1px solid #eceaf6;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fcfbff 0%, #fff 70%);
+}
+
+.system-workflow-path header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.system-workflow-path h5,
+.system-workflow-path p {
+  margin: 0;
+}
+
+.system-workflow-path h5 {
+  font-size: 0.92rem;
   font-weight: 700;
 }
 
-.system-workflow-card {
+.system-workflow-path p {
+  margin-top: 0.18rem;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.system-workflow-path-actions {
   display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-  padding: 1rem;
-  border: 1px solid var(--border-subtle);
-  border-radius: 12px;
-  background: #fff;
+  flex-shrink: 0;
+  gap: 0.4rem;
+}
+
+.system-workflow-path ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.system-workflow-path li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #334155;
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+.system-workflow-path li span {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 999px;
+  background: #efeaff;
+  color: var(--accent);
+  font-size: 0.64rem;
+  font-weight: 700;
+}
+
+.system-workflow-path li:not(:last-child)::after {
+  content: "";
+  width: 0.85rem;
+  height: 1px;
+  margin-left: 0.28rem;
+  background: #ddd8ee;
 }
 
 .lims-dialog-bar > :first-child {
@@ -4658,58 +4805,6 @@ button.crm-record-link {
 
 .lims-dialog-bar.is-draggable:active {
   cursor: grabbing;
-}
-
-.system-workflow-card-head {
-  display: flex;
-  justify-content: space-between;
-  color: var(--accent);
-  font-size: 0.7rem;
-  font-weight: 800;
-  text-transform: uppercase;
-}
-
-.system-workflow-card-head b {
-  color: var(--text-muted);
-}
-
-.system-workflow-card h3,
-.system-workflow-card p {
-  margin: 0;
-}
-
-.system-workflow-card p {
-  color: var(--text-muted);
-  font-size: 0.82rem;
-  line-height: 1.45;
-}
-
-.system-workflow-card ol {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.35rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.system-workflow-card li {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  color: #536276;
-  font-size: 0.73rem;
-}
-
-.system-workflow-card li span {
-  display: grid;
-  place-items: center;
-  width: 1.2rem;
-  height: 1.2rem;
-  border-radius: 50%;
-  background: #eaf2ff;
-  color: var(--accent);
-  font-weight: 800;
 }
 
 .workflow-training-section {
