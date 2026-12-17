@@ -120,9 +120,12 @@ export function SiteHeader() {
             </button>
             {open === "services" ? (
               <div className="lp-product-menu lp-service-menu" id={servicesMenuId} role="menu">
-                <Link className="lp-service-page" role="menuitem" to="/implementation-services" onClick={() => setOpen(null)}>
-                  Implementation services
-                </Link>
+                <p className="lp-product-kicker">Implementation</p>
+                <div className="lp-product-grid">
+                  <Link role="menuitem" to="/implementation-services" onClick={() => setOpen(null)}>
+                    Implementation services
+                  </Link>
+                </div>
                 <p className="lp-product-kicker">Support</p>
                 <div className="lp-product-grid">
                   {SUPPORT.map((item) => (
