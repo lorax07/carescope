@@ -11,6 +11,7 @@ import { IntrasiteShell } from "./intrasite/IntrasiteShell";
 import { LabResourcesPage } from "./pages/LabResourcesPage";
 import { LandingPage } from "./pages/LandingPage";
 import { ModuleStoryPage } from "./pages/ModuleStoryPage";
+import { ImplementationServicesPage } from "./pages/ImplementationServicesPage";
 import { PricingPage } from "./pages/PricingPage";
 import { RegulatoryPage } from "./pages/RegulatoryPage";
 import { LimsEnvironmentPage } from "./pages/LimsEnvironmentPage";
@@ -116,6 +117,7 @@ createRoot(document.getElementById("root")!).render(
         <Route path="regulatory" element={<RegulatoryPage />} />
         <Route path="regulatory/:slug" element={<RegulatoryPage />} />
         <Route path="pricing" element={<PricingPage />} />
+        <Route path="implementation-services" element={<ImplementationServicesPage />} />
         <Route path="intrasite" element={<IntrasiteRoot />}>
           <Route path="login" element={<IntrasiteLoginPage />} />
           <Route element={<IntrasiteShell />}>
