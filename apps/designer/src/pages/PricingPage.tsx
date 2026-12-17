@@ -93,7 +93,7 @@ export function PricingPage() {
 
         <section className="lp-price-block" aria-labelledby="core-price-heading">
           <div className="lp-section-head">
-            <h2 id="core-price-heading" className="lp-display-head">Core product</h2>
+            <h2 id="core-price-heading" className="lp-display-head">Build your plan</h2>
             <p>Annual price for one laboratory. Choose a plan, then add modules and support.</p>
           </div>
           <article className="lp-price-card">
