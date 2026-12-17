@@ -1,7 +1,11 @@
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { Filter01, type Filter01Option } from "../components/Filter01";
+import { filter01Match } from "../filter01";
 import { labMenuPath, useLabOperations } from "../labOperations";
+import { isOnHold, useSamples, type SampleRecord } from "../samples";
+import { RevenueChart, StudioLink, paymentBars, shortDate } from "./crm/clientStudio";
 import { ModuleHeader } from "./ModuleHeader";
-import { isOnHold, useSamples } from "../samples";
 
 const WEEK = {
   tat: "18.4 h",
@@ -9,186 +13,191 @@ const WEEK = {
   released: "126",
 };
 
+type QueueStage = "received" | "testing" | "review" | "hold";
+
+const QUEUE_FILTERS: Filter01Option[] = [
+  { id: "priority:STAT", label: "STAT", category: "Priority" },
+  { id: "priority:Rush", label: "Rush", category: "Priority" },
+  { id: "priority:Routine", label: "Routine", category: "Priority" },
+  { id: "stage:received", label: "Received", category: "Stage" },
+  { id: "stage:testing", label: "In testing", category: "Stage" },
+  { id: "stage:review", label: "Review", category: "Stage" },
+  { id: "stage:hold", label: "On hold", category: "Stage" },
+];
+
+function queueStage(sample: SampleRecord): QueueStage {
+  if (isOnHold(sample)) return "hold";
+  if (sample.status === "testing" || sample.status === "processing") return "testing";
+  if (sample.status === "review") return "review";
+  return "received";
+}
+
+function stageLabel(stage: QueueStage): string {
+  if (stage === "testing") return "In testing";
+  if (stage === "review") return "Review";
+  if (stage === "hold") return "On hold";
+  return "Received";
+}
+
+function stageTone(stage: QueueStage): "draft" | "go" | "review" | "stop" {
+  if (stage === "hold") return "stop";
+  if (stage === "review") return "review";
+  if (stage === "testing") return "go";
+  return "draft";
+}
+
 export function OpsOverviewPage() {
   const { menu } = useLabOperations();
   const samples = useSamples();
   const title = menu.find((item) => item.view === "overview")?.label || "Lab Operations";
+  const [filters, setFilters] = useState<string[]>([]);
+  const [query, setQuery] = useState("");
   const open = samples.filter((sample) => sample.status !== "released");
   const stat = open.filter((sample) => sample.priority === "STAT");
-  const hold = open.filter((sample) => isOnHold(sample));
+  const hold = open.filter(isOnHold);
   const review = open.filter((sample) => sample.status === "review");
-  const stages = [
-    { label: "Received", count: open.filter((sample) => sample.status === "received" || sample.status === "accessioning").length, to: labMenuPath("home") },
-    { label: "In testing", count: open.filter((sample) => sample.status === "testing" || sample.status === "processing").length, to: labMenuPath("testing") },
-    { label: "Review", count: review.length, to: labMenuPath("review") },
-    { label: "On hold", count: hold.length, to: labMenuPath("home") },
-  ];
-  const sites = [...new Set(open.map((sample) => sample.site))].map((site) => ({
-    site,
-    count: open.filter((sample) => sample.site === site).length,
-  }));
-
-  return (
-    <div className="lims-page">
-      <ModuleHeader
-        title={title}
-        subtitle="Shift view of the queue, turnaround, and what is stuck. Sample work stays on Home."
-      />
-
-      <div className="lims-kpi-row">
-        <div className="lims-kpi">
-          <span>Open in lab</span>
-          <strong>{open.length}</strong>
-          <small>Not yet released</small>
-        </div>
-        <div className="lims-kpi accent">
-          <span>STAT open</span>
-          <strong>{stat.length}</strong>
-          <small>{stat.map((sample) => sample.accessionId).join(", ") || "None"}</small>
-        </div>
-        <div className="lims-kpi">
-          <span>Awaiting review</span>
-          <strong>{review.length}</strong>
-          <small>Review and release</small>
-        </div>
-        <div className="lims-kpi">
-          <span>On hold</span>
-          <strong>{hold.length}</strong>
-          <small>{hold[0]?.custody || "Clear"}</small>
-        </div>
-      </div>
-
-      <div className="lims-dash-grid">
-        <section className="lims-panel">
-          <div className="lims-panel-head">
-            <h2>Queue by stage</h2>
-          </div>
-          <ul className="lims-list">
-            {stages.map((stage) => (
-              <li key={stage.label}>
-                <div>
-                  <b>
-                    <Link to={stage.to}>{stage.label}</Link>
-                  </b>
-                  <small>Open samples in this stage</small>
-                </div>
-                <strong>{stage.count}</strong>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <aside className="lims-side-stack">
-          <section className="lims-panel">
-            <div className="lims-panel-head">
-              <h2>This week</h2>
-            </div>
-            <ul className="lims-list">
-              <li>
-                <div>
-                  <b>Turnaround</b>
-                  <small>Average release time</small>
-                </div>
-                <strong>{WEEK.tat}</strong>
-              </li>
-              <li>
-                <div>
-                  <b>On time</b>
-                  <small>Released inside target</small>
-                </div>
-                <strong>{WEEK.onTime}</strong>
-              </li>
-              <li>
-                <div>
-                  <b>Released</b>
-                  <small>Samples closed this week</small>
-                </div>
-                <strong>{WEEK.released}</strong>
-              </li>
-            </ul>
-          </section>
-          <section className="lims-panel">
-            <div className="lims-panel-head">
-              <h2>Open by site</h2>
-            </div>
-            <ul className="lims-list">
-              {sites.map((row) => (
-                <li key={row.site}>
-                  <b>{row.site}</b>
-                  <strong>{row.count}</strong>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </aside>
-      </div>
-
-      <div className="ops-charts">
-        <section className="lims-panel">
-          <div className="lims-panel-head">
-            <h2>Stage chart</h2>
-          </div>
-          <Bars
-            rows={stages.map((stage) => ({
-              label: stage.label,
-              value: stage.count,
-              color: stage.label === "On hold" ? "#dc2626" : "#1b6ef3",
-            }))}
-          />
-        </section>
-        <section className="lims-panel">
-          <div className="lims-panel-head">
-            <h2>Priority chart</h2>
-          </div>
-          <Bars
-            rows={["STAT", "Rush", "Routine"].map((priority) => ({
-              label: priority,
-              value: open.filter((sample) => sample.priority === priority).length,
-              color: priority === "STAT" ? "#b91c1c" : priority === "Rush" ? "#c2410c" : "#0b1f44",
-            }))}
-          />
-        </section>
-        <section className="lims-panel">
-          <div className="lims-panel-head">
-            <h2>Site chart</h2>
-          </div>
-          <Bars
-            rows={sites.map((row) => ({
-              label: row.site,
-              value: row.count,
-              color: "#1b6ef3",
-            }))}
-          />
-        </section>
-        <section className="lims-panel">
-          <div className="lims-panel-head">
-            <h2>On time this week</h2>
-          </div>
-          <Bars
-            rows={[
-              { label: "On time", value: Math.round(126 * 0.94), color: "#059669" },
-              { label: "Late", value: 126 - Math.round(126 * 0.94), color: "#d97706" },
-            ]}
-          />
-        </section>
-      </div>
-    </div>
+  const testing = open.filter((sample) => sample.status === "testing" || sample.status === "processing");
+  const series = useMemo(
+    () => paymentBars(samples.map((sample) => ({ at: sample.received, cents: 1 })), 2026, 7),
+    [samples],
   );
-}
+  const visible = useMemo(() => {
+    const priorities = filters.filter((id) => id.startsWith("priority:")).map((id) => id.slice(9));
+    const stages = filters.filter((id) => id.startsWith("stage:")).map((id) => id.slice(6));
+    const searches = [query, ...filters.filter((id) => id.startsWith("search:")).map((id) => id.slice(7))]
+      .map((item) => item.trim())
+      .filter(Boolean);
+    return open.filter((sample) => {
+      if (priorities.length && !priorities.includes(sample.priority)) return false;
+      if (stages.length && !stages.includes(queueStage(sample))) return false;
+      const text = `${sample.accessionId} ${sample.client} ${sample.tests} ${sample.site} ${sample.priority} ${stageLabel(queueStage(sample))}`;
+      return searches.every((search) => filter01Match(text, search));
+    });
+  }, [filters, open, query]);
 
-function Bars({ rows }: { rows: { label: string; value: number; color: string }[] }) {
-  const max = Math.max(...rows.map((row) => row.value), 1);
   return (
-    <div className="ops-bars">
-      {rows.map((row) => (
-        <div key={row.label} className="ops-bar-row">
-          <span>{row.label}</span>
-          <div className="ops-bar-track" role="img" aria-label={`${row.label} ${row.value}`}>
-            <div style={{ width: `${(row.value / max) * 100}%`, background: row.color }} />
-          </div>
-          <b>{row.value}</b>
+    <div className="lims-page rcm-page client-studio">
+      <div className="client-home">
+        <div className="client-overview-head">
+          <ModuleHeader
+            title={title}
+            subtitle="Shift view of the queue, turnaround, and what is stuck. Sample work stays on Home."
+          />
         </div>
-      ))}
+        <div className="client-home-main">
+          <div className="client-kpis">
+            <StudioLink to={labMenuPath("home")}>
+              <header>
+                <span>Open in lab</span>
+                <em className={stat.length ? "is-down" : "is-up"}>{stat.length ? `${stat.length} STAT` : "Clear"}</em>
+              </header>
+              <strong>{open.length}</strong>
+              <small>Not yet released</small>
+            </StudioLink>
+            <StudioLink to={labMenuPath("testing")}>
+              <header>
+                <span>In testing</span>
+                <em className="is-up">+{testing.length}</em>
+              </header>
+              <strong>{testing.length}</strong>
+              <small>On the bench</small>
+            </StudioLink>
+            <StudioLink to={labMenuPath("review")}>
+              <header>
+                <span>Review</span>
+                <em className={hold.length ? "is-down" : "is-up"}>{hold.length ? `${hold.length} hold` : "Clear"}</em>
+              </header>
+              <strong>{review.length}</strong>
+              <small>Ready to read</small>
+            </StudioLink>
+          </div>
+
+          <section className="client-card client-analytics">
+            <header>
+              <h2>Queue activity</h2>
+              <div>
+                <span className="client-legend"><i /> Received</span>
+                <span className="client-legend is-peak"><i /> Peak day</span>
+                <b>July 2026</b>
+                <small className="client-chart-hint">Ctrl + scroll to zoom</small>
+              </div>
+            </header>
+            <div className="client-analytics-body">
+              <div className="client-analytics-side">
+                <p><i className="is-actual" /> Received</p>
+                <p><i className="is-peak" /> Peak day</p>
+                <blockquote>
+                  {`Turnaround is ${WEEK.tat} and ${WEEK.onTime} released on time. ${WEEK.released} samples closed this week.`}
+                  {hold.length ? ` ${hold.length} still on hold.` : " Nothing is on hold."}
+                </blockquote>
+                <Link className="client-analysis" to={labMenuPath("home")}>Open the queue</Link>
+              </div>
+              <RevenueChart series={series} format="count" />
+            </div>
+          </section>
+
+          <section className="client-card client-projects is-scroll">
+            <header>
+              <h2>Open samples</h2>
+              <label>
+                <span className="sr-only">Search samples</span>
+                <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search" aria-label="Search samples" />
+              </label>
+            </header>
+            <Filter01
+              label="Samples"
+              scope="lab-operations-overview"
+              options={QUEUE_FILTERS}
+              selected={filters}
+              onChange={setFilters}
+              query={query}
+              onQuery={setQuery}
+            />
+            {visible.length ? (
+              <div className="client-table-wrap">
+                <table className="client-table">
+                  <thead>
+                    <tr>
+                      <th>Sample</th>
+                      <th>Tests</th>
+                      <th>Priority</th>
+                      <th>Received</th>
+                      <th>Site</th>
+                      <th>Stage</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visible.map((sample) => {
+                      const stage = queueStage(sample);
+                      return (
+                        <tr key={sample.accessionId}>
+                          <td>
+                            <Link to={`/app/samples/${sample.accessionId}`}>
+                              <span>
+                                <b>{sample.accessionId}</b>
+                                <small>{sample.client}</small>
+                              </span>
+                            </Link>
+                          </td>
+                          <td>{sample.tests}</td>
+                          <td>{sample.priority}</td>
+                          <td>{shortDate(sample.received)}</td>
+                          <td>{sample.site}</td>
+                          <td>
+                            <em className={`client-status is-${stageTone(stage)}`}>{stageLabel(stage)}</em>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="client-empty">No samples in this view.</p>
+            )}
+          </section>
+        </div>
+      </div>
     </div>
   );
 }
