@@ -6345,6 +6345,20 @@ img.lp-logo-sequence {
   line-height: 1.45;
 }
 
+.lp-rigor-copy > div:first-child {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.lp-rigor-copy > div:first-child .lp-rigor-heading,
+.lp-rigor-copy > div:first-child .lp-rigor-lede {
+  margin-right: 0;
+  margin-left: 0;
+  text-align: right;
+}
+
 .lp-solve-banner {
   padding-top: 0;
   padding-bottom: 0.85rem;
@@ -8627,7 +8641,7 @@ img.lp-logo-sequence {
   color: #111;
 }
 
-.lp-nimble p:last-child {
+.lp-nimble > p {
   max-width: 40rem;
   margin: 1.2rem 0 0;
   color: #2c2c2c;
@@ -8635,4 +8649,296 @@ img.lp-logo-sequence {
   font-weight: 450;
   letter-spacing: -0.011em;
   line-height: 1.45;
+}
+
+.lp-flow {
+  margin: 2.4rem 0 0;
+  padding: 0.85rem;
+  border-radius: 22px;
+  background: #f4f3f0;
+}
+
+.lp-flow-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin: 0 0 0.85rem;
+  padding: 0.72rem 1rem;
+  border-radius: 999px;
+  background: #fff;
+}
+
+.lp-flow-status span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #1f8a4c;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lp-flow-status i {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: #1f8a4c;
+  box-shadow: 0 0 0 4px rgba(31, 138, 76, 0.14);
+}
+
+.lp-flow-status p {
+  margin: 0;
+  color: #242424;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.lp-flow-stage {
+  position: relative;
+  margin: 0.4rem 0.35rem 0.2rem;
+  padding: 2.4rem 1rem 2.6rem;
+  border: 1.5px dashed #cfc9ea;
+  border-radius: 28px;
+}
+
+.lp-flow-loop {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0.28rem 0.8rem;
+  border: 1.5px solid #c9c2ee;
+  border-radius: 999px;
+  background: #f7f6ff;
+  color: #5c46df;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lp-flow-loop.is-bottom {
+  top: auto;
+  bottom: 0;
+  transform: translate(-50%, 50%);
+  border-color: #d9d4c8;
+  background: #fff;
+  color: #6a6458;
+}
+
+.lp-flow-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) auto minmax(0, 1.15fr) auto minmax(0, 1.2fr) auto auto;
+  gap: 0.7rem;
+  align-items: center;
+}
+
+.lp-flow-col {
+  position: relative;
+  min-width: 0;
+  padding: 1.7rem 0.75rem 0.8rem;
+  border: 1.5px dashed #d5d2cc;
+  border-radius: 18px;
+}
+
+.lp-flow-col.is-focus {
+  border-color: #7c6ae8;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.lp-flow-pill {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0.22rem 0.7rem;
+  border-radius: 999px;
+  background: #6f675e;
+  color: #fff;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lp-flow-pill.is-muted {
+  background: #8d877e;
+}
+
+.lp-flow-pill.is-accent {
+  background: #5c46df;
+}
+
+.lp-flow-col article {
+  margin: 0 0 0.55rem;
+  padding: 0.7rem 0.75rem;
+  border: 1px solid #eceae6;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.lp-flow-col article:last-child {
+  margin-bottom: 0;
+}
+
+.lp-flow-col article.is-hot {
+  border-color: #d9d3ff;
+  box-shadow: 0 0 0 3px rgba(92, 70, 223, 0.08);
+}
+
+.lp-flow-col article i {
+  display: inline-block;
+  width: 0.48rem;
+  height: 0.48rem;
+  margin-bottom: 0.35rem;
+  border-radius: 999px;
+  background: #8d877e;
+}
+
+.lp-flow-col article i.is-green { background: #3aaa6d; }
+.lp-flow-col article i.is-blue { background: #6d8dff; }
+.lp-flow-col article i.is-violet { background: #8b7cf6; }
+.lp-flow-col article i.is-hot { background: #ef6a4c; }
+.lp-flow-col article i.is-soft { background: #f0b3a6; }
+
+.lp-flow-col strong,
+.lp-flow-outs li {
+  display: block;
+  color: #161616;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.lp-flow-col p {
+  margin: 0.2rem 0 0;
+  color: #4a4a4a;
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.lp-flow-swap {
+  display: flex;
+  justify-content: center;
+  margin: -0.15rem 0 0.35rem;
+  color: #9a958c;
+}
+
+.lp-flow-swap svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lp-flow-arrow {
+  display: block;
+  width: 1.6rem;
+  height: 2px;
+  background: #8ea2d6;
+  position: relative;
+}
+
+.lp-flow-arrow::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-top: 2px solid #8ea2d6;
+  border-right: 2px solid #8ea2d6;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.lp-flow-outs {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lp-flow-outs li {
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #e6e4df;
+  border-radius: 10px;
+  background: #fff;
+  font-weight: 600;
+  text-align: center;
+}
+
+.lp-it-move {
+  margin-top: 3.4rem;
+}
+
+.lp-it-move > h3 {
+  margin: 0;
+  color: #111;
+  font-size: clamp(1.55rem, 2.4vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.lp-it-move > p {
+  max-width: 38rem;
+  margin: 0.7rem 0 0;
+  color: #3a3a3a;
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+
+.lp-it-move ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: 1.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lp-move-art {
+  display: block;
+  width: 100%;
+  height: 11.5rem;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.lp-it-move h4 {
+  margin: 0.95rem 0 0;
+  color: #111;
+  font-size: 1.2rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+}
+
+.lp-it-move li p {
+  margin: 0.4rem 0 0;
+  color: #3a3a3a;
+  font-size: 0.98rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 980px) {
+  .lp-flow-cols {
+    grid-template-columns: 1fr;
+  }
+
+  .lp-flow-arrow,
+  .lp-flow-col[aria-hidden="true"] {
+    display: none;
+  }
+
+  .lp-it-move ul {
+    grid-template-columns: 1fr;
+  }
 }
