@@ -137,42 +137,6 @@ const SOLVE_TABS: readonly SolveTab[] = [
     ],
   },
   {
-    id: "instruments",
-    label: "Instruments",
-    cards: [
-      {
-        title: "The instrument in one place",
-        body: "Identity, interface, place, and whether a sequence is running are on the instrument.",
-        visual: { kind: "menu", rows: ["Identity", "Interface", "Place in the lab", "Sequence running"], marked: [1, 3] },
-      },
-      {
-        title: "Connect the bench you have",
-        body: "A new instrument is a connection in Sequence, ready for the next sequence.",
-        visual: {
-          kind: "page",
-          before: "Bringing an analyzer online used to wait on a separate interface project. Sequence shows ",
-          highlight: "the instrument, its interface, and the sequence it is running",
-          after: ".",
-        },
-      },
-      {
-        title: "The run is visible",
-        body: "The queue shows which instrument is working the sample.",
-        visual: { kind: "still", src: "/hero-software-queue.png", kicker: "Instrument", caption: "Agilent 1260 HPLC" },
-      },
-      {
-        title: "Fewer links to repair",
-        body: "IT spends less time chasing a broken connection between systems.",
-        visual: {
-          kind: "brief",
-          source: "Sequence Instruments",
-          overview: "The analyzer stays attached to the laboratory record it produces.",
-          insights: ["The interface is part of the instrument record.", "A failed link is visible where the sample is."],
-        },
-      },
-    ],
-  },
-  {
     id: "clients",
     label: "Clients",
     cards: [

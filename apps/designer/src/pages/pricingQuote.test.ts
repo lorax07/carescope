@@ -24,7 +24,7 @@ describe("pricing quote", () => {
   it("matches the published $100,000 example for Standard and Premium", () => {
     const standard = quotePlan({
       coreId: "professional",
-      modules: ["instruments", "revenue"],
+      modules: ["compliance", "revenue"],
       implementation: ["database", "validation"],
       supportId: "standard",
     });
@@ -54,7 +54,7 @@ describe("pricing quote", () => {
   it("builds one PDF page addressed to the email, using the page prices", () => {
     const quote = quotePlan({
       coreId: "professional",
-      modules: ["instruments"],
+      modules: ["compliance"],
       implementation: ["database"],
       supportId: "standard",
     });
@@ -89,7 +89,6 @@ describe("pricing quote", () => {
     expect(CORE_PLANS).toHaveLength(8);
     expect(MODULE_OFFERS.map((offer) => offer.slug)).toEqual([
       "operations",
-      "instruments",
       "compliance",
       "client",
       "revenue",
@@ -98,7 +97,6 @@ describe("pricing quote", () => {
       "connect",
       "murmur",
       "design",
-      "resources",
     ]);
   });
 });

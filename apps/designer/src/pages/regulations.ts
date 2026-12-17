@@ -48,8 +48,7 @@ export const REGULATIONS: readonly Regulation[] = [
     about: "ISO/IEC 17025 is the competence standard for testing and calibration laboratories. The method, the instrument, and the result have to stay on the testing record, and the laboratory has to be able to show who changed each one.",
     meets: "Sequence keeps the method, the instrument, and the result on the testing record, and the audit trail shows who changed each one.",
     modules: [
-      { title: "Sequence Operations", href: "/modules/operations", how: "The method and the result stay on the testing record." },
-      { title: "Sequence Instruments", href: "/modules/instruments", how: "The instrument that produced the result stays on that same record." },
+      { title: "Sequence Operations", href: "/modules/operations", how: "The method, the instrument, and the result stay on the testing record." },
     ],
   },
   {
@@ -99,8 +98,7 @@ export const REGULATIONS: readonly Regulation[] = [
     about: "21 CFR Part 58 is Good Laboratory Practice for nonclinical laboratory studies. The study sample, the instrument that tested it, and the people who handled it have to stay reconstructable.",
     meets: "Sequence Operations keeps the study sample, the instrument that tested it, and the people who handled it on one record.",
     modules: [
-      { title: "Sequence Operations", href: "/modules/operations", how: "The study sample and the people who handled it stay on one record." },
-      { title: "Sequence Instruments", href: "/modules/instruments", how: "The instrument that tested the sample stays with that record." },
+      { title: "Sequence Operations", href: "/modules/operations", how: "The study sample, the instrument that tested it, and the people who handled it stay on one record." },
     ],
   },
   {
