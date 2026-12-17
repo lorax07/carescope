@@ -372,8 +372,8 @@ function NimbleSection() {
   return (
     <section className="lp-nimble" id="nimble" aria-labelledby="nimble-heading">
       <p className="lp-rigor-kicker">2. Nimble</p>
-      <h2 id="nimble-heading">Design, and iterate on a workflow</h2>
-      <p>
+      <h2 id="nimble-heading">Design custom business workflows</h2>
+      <p className="lp-nimble-lede">
         Lab team and leaders can design and iterate on process workflows in record time without initiating a change and without the assistance of a software engineer
       </p>
       <figure className="lp-flow" aria-label="A live laboratory workflow being edited in Sequence">
@@ -430,7 +430,6 @@ function NimbleSection() {
               <li>Release</li>
             </ul>
           </div>
-          <span className="lp-flow-loop is-bottom">The bench</span>
         </div>
       </figure>
     </section>
@@ -511,10 +510,7 @@ function ItFriendly() {
     <section className="lp-section lp-it" id="it-friendly" aria-labelledby="it-friendly-heading">
       <div className="lp-it-inner">
       <p className="lp-it-kicker">4. IT</p>
-      <h2 id="it-friendly-heading">
-        IT Infrastructure<br />
-        friendly by design
-      </h2>
+      <h2 id="it-friendly-heading">IT infrastructure friendly</h2>
       <ul className="lp-it-cards">
         {IT_CARDS.map((card) => (
           <li key={card.title}>
@@ -695,12 +691,10 @@ function MetricsSection() {
         <div className="lp-metrics-head">
           <div>
             <p className="lp-metrics-kicker">5. Business metrics</p>
-            <h2 id="metrics-heading">See the laboratory in the numbers it already keeps</h2>
+            <h2 id="metrics-heading">Intuitive data and business insights</h2>
+            <p className="lp-metrics-lede">From day 1, we offer your key business leaders insightful data to make critical decisions without investing in a major standalone data infrastructure.</p>
             <Link to="/app/insights" className="lp-pill lp-pill-dark">Open Insights</Link>
           </div>
-          <p>
-            Turnaround, cash, and account health are counted from the accession, the claim, and the account. The operating picture is the work itself.
-          </p>
         </div>
         <div className="lp-metrics-board">
           <article className="lp-metrics-card">
