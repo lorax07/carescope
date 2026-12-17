@@ -76,7 +76,7 @@ export function ModuleGlyph({ slug, size = 28 }: { slug: ModuleSlug; size?: numb
 }
 
 export function sectionToModuleSlug(section: string): ModuleSlug | null {
-  if (section === "overview" || section === "home" || section === "testing" || section === "review" || section === "release") {
+  if (section === "overview" || section === "home" || section === "testing" || section === "review" || section === "release" || section === "ops-instruments") {
     return "operations";
   }
   if (section === "instruments") return "instruments";

@@ -33,7 +33,7 @@ import { useWorkflowStages } from "../workflowStages";
 
 const CONDITION_OPTIONS = Object.entries(CONDITION_LABEL) as [SampleCondition, string][];
 
-type SampleView = Exclude<LabMenuView, "overview">;
+type SampleView = Exclude<LabMenuView, "overview" | "instruments">;
 
 const VIEW_COPY: Record<SampleView, { eyebrow: string; title: string; lede: string }> = {
   home: {

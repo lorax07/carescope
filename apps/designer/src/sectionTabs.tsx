@@ -33,6 +33,7 @@ export function sectionFromPath(path: string): string {
   if (path.startsWith("/app/ops/testing")) return "testing";
   if (path.startsWith("/app/ops/review")) return "review";
   if (path.startsWith("/app/ops/release")) return "release";
+  if (path.startsWith("/app/ops/instruments")) return "ops-instruments";
   if (path.startsWith("/app/instruments")) return "instruments";
   if (path.startsWith("/app/design") || path.startsWith("/app/workflows")) return "design";
   if (path.startsWith("/app/connectivity")) return "connectivity";
