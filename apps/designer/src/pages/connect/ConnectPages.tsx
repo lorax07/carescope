@@ -840,48 +840,227 @@ function FailuresView() {
   );
 }
 
+type InstrumentListTab = "all" | "connected";
+
+type InstrumentRow = {
+  key: string;
+  name: string;
+  type: string;
+  maker: string;
+  protocol: string;
+  site: string;
+  status: "Online" | "Idle" | "Available";
+  connectionId?: string;
+};
+
+function instrumentRows(tab: InstrumentListTab, connected: { id: string; catalogId: string; name: string; category: string; protocol: string; site: string; status: "Online" | "Idle" }[]): InstrumentRow[] {
+  if (tab === "connected") {
+    return connected.map((item) => ({
+      key: item.id,
+      name: item.name,
+      type: item.category,
+      maker: INSTRUMENT_CATALOG.find((catalog) => catalog.id === item.catalogId)?.maker ?? "",
+      protocol: item.protocol,
+      site: item.site,
+      status: item.status,
+      connectionId: item.id,
+    }));
+  }
+  const live = new Map(connected.map((item) => [item.catalogId, item]));
+  return INSTRUMENT_CATALOG.map((item) => {
+    const connection = live.get(item.id);
+    return {
+      key: item.id,
+      name: item.name,
+      type: item.category,
+      maker: item.maker,
+      protocol: item.protocol,
+      site: connection?.site ?? "",
+      status: connection?.status ?? "Available",
+      connectionId: connection?.id,
+    };
+  });
+}
+
+function instrumentFilterOptions(rows: InstrumentRow[], showProtocol: boolean): Filter01Option[] {
+  const unique = (values: string[]) => [...new Set(values.filter(Boolean))];
+  return [
+    ...unique(rows.map((row) => row.type)).map((label) => ({ id: `type:${label}`, label, category: "Instrument type" })),
+    ...unique(rows.map((row) => row.maker)).map((label) => ({ id: `maker:${label}`, label, category: "Manufacturer" })),
+    ...(showProtocol ? unique(rows.map((row) => row.protocol)).map((label) => ({ id: `protocol:${label}`, label, category: "Protocol" })) : []),
+    ...unique(rows.map((row) => row.site)).map((label) => ({ id: `site:${label}`, label, category: "Site" })),
+    ...unique(rows.map((row) => row.status)).map((label) => ({ id: `status:${label}`, label, category: "Status" })),
+  ];
+}
+
+type InstrumentSortKey = "name" | "type" | "maker" | "protocol" | "site" | "status";
+
+function InstrumentSortIcon({ dir }: { dir?: "asc" | "desc" }) {
+  return (
+    <svg className={dir ? `instrument-sort-icon is-${dir}` : "instrument-sort-icon"} viewBox="0 0 8 10" aria-hidden="true">
+      <path d="M4 .7 7.1 4H.9L4 .7Z" />
+      <path d="M4 9.3.9 6h6.2L4 9.3Z" />
+    </svg>
+  );
+}
+
+function instrumentMatches(row: InstrumentRow, filters: string[], query: string, showProtocol: boolean): boolean {
+  const picked = (prefix: string) => filters.filter((id) => id.startsWith(prefix)).map((id) => id.slice(prefix.length));
+  const types = picked("type:");
+  const makers = picked("maker:");
+  const protocols = showProtocol ? picked("protocol:") : [];
+  const sites = picked("site:");
+  const statuses = picked("status:");
+  if (types.length && !types.includes(row.type)) return false;
+  if (makers.length && !makers.includes(row.maker)) return false;
+  if (protocols.length && !protocols.includes(row.protocol)) return false;
+  if (sites.length && !sites.includes(row.site)) return false;
+  if (statuses.length && !statuses.includes(row.status)) return false;
+  const searches = [query, ...picked("search:")].map((item) => item.trim()).filter(Boolean);
+  const text = `${row.name} ${row.type} ${row.maker} ${row.protocol} ${row.site} ${row.status}`;
+  return searches.every((search) => filter01Match(text, search));
+}
+
 function InstrumentsView() {
   const state = useConnect();
   const sectionTabs = useSectionTabs();
   const labId = currentLabId();
-  const labName = currentLabName() || "this lab instance";
-  const rows = labId ? state.instruments.filter((item) => item.labId === labId) : state.instruments;
+  const [listTab, setListTab] = useState<InstrumentListTab>("all");
+  const [filters, setFilters] = useState<string[]>([]);
+  const [query, setQuery] = useState("");
+  const [pickedIds, setPickedIds] = useState<Set<string>>(() => new Set());
+  const [sort, setSort] = useState<{ key: InstrumentSortKey; dir: "asc" | "desc" } | null>(null);
+  const showProtocol = listTab === "connected";
+  const connected = useMemo(
+    () => (labId ? state.instruments.filter((item) => item.labId === labId) : state.instruments),
+    [labId, state.instruments],
+  );
+  const source = useMemo(() => instrumentRows(listTab, connected), [listTab, connected]);
+  const filterOptions = useMemo(() => instrumentFilterOptions(source, showProtocol), [source, showProtocol]);
+  const activeSort = sort && (sort.key !== "protocol" || showProtocol) ? sort : null;
+  const rows = useMemo(() => {
+    const matched = source.filter((row) => instrumentMatches(row, filters, query, showProtocol));
+    if (!activeSort) return matched;
+    const factor = activeSort.dir === "asc" ? 1 : -1;
+    return [...matched].sort((a, b) => factor * a[activeSort.key].localeCompare(b[activeSort.key], undefined, { sensitivity: "base", numeric: true }));
+  }, [source, filters, query, showProtocol, activeSort]);
+  const allPicked = rows.length > 0 && rows.every((row) => pickedIds.has(row.key));
   const open = sectionTabs.presentation === "tab" ? sectionTabs.tabs.find((tab) => tab.id === sectionTabs.activeId) : undefined;
   const sideTab = open?.kind === "instrument-connection" || open?.kind === "instrument-catalog" ? open : undefined;
+  const columnCount = showProtocol ? 7 : 6;
+
+  function showList(next: InstrumentListTab) {
+    setListTab(next);
+    setPickedIds(new Set());
+  }
+
+  function togglePicked(id: string) {
+    setPickedIds((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function toggleSort(key: InstrumentSortKey) {
+    setSort((current) => (current?.key === key ? { key, dir: current.dir === "asc" ? "desc" : "asc" } : { key, dir: "asc" }));
+  }
+
+  function sortHeader(label: string, key: InstrumentSortKey) {
+    const on = activeSort?.key === key;
+    return (
+      <th aria-sort={on ? (activeSort.dir === "asc" ? "ascending" : "descending") : "none"}>
+        <button type="button" className="instrument-sort" aria-label={`Sort by ${label}`} onClick={() => toggleSort(key)}>
+          {label}
+          <InstrumentSortIcon dir={on ? activeSort.dir : undefined} />
+        </button>
+      </th>
+    );
+  }
+
+  function toggleVisible(on: boolean) {
+    setPickedIds((current) => {
+      const next = new Set(current);
+      for (const row of rows) {
+        if (on) next.add(row.key);
+        else next.delete(row.key);
+      }
+      return next;
+    });
+  }
+
   return (
     <div className={sideTab ? "instrument-manager-row" : undefined}>
-    <section className="lims-panel migration-panel">
-      <h2>Connected to {labName}</h2>
-      <p>{rows.length ? "These analyzers already have a gateway on this instance." : "No analyzer is connected to this lab instance yet."}</p>
+    <section className="lims-panel migration-panel" aria-label="Instruments">
+      <div className="instrument-list-tabs filter-button-01 is-plus-1" role="tablist" aria-label="Instrument lists">
+        <button type="button" role="tab" aria-selected={listTab === "all"} className={listTab === "all" ? "is-current" : undefined} onClick={() => showList("all")}>All instruments</button>
+        <button type="button" role="tab" aria-selected={listTab === "connected"} className={listTab === "connected" ? "is-current" : undefined} onClick={() => showList("connected")}>Connected instruments</button>
+      </div>
+      <Filter01
+        label="Instruments"
+        scope="instrument-manager"
+        options={filterOptions}
+        selected={filters}
+        onChange={setFilters}
+        query={query}
+        onQuery={setQuery}
+      />
       <table className="lims-table">
         <thead>
           <tr>
-            <th>Instrument</th>
-            <th>Category</th>
-            <th>Protocol</th>
-            <th>Site</th>
-            <th>Status</th>
+            <th className="lims-check">
+              <input
+                type="checkbox"
+                aria-label="Select all instruments"
+                checked={allPicked}
+                onChange={() => toggleVisible(!allPicked)}
+              />
+            </th>
+            {sortHeader("Instrument", "name")}
+            {sortHeader("Instrument type", "type")}
+            {sortHeader("Manufacturer", "maker")}
+            {showProtocol ? sortHeader("Protocol", "protocol") : null}
+            {sortHeader("Site", "site")}
+            {sortHeader("Status", "status")}
           </tr>
         </thead>
         <tbody>
           {rows.map((item) => (
-            <tr key={item.id}>
-              <td>
-                <button
-                  type="button"
-                  className="connect-record-link"
-                  onClick={() => sectionTabs.pin({ kind: "instrument-connection", recordId: item.id, title: item.name })}
-                >
-                  {item.name}
-                </button>
+            <tr key={item.key} className={pickedIds.has(item.key) ? "is-selected" : undefined}>
+              <td className="lims-check">
+                <input
+                  type="checkbox"
+                  aria-label={`Select ${item.name}`}
+                  checked={pickedIds.has(item.key)}
+                  onChange={() => togglePicked(item.key)}
+                />
               </td>
-              <td>{item.category}</td>
-              <td>{item.protocol}</td>
-              <td>{item.site}</td>
-              <td><Pill tone={item.status === "Online" ? "ok" : "wait"}>{item.status}</Pill></td>
+              <td>
+                {item.connectionId ? (
+                  <button
+                    type="button"
+                    className="connect-record-link"
+                    onClick={() => sectionTabs.pin({ kind: "instrument-connection", recordId: item.connectionId!, title: item.name })}
+                  >
+                    {item.name}
+                  </button>
+                ) : item.name}
+              </td>
+              <td>{item.type}</td>
+              <td>{item.maker}</td>
+              {showProtocol ? <td>{item.protocol}</td> : null}
+              <td>{item.site || "—"}</td>
+              <td>{item.status === "Available" ? item.status : <Pill tone={item.status === "Online" ? "ok" : "wait"}>{item.status}</Pill>}</td>
             </tr>
           ))}
-          {rows.length === 0 ? <tr><td colSpan={5}>Use New Instrument Connection to start an integration.</td></tr> : null}
+          {rows.length === 0 ? (
+            <tr>
+              <td colSpan={columnCount}>
+                {source.length === 0 ? "Use New Instrument Connection to start an integration." : "No instruments match this filter."}
+              </td>
+            </tr>
+          ) : null}
         </tbody>
       </table>
     </section>

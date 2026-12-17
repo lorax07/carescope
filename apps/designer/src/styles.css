@@ -10898,6 +10898,48 @@ button.client-kpi.is-on {
   cursor: pointer;
 }
 
+.instrument-list-tabs {
+  margin: 0 0 0.15rem;
+}
+
+.instrument-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+}
+
+.instrument-sort-icon {
+  width: 0.48rem;
+  height: 0.62rem;
+  flex: none;
+  fill: #c5cad6;
+}
+
+.instrument-sort-icon.is-asc path:first-child,
+.instrument-sort-icon.is-desc path:last-child {
+  fill: #5c6578;
+}
+
+.instrument-sort:hover .instrument-sort-icon,
+.instrument-sort:focus-visible .instrument-sort-icon {
+  fill: #98a0b3;
+}
+
+.instrument-sort:hover .instrument-sort-icon.is-asc path:first-child,
+.instrument-sort:focus-visible .instrument-sort-icon.is-asc path:first-child,
+.instrument-sort:hover .instrument-sort-icon.is-desc path:last-child,
+.instrument-sort:focus-visible .instrument-sort-icon.is-desc path:last-child {
+  fill: #3c4454;
+}
+
 .instrument-manager-row {
   display: grid;
   grid-template-columns: minmax(260px, calc(67.4% - 300px)) minmax(0, 1fr);
