@@ -869,7 +869,7 @@ function ComplianceSection() {
               <p>When a step or a result leaves the path, the incident opens next to the accession. The investigation and the close stay with the sample.</p>
             </article>
           </div>
-          <figure className="lp-reg-flow-stage" aria-label="Change and incident process flows on the same accession">
+          <figure className="lp-reg-flow-stage" aria-label="Change and incident process flows">
             <div className="lp-reg-flow-board">
               <p>Change</p>
               <ol>
@@ -877,11 +877,6 @@ function ComplianceSection() {
                 <li>Review</li>
                 <li>Released</li>
               </ol>
-            </div>
-            <div className="lp-reg-flow-join" aria-hidden="true">
-              <span />
-              <strong>Accession</strong>
-              <span />
             </div>
             <div className="lp-reg-flow-board is-incident">
               <p>Incident</p>
