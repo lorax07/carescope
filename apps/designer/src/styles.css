@@ -4624,6 +4624,17 @@ button.crm-record-link {
   font-weight: 700;
 }
 
+.system-workflow-submodule {
+  margin-top: 0.85rem;
+}
+
+.system-workflow-submodule h4 {
+  margin: 0 0 0.5rem;
+  color: #334155;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
 .system-workflow-card {
   display: flex;
   flex-direction: column;
