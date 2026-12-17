@@ -62,13 +62,6 @@ export function LabOperationsEditor() {
     });
   }
 
-  function recolor(button: LabButton, color: string) {
-    update({
-      ...config,
-      buttons: config.buttons.map((entry) => (entry.id === button.id ? { ...entry, color } : entry)),
-    });
-  }
-
   function toggleButton(button: LabButton) {
     update({
       ...config,
@@ -95,7 +88,7 @@ export function LabOperationsEditor() {
           Drag to set the order the laboratory sees. Home lists samples from the top priority
           downward. Menu items here are the options under Sequence Operations. Column names and
           visibility control the sample list. Matrix stays off until you show it. Drag buttons
-          to place them, pick a color, or hide one. Create a batch starts on Testing.
+          to place them or hide one. Create a batch starts on Testing.
         </p>
       </div>
       <div className="lab-ops-editor-grid">
@@ -188,12 +181,6 @@ export function LabOperationsEditor() {
             <span aria-hidden="true">⋮⋮</span>
             <b>{index + 1}</b>
             {button.label}
-            <input
-              type="color"
-              aria-label={`${button.label} color`}
-              value={button.color}
-              onChange={(event) => recolor(button, event.target.value)}
-            />
             <label>
               <input type="checkbox" checked={button.enabled} onChange={() => toggleButton(button)} />
               Show

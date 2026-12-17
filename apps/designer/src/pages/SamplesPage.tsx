@@ -12,7 +12,7 @@ import { StartTestingWorkflow } from "../components/StartTestingWorkflow";
 import { CURRENT_RUNS } from "../testingRuns";
 import { Filter01 } from "../components/Filter01";
 import { filter01Match } from "../filter01";
-import { buttonStyle, priorityRank, useLabOperations, type LabMenuView, type SampleColumnId } from "../labOperations";
+import { priorityRank, useLabOperations, type LabMenuView, type SampleColumnId } from "../labOperations";
 import { useProfileColumns } from "../profileColumns";
 import { StageConditionCell } from "../components/StageConditionCell";
 import { isSampleFlagged, reasonsForSample, useResultFlags } from "../resultFlags";
@@ -218,7 +218,6 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
       <button
         type="button"
         className="btn btn-mini"
-        style={buttonStyle(viewResultsButton.color)}
         onClick={() => setResultWindow({ samples: [sample], authorize: true })}
       >
         {viewResultsButton.label}
@@ -272,18 +271,20 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
         subtitle={copy.lede}
         action={
           <div className="lims-page-actions">
-            {pageButtons.map((button) => (
+            {pageButtons.map((button) => {
+              const primary = button.id === "receive" || button.id === "createBatch" || button.id === "completeReview";
+              return (
               <button
                 key={button.id}
                 type="button"
-                className="btn"
-                style={buttonStyle(button.color)}
+                className={primary ? "btn btn-primary" : "btn"}
                 disabled={button.id === "completeReview" && approveTarget.length === 0}
                 onClick={() => runButton(button.id)}
               >
                 {view === "testing" && button.id === "createBatch" ? "Start Testing" : button.label}
               </button>
-            ))}
+              );
+            })}
           </div>
         }
       />

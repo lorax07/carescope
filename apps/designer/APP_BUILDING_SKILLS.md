@@ -2,6 +2,10 @@
 
 When asked for app building skills, answer with this list. Give each skill’s name and its description. Apply a skill when it is named.
 
+## App style
+
+Action buttons use the same pill everywhere in the app. The main action on a screen is `btn btn-primary`: a purple gradient, a white label, and a fully rounded shape. Any other action is `btn`: a white fill, a gray border, and a dark label, also fully rounded. A compact action in a table or a result row adds `btn-mini` and keeps that pill. Do not paint an action button with its own background color. Selectable filters stay on Button format 1 or FilterButton01. Sequence Operations uses this same treatment.
+
 ## Button format 1
 
 Selectable buttons use the Sequence Operations filter pill. At rest the button is a white pill with a gray border and a muted label. When it is clicked or selected, the label turns purple, the fill turns soft purple, and the border picks up a blue tint. Add the class `button-format-1`. Mark the selected button with `is-on` or `active`. Use `buttonFormat1(selected)` from `src/buttonFormat1.ts`. Primary actions such as Save and Submit stay on `.btn` and `.btn-primary`. Screen tabs, chapter links, and list rows keep their own shapes and only borrow these selected colors where a control is a pill or a toggle.
