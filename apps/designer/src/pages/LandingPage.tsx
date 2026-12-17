@@ -858,6 +858,41 @@ function ComplianceSection() {
           <h2 id="rigor-heading" className="lp-rigor-heading">Built with regulatory rigor in mind.</h2>
           <p className="lp-rigor-lede">Sequence helps quality leadership feel at ease.</p>
         </div>
+        <div className="lp-reg-flows">
+          <div className="lp-reg-flow-copy">
+            <article>
+              <h3>Change capture</h3>
+              <p>A change to a method, an instrument, or a workflow is captured on the work it touches. The approval, and the person who made it, stay on that record.</p>
+            </article>
+            <article>
+              <h3>Incident management</h3>
+              <p>When a step or a result leaves the path, the incident opens next to the accession. The investigation and the close stay with the sample.</p>
+            </article>
+          </div>
+          <figure className="lp-reg-flow-stage" aria-label="Change and incident process flows on the same accession">
+            <div className="lp-reg-flow-board">
+              <p>Change</p>
+              <ol>
+                <li>Propose</li>
+                <li>Review</li>
+                <li>Released</li>
+              </ol>
+            </div>
+            <div className="lp-reg-flow-join" aria-hidden="true">
+              <span />
+              <strong>Accession</strong>
+              <span />
+            </div>
+            <div className="lp-reg-flow-board is-incident">
+              <p>Incident</p>
+              <ol>
+                <li>Event</li>
+                <li>Investigate</li>
+                <li>Closed</li>
+              </ol>
+            </div>
+          </figure>
+        </div>
         <p className="lp-reg-choose">Choose a region</p>
         <div className="lp-reg-regions" role="tablist" aria-label="Choose a region">
           {REGIONS.map((item) => {
