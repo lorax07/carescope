@@ -4,7 +4,7 @@ import { Filter01, type Filter01Option } from "../../components/Filter01";
 import { AppMark } from "./AppMark";
 import { filter01Match } from "../../filter01";
 import { SectionTabStrip, useSectionTabs } from "../../sectionTabs";
-import { currentLabId, currentLabName, labIdFromSite } from "../../storageScope";
+import { currentLabId, currentLabName, labIdFromSite, recordsInLabGroup } from "../../storageScope";
 import { RevenueChart, StudioLink, paymentBars } from "../crm/clientStudio";
 import { ModuleHeader } from "../ModuleHeader";
 import {
@@ -940,10 +940,7 @@ function InstrumentsView() {
   const [pickedIds, setPickedIds] = useState<Set<string>>(() => new Set());
   const [sort, setSort] = useState<{ key: InstrumentSortKey; dir: "asc" | "desc" } | null>(null);
   const showProtocol = listTab === "connected";
-  const connected = useMemo(
-    () => (labId ? state.instruments.filter((item) => item.labId === labId) : state.instruments),
-    [labId, state.instruments],
-  );
+  const connected = useMemo(() => recordsInLabGroup(state.instruments, labId), [labId, state.instruments]);
   const source = useMemo(() => instrumentRows(listTab, connected), [listTab, connected]);
   const filterOptions = useMemo(() => instrumentFilterOptions(source, showProtocol), [source, showProtocol]);
   const activeSort = sort && (sort.key !== "protocol" || showProtocol) ? sort : null;
