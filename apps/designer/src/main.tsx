@@ -15,6 +15,7 @@ import { ImplementationServicesPage } from "./pages/ImplementationServicesPage";
 import { PricingPage } from "./pages/PricingPage";
 import { RegulatoryPage } from "./pages/RegulatoryPage";
 import { LimsEnvironmentPage } from "./pages/LimsEnvironmentPage";
+import { OpsInstrumentsPage } from "./pages/OpsInstrumentsPage";
 import { OpsOverviewPage } from "./pages/OpsOverviewPage";
 import { SampleDetailPage } from "./pages/SampleDetailPage";
 import { SamplesPage } from "./pages/SamplesPage";
@@ -134,6 +135,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="ops/testing" element={<SamplesPage view="testing" />} />
           <Route path="ops/review" element={<SamplesPage view="review" />} />
           <Route path="ops/release" element={<SamplesPage view="release" />} />
+          <Route path="ops/instruments" element={<OpsInstrumentsPage />} />
           <Route path="samples/:accessionId" element={<SampleDetailPage />} />
           <Route path="samples" element={<SamplesPage view="home" />} />
           <Route path="tests" element={<TestsPage />} />
