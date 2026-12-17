@@ -79,8 +79,7 @@ function SystemModuleCard({
               onClick={() => setSelected((current) => (current === submodule.name ? null : submodule.name))}
             >
               <span>{submodule.name}</span>
-              <strong>{submodule.workflows.length}</strong>
-              <small>{submodule.workflows.length === 1 ? "workflow" : "workflows"}</small>
+              <small>{submodule.workflows.length} workflow{submodule.workflows.length === 1 ? "" : "s"}</small>
             </button>
           ))}
         </div>

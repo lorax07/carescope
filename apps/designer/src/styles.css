@@ -4647,9 +4647,9 @@ button.crm-record-link {
   flex: 0 0 8.6rem;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.35rem;
-  min-height: 6.4rem;
-  padding: 0.75rem 0.8rem 0.7rem;
+  gap: 0.3rem;
+  min-height: 0;
+  padding: 0.7rem 0.8rem;
   border: 1px solid #e4e1f4;
   border-radius: 12px;
   background: #f7f6fc;
@@ -4665,16 +4665,9 @@ button.crm-record-link {
   line-height: 1.25;
 }
 
-.system-workflow-submodule-card strong {
-  color: var(--accent);
-  font-size: 1.7rem;
-  font-weight: 700;
-  line-height: 1;
-}
-
 .system-workflow-submodule-card small {
   color: var(--text-muted);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 650;
 }
 
