@@ -275,7 +275,7 @@ export const SYSTEM_WORKFLOWS: SystemWorkflowDefinition[] = [
   pathWorkflow("connect-mapping", "Sequence Connect", "EHR Integration", "Map a message", "The message fields stay with the channel.", ["Open the message", "Map the fields"]),
   pathWorkflow("connect-failure", "Sequence Connect", "EHR Integration", "Clear a failed delivery", "A delivery that still needs a person.", ["Open the failure", "Send it again or hold it"]),
   pathWorkflow("connect-instrument", "Sequence Connect", "Instrument Manager", "See a connected instrument", "An instrument on this lab instance.", ["Open Connected instruments", "Open the instrument", "Read the connection"]),
-  pathWorkflow("connect-catalog", "Sequence Connect", "Instrument Manager", "Review every instrument", "The catalog, with type and manufacturer.", ["Open All instruments", "Filter the list", "Read the type and manufacturer"]),
+  pathWorkflow("connect-catalog", "Sequence Connect", "Instrument Manager", "Review every instrument", "The catalog, with the lab name, type, and manufacturer.", ["Open All instruments", "Filter the list", "Read the lab name, type, and manufacturer"]),
   pathWorkflow("connect-app", "Sequence Connect", "App connectors", "Connect an app", "A known app connected by API.", ["Choose the app", "Connect it"]),
   pathWorkflow("murmur-move", "Murmur", "Migration Engine", "Move one table", "A laboratory database moves onto Sequence one table at a time.", ["Choose the template", "Connect the database", "Move one table"]),
   pathWorkflow("reports-design", "Report Studio", "Report Designer", "Send a designed report", "Design a report, send it, and keep what went out.", ["Design the report", "Send it", "Keep what went out"]),
