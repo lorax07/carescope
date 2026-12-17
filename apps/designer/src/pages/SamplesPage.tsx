@@ -145,6 +145,12 @@ function cell(
   return sample.site;
 }
 
+function columnClass(id: SampleColumnId): string | undefined {
+  if (id === "priority") return "is-shifted-left";
+  if (id === "status") return "is-stage is-shifted-left";
+  return undefined;
+}
+
 export function SamplesPage({ view = "home" }: { view?: SampleView }) {
   const { priorities, menu, columns, buttons } = useLabOperations();
   const { visible, moveColumn } = useProfileColumns(columns);
@@ -408,7 +414,7 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
                 {visible.map((column) => (
                   <th
                     key={column.id}
-                    className={column.id === "status" ? "is-stage" : undefined}
+                    className={columnClass(column.id)}
                     draggable
                     title="Drag to rearrange columns for your profile"
                     onDragStart={(event) => {
@@ -478,7 +484,7 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
                               </td>
                             ) : null}
                             {visible.map((column) => (
-                              <td key={column.id} className={column.id === "status" ? "is-stage" : undefined}>
+                              <td key={column.id} className={columnClass(column.id)}>
                                 {cell(sample, column.id, reviewStatus(sample, approved), setOpenSample, setReceiptSample, view, stages)}
                               </td>
                             ))}
@@ -518,7 +524,7 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
                           </td>
                         ) : null}
                         {visible.map((column) => (
-                          <td key={column.id} className={column.id === "status" ? "is-stage" : undefined}>
+                          <td key={column.id} className={columnClass(column.id)}>
                             {cell(sample, column.id, reviewStatus(sample, approved), setOpenSample, setReceiptSample, view, stages)}
                           </td>
                         ))}
