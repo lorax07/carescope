@@ -24,7 +24,7 @@ export function RegulatoryPage() {
     <div className="lp-page">
       <SiteHeader />
       <article className="lp-reg-home">
-        <p className="lp-rigor-kicker">2. Regulatory</p>
+        <p className="lp-rigor-kicker">3. Regulatory</p>
         <h1>{regulation.code}</h1>
         <p className="lp-reg-home-name">{regulation.name}</p>
         <p className="lp-reg-choose">Choose a region</p>

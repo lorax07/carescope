@@ -54,6 +54,7 @@ export function LandingPage() {
       <CoreHero />
       <WhyChoose />
       <PlatformBand />
+      <NimbleSection />
       <ComplianceSection />
       <ItFriendly />
       <MetricsSection />
@@ -351,7 +352,7 @@ function PlatformBand() {
     <section className="lp-section lp-platform" id="modules" aria-labelledby="platform-heading">
       <div className="lp-section-inner">
         <div className="lp-section-head">
-          <p className="lp-rigor-kicker">1. The technology</p>
+          <p className="lp-rigor-kicker">1. Our Technology</p>
           <h2 id="platform-heading" className="lp-display-head lp-module-lead">
             Sequence is not a tool, it is an all in one laboratory operating system
           </h2>
@@ -367,6 +368,17 @@ function PlatformBand() {
   );
 }
 
+function NimbleSection() {
+  return (
+    <section className="lp-nimble" id="nimble" aria-labelledby="nimble-heading">
+      <p className="lp-rigor-kicker">2. Nimble</p>
+      <h2 id="nimble-heading">Design, and iterate on a workflow</h2>
+      <p>
+        Lab team and leaders can design and iterate on process workflows in record time without initiating a change and without the assistance of a software engineer
+      </p>
+    </section>
+  );
+}
 
 const IT_CARDS = [
   {
@@ -441,7 +453,7 @@ function ItFriendly() {
   return (
     <section className="lp-section lp-it" id="it-friendly" aria-labelledby="it-friendly-heading">
       <div className="lp-it-inner">
-      <p className="lp-it-kicker">3. IT</p>
+      <p className="lp-it-kicker">4. IT</p>
       <h2 id="it-friendly-heading">
         IT Infrastructure<br />
         friendly by design
@@ -545,7 +557,7 @@ function MetricsSection() {
       <div className="lp-metrics-inner">
         <div className="lp-metrics-head">
           <div>
-            <p className="lp-metrics-kicker">4. Business metrics</p>
+            <p className="lp-metrics-kicker">5. Business metrics</p>
             <h2 id="metrics-heading">See the laboratory in the numbers it already keeps</h2>
             <Link to="/app/insights" className="lp-pill lp-pill-dark">Open Insights</Link>
           </div>
@@ -653,7 +665,7 @@ function ConnectSection() {
 
   return (
     <section className="lp-connect" id="connect" aria-labelledby="connect-heading">
-      <p className="lp-metrics-kicker">5. Connect</p>
+      <p className="lp-metrics-kicker">6. Connect</p>
       <h2 id="connect-heading">Connect the laboratory to the systems it already runs</h2>
       <div className="lp-connect-layout">
         <div className="lp-connect-stage">
@@ -711,7 +723,7 @@ function ComplianceSection() {
     <section className="lp-rigor" id="compliance" aria-labelledby="rigor-heading">
       <div className="lp-rigor-copy">
         <div>
-          <p className="lp-rigor-kicker">2. Regulatory</p>
+          <p className="lp-rigor-kicker">3. Regulatory</p>
           <h2 id="rigor-heading" className="lp-rigor-heading">Built with regulatory rigor in mind.</h2>
           <p className="lp-rigor-lede">Sequence helps quality leadership feel at ease.</p>
         </div>
