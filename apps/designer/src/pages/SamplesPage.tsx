@@ -49,7 +49,7 @@ const VIEW_COPY: Record<SampleView, { eyebrow: string; title: string; lede: stri
   review: {
     eyebrow: "Sequence Operations",
     title: "Review",
-    lede: "Samples with results, ready for review. Complete Review opens the results, then authorize them.",
+    lede: "Samples with results, ready for review.",
   },
   release: {
     eyebrow: "Sequence Operations",
