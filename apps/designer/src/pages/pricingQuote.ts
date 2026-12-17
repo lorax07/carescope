@@ -51,6 +51,11 @@ export const MODULE_OFFERS: readonly ModuleOffer[] = [
   { slug: "client", title: "Sequence CRM", priceLabel: "+$1,000/mo", monthly: 1_000, included: false },
   { slug: "revenue", title: "Sequence Revenue", priceLabel: "+$2,500/mo", monthly: 2_500, included: false },
   { slug: "insights", title: "Sequence Insights", priceLabel: "+$1,000/mo", monthly: 1_000, included: false },
+  { slug: "reports", title: "Report Studio", priceLabel: "+$1,000/mo", monthly: 1_000, included: false },
+  { slug: "connect", title: "Sequence Connect", priceLabel: "+$1,500/mo", monthly: 1_500, included: false },
+  { slug: "murmur", title: "Murmur", priceLabel: "+$1,500/mo", monthly: 1_500, included: false },
+  { slug: "design", title: "Workflow Designer", priceLabel: "+$1,000/mo", monthly: 1_000, included: false },
+  { slug: "resources", title: "Lab Resources", priceLabel: "+$1,000/mo", monthly: 1_000, included: false },
 ];
 
 export const IMPLEMENTATION: readonly ImplementationOffer[] = [

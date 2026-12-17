@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useRef, useState, type AnimationEvent as ReactAnimationEvent, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type AnimationEvent as ReactAnimationEvent, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { ModuleGlyph, type ModuleSlug } from "../sequenceModules";
 import { AppMark } from "./connect/AppMark";
 import { BuildPlanDialog } from "./BuildPlanDialog";
-import { MARKETING_MODULES } from "./marketingModules";
+import { allModuleCards } from "./marketingModules";
 import { REGIONS, regulationHref, regulationsFor, type RegionId } from "./regulations";
 import { SiteHeader } from "./SiteHeader";
 import "./landing.css";
@@ -248,86 +248,7 @@ function WhyChoose() {
 
 const MODULES_BOUNCING_UP = new Set(["operations", "compliance", "revenue", "reports", "murmur", "resources"]);
 
-const BUILT_APP_MODULES: { slug: string; title: string; detail: string; tone: string; href: string; icon: ReactNode }[] = [
-  {
-    slug: "reports",
-    title: "Report Studio",
-    detail: "Design a report, send it, and keep what went out.",
-    tone: "reports",
-    href: "/app/reports",
-    icon: <ModuleGlyph slug="reports" />,
-  },
-  {
-    slug: "connect",
-    title: "Sequence Connect",
-    detail: "What happened to every message, and what still needs a person.",
-    tone: "connect",
-    href: "/app/connect",
-    icon: (
-      <svg viewBox="0 0 32 32" aria-hidden="true">
-        <path d="M8 11h6M18 21h6M14 11l4 10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-        <circle cx="8" cy="11" r="2.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
-        <circle cx="14" cy="11" r="2.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
-        <circle cx="18" cy="21" r="2.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
-        <circle cx="24" cy="21" r="2.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
-      </svg>
-    ),
-  },
-  {
-    slug: "murmur",
-    title: "Murmur",
-    detail: "Move a laboratory database onto Sequence, one table at a time.",
-    tone: "murmur",
-    href: "/app/migration",
-    icon: (
-      <svg viewBox="0 0 32 32" aria-hidden="true">
-        <ellipse cx="11" cy="10" rx="5" ry="2.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
-        <path d="M6 10v5c0 1.2 2.2 2.2 5 2.2s5-1 5-2.2v-5" fill="none" stroke="currentColor" strokeWidth="1.8" />
-        <path d="M6 15v4.5c0 1.2 2.2 2.2 5 2.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
-        <path d="M18 17h8M22 13l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
-  },
-  {
-    slug: "design",
-    title: "Workflow Designer",
-    detail: "No-code workflows for receive, testing, review, and release.",
-    tone: "design",
-    href: "/app/design",
-    icon: (
-      <svg viewBox="0 0 32 32" aria-hidden="true">
-        <rect x="5" y="7" width="8" height="6" rx="1.4" fill="none" stroke="currentColor" strokeWidth="1.8" />
-        <rect x="19" y="7" width="8" height="6" rx="1.4" fill="none" stroke="currentColor" strokeWidth="1.8" />
-        <rect x="12" y="19" width="8" height="6" rx="1.4" fill="none" stroke="currentColor" strokeWidth="1.8" />
-        <path d="M13 10h6M16 13v6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-      </svg>
-    ),
-  },
-  {
-    slug: "resources",
-    title: "Lab Resources",
-    detail: "Sites, storage, lots, and the references a laboratory uses.",
-    tone: "resources",
-    href: "/app/resources",
-    icon: (
-      <svg viewBox="0 0 32 32" aria-hidden="true">
-        <path d="M7 12.5h18M7 19.5h18M7 8h18v16H7V8Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-      </svg>
-    ),
-  },
-];
-
-const MODULE_CARDS = [
-  ...MARKETING_MODULES.map((pillar) => ({
-    slug: pillar.slug,
-    title: pillar.title,
-    detail: pillar.detail,
-    tone: pillar.tone,
-    href: `/modules/${pillar.slug}`,
-    icon: pillar.icon,
-  })),
-  ...BUILT_APP_MODULES,
-];
+const MODULE_CARDS = allModuleCards();
 
 function ModuleCardList({ hidden = false }: { hidden?: boolean }) {
   return (
