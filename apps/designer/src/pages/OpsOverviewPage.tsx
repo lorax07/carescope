@@ -33,7 +33,6 @@ export function OpsOverviewPage() {
       <ModuleHeader
         title={title}
         subtitle="Shift view of the queue, turnaround, and what is stuck. Sample work stays on Home."
-        action={<Link className="btn btn-primary" to={labMenuPath("home")}>Open sample work</Link>}
       />
 
       <div className="lims-kpi-row">
