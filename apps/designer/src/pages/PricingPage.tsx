@@ -40,10 +40,13 @@ function cardPrice(quote: PlanQuote): { amount: string; unit: string; aside: str
 export function PricingPage() {
   const location = useLocation();
   const [planOpen, setPlanOpen] = useState(Boolean((location.state as { buildPlan?: boolean } | null)?.buildPlan));
-  const [cards, setCards] = useState<CardDraft[]>(() =>
-    CORE_PLANS.map((plan) => ({ coreId: plan.id, modules: [], supportId: SUPPORT[0].id, addonsOpen: false })),
-  );
-  const [quoteIndex, setQuoteIndex] = useState<number | null>(null);
+  const [card, setCard] = useState<CardDraft>(() => ({
+    coreId: CORE_PLANS[0].id,
+    modules: [],
+    supportId: SUPPORT[0].id,
+    addonsOpen: false,
+  }));
+  const [quoteOpen, setQuoteOpen] = useState(false);
   const openPlanRef = useRef<HTMLButtonElement>(null);
   const closePlan = useCallback(() => {
     setPlanOpen(false);
@@ -59,23 +62,22 @@ export function PricingPage() {
     return () => window.removeEventListener("carescope-build-plan", onPlan);
   }, []);
 
-  const quotes = useMemo(
-    () => cards.map((card) => quotePlan({ coreId: card.coreId, modules: card.modules, implementation: [], supportId: card.supportId })),
-    [cards],
+  const quote = useMemo(
+    () => quotePlan({ coreId: card.coreId, modules: card.modules, implementation: [], supportId: card.supportId }),
+    [card],
   );
+  const price = cardPrice(quote);
+  const added = quote.modules.filter((offer) => !offer.included);
 
-  function patchCard(index: number, patch: Partial<CardDraft>) {
-    setCards((current) => current.map((card, cardIndex) => (cardIndex === index ? { ...card, ...patch } : card)));
+  function patchCard(patch: Partial<CardDraft>) {
+    setCard((current) => ({ ...current, ...patch }));
   }
 
-  function toggleModule(index: number, slug: string) {
-    setCards((current) =>
-      current.map((card, cardIndex) => {
-        if (cardIndex !== index) return card;
-        const modules = card.modules.includes(slug) ? card.modules.filter((item) => item !== slug) : [...card.modules, slug];
-        return { ...card, modules };
-      }),
-    );
+  function toggleModule(slug: string) {
+    setCard((current) => ({
+      ...current,
+      modules: current.modules.includes(slug) ? current.modules.filter((item) => item !== slug) : [...current.modules, slug],
+    }));
   }
 
   return (
@@ -93,97 +95,89 @@ export function PricingPage() {
         <section className="lp-price-block" aria-labelledby="core-price-heading">
           <div className="lp-section-head">
             <h2 id="core-price-heading" className="lp-display-head">Core product</h2>
-            <p>Annual price for one laboratory. Choose the sample band on the card, then add modules and support.</p>
+            <p>Annual price for one laboratory. Choose a plan, then add modules and support.</p>
           </div>
-          <div className="lp-price-cards">
-            {quotes.map((quote, index) => {
-              const card = cards[index];
-              const price = cardPrice(quote);
-              const added = quote.modules.filter((offer) => !offer.included);
-              return (
-                <article className="lp-price-card" key={CORE_PLANS[index].id}>
-                  <h3>{quote.core.plan}</h3>
-                  <p>{quote.core.volume} samples a year</p>
-                  <p className="lp-price-amount">
-                    {price.amount}
-                    {price.unit ? <span> {price.unit}</span> : null}
-                  </p>
-                  {price.aside ? <p className="lp-price-aside">{price.aside}</p> : <p className="lp-price-aside" />}
-                  <label className="lp-price-samples">
-                    <span className="sr-only">Annual samples for {quote.core.plan}</span>
-                    <select
-                      value={card.coreId}
-                      aria-label={`Annual samples for ${CORE_PLANS[index].plan}`}
-                      onChange={(event) => patchCard(index, { coreId: event.target.value })}
-                    >
-                      {CORE_PLANS.map((plan) => (
-                        <option key={plan.id} value={plan.id}>
-                          {plan.volume} samples
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <button type="button" className="lp-price-start" onClick={() => setQuoteIndex(index)}>
-                    Get started
-                  </button>
-                  <button
-                    type="button"
-                    className="lp-price-addon"
-                    aria-expanded={card.addonsOpen}
-                    onClick={() => patchCard(index, { addonsOpen: !card.addonsOpen })}
-                  >
-                    Add an add-on
-                  </button>
-                  {card.addonsOpen ? (
-                    <div className="lp-price-addon-panel">
-                      <fieldset>
-                        <legend>Modules</legend>
-                        {MODULE_OFFERS.map((offer) => (
-                          <label key={offer.slug}>
-                            <input
-                              type="checkbox"
-                              checked={offer.included || card.modules.includes(offer.slug)}
-                              disabled={offer.included}
-                              onChange={() => toggleModule(index, offer.slug)}
-                            />
-                            <span>
-                              {offer.title.replace(/^Sequence /, "")}
-                              <small>{offer.priceLabel}</small>
-                            </span>
-                          </label>
-                        ))}
-                      </fieldset>
-                      <fieldset>
-                        <legend>Support</legend>
-                        {SUPPORT.map((tier) => (
-                          <label key={tier.id}>
-                            <input
-                              type="radio"
-                              name={`support-${index}`}
-                              checked={card.supportId === tier.id}
-                              onChange={() => patchCard(index, { supportId: tier.id })}
-                            />
-                            <span>
-                              {tier.name}
-                              <small>{tier.detail}</small>
-                            </span>
-                          </label>
-                        ))}
-                      </fieldset>
-                    </div>
-                  ) : null}
-                  {added.length > 0 || quote.support.percent > 0 ? (
-                    <ul className="lp-price-picked">
-                      {added.map((offer) => (
-                        <li key={offer.slug}>{offer.title.replace(/^Sequence /, "")}</li>
-                      ))}
-                      {quote.support.percent > 0 ? <li>{quote.support.name}</li> : null}
-                    </ul>
-                  ) : null}
-                </article>
-              );
-            })}
-          </div>
+          <article className="lp-price-card">
+            <label className="lp-price-samples">
+              <span className="sr-only">Plan</span>
+              <select
+                value={card.coreId}
+                aria-label="Plan"
+                onChange={(event) => patchCard({ coreId: event.target.value })}
+              >
+                {CORE_PLANS.map((plan) => (
+                  <option key={plan.id} value={plan.id}>
+                    {plan.plan}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="lp-price-card-details">
+              <p>{quote.core.volume} samples a year</p>
+              <p className="lp-price-amount">
+                {price.amount}
+                {price.unit ? <span> {price.unit}</span> : null}
+              </p>
+              {price.aside ? <p className="lp-price-aside">{price.aside}</p> : null}
+              <button type="button" className="lp-price-start" onClick={() => setQuoteOpen(true)}>
+                Get started
+              </button>
+              <button
+                type="button"
+                className="lp-price-addon"
+                aria-expanded={card.addonsOpen}
+                onClick={() => patchCard({ addonsOpen: !card.addonsOpen })}
+              >
+                Add an add-on
+              </button>
+              {card.addonsOpen ? (
+                <div className="lp-price-addon-panel">
+                  <fieldset>
+                    <legend>Modules</legend>
+                    {MODULE_OFFERS.map((offer) => (
+                      <label key={offer.slug}>
+                        <input
+                          type="checkbox"
+                          checked={offer.included || card.modules.includes(offer.slug)}
+                          disabled={offer.included}
+                          onChange={() => toggleModule(offer.slug)}
+                        />
+                        <span>
+                          {offer.title.replace(/^Sequence /, "")}
+                          <small>{offer.priceLabel}</small>
+                        </span>
+                      </label>
+                    ))}
+                  </fieldset>
+                  <fieldset>
+                    <legend>Support</legend>
+                    {SUPPORT.map((tier) => (
+                      <label key={tier.id}>
+                        <input
+                          type="radio"
+                          name="plan-support"
+                          checked={card.supportId === tier.id}
+                          onChange={() => patchCard({ supportId: tier.id })}
+                        />
+                        <span>
+                          {tier.name}
+                          <small>{tier.detail}</small>
+                        </span>
+                      </label>
+                    ))}
+                  </fieldset>
+                </div>
+              ) : null}
+              {added.length > 0 || quote.support.percent > 0 ? (
+                <ul className="lp-price-picked">
+                  {added.map((offer) => (
+                    <li key={offer.slug}>{offer.title.replace(/^Sequence /, "")}</li>
+                  ))}
+                  {quote.support.percent > 0 ? <li>{quote.support.name}</li> : null}
+                </ul>
+              ) : null}
+            </div>
+          </article>
         </section>
 
         <section className="lp-price-block" aria-labelledby="module-price-heading">
@@ -250,9 +244,7 @@ export function PricingPage() {
         </section>
       </main>
       {planOpen ? <BuildPlanDialog onClose={closePlan} /> : null}
-      {quoteIndex != null ? (
-        <QuoteStartDialog quote={quotes[quoteIndex]} onClose={() => setQuoteIndex(null)} />
-      ) : null}
+      {quoteOpen ? <QuoteStartDialog quote={quote} onClose={() => setQuoteOpen(false)} /> : null}
 
       <footer className="lp-footer">
         <div className="lp-footer-inner lp-section-wide">
