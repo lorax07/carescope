@@ -356,7 +356,6 @@ export function LibraryPage() {
       <section className="system-workflow-section">
         <div className="workflow-section-heading">
           <div>
-            <p className="lims-eyebrow">Already operating</p>
             <h2>System workflows</h2>
             <p>Start with the workflows already represented across installed Sequence modules.</p>
           </div>
