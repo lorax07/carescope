@@ -90,14 +90,27 @@ function SystemModuleCard({
         ) : null}
       </div>
       {openSubmodule ? (
-        <ul className="system-workflow-picks">
+        <div className="system-workflow-sheet" role="region" aria-label={`${openSubmodule.name} workflows`}>
           {openSubmodule.workflows.map((workflow) => (
-            <li key={workflow.id}>
-              <button type="button" onClick={() => onOpen(workflow)}>{workflow.name}</button>
-              <button type="button" onClick={() => onPreview(workflow.id)}>Preview screens</button>
-            </li>
+            <article className="system-workflow-path" key={workflow.id}>
+              <header>
+                <div>
+                  <h5>{workflow.name}</h5>
+                  <p>{workflow.description}</p>
+                </div>
+                <div className="system-workflow-path-actions">
+                  <button type="button" className="btn btn-primary btn-mini" onClick={() => onOpen(workflow)}>Open</button>
+                  <button type="button" className="btn btn-mini" onClick={() => onPreview(workflow.id)}>Preview</button>
+                </div>
+              </header>
+              <ol>
+                {workflow.stages.map((stage, index) => (
+                  <li key={stage.id}><span>{index + 1}</span>{stage.label}</li>
+                ))}
+              </ol>
+            </article>
           ))}
-        </ul>
+        </div>
       ) : null}
     </section>
   );
