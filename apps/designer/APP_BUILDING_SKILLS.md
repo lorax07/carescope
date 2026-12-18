@@ -16,7 +16,7 @@ Filtering uses one field. Selected values sit in that field as chips with a colo
 
 ## Tab01
 
-The main tabs, such as Accounts and Contacts, on the client module. They sit in the white sheet under the lavender page banner. A thin blue-gray line runs under the row. Unselected labels are light blue-gray with no box. The selected label is a darker blue, and a folder outline wraps its top and sides so the tab opens into the sheet. Add the class `tab01` to the tablist. Mark the selected control with `is-on`.
+The module tabs, such as Integrations and Attention. They sit on the page surface with no box and no line under the row. Unselected labels are gray. The selected label is dark, and a red bar sits under that label. Add the class `tab01` to the tablist. Mark the selected control with `is-on`. A tab that can be closed, such as a new channel, is a `span` holding the label and an × button on the right of that label. Put `is-on` on the span, and give the button an accessible name that starts with Close.
 
 ## subtab01
 

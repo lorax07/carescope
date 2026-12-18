@@ -8354,8 +8354,7 @@ button.top-priorities-toggle {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 0.2rem 0.35rem;
-  border-bottom: 1px solid #d3deea;
+  gap: 0.15rem 1.15rem;
 }
 
 .client-board-head:has(.crm-view-tabs) {
@@ -8363,52 +8362,105 @@ button.top-priorities-toggle {
   border-bottom: 0;
 }
 
-.tab01 button,
-.crm-view-tabs button {
+.tab01 > a,
+.tab01 > button,
+.tab01 > span,
+.crm-view-tabs > a,
+.crm-view-tabs > button,
+.crm-view-tabs > span {
   position: relative;
-  margin: 0 0 -1px;
-  padding: 0.42rem 0.95rem 0.5rem;
-  border: 1px solid transparent;
-  border-bottom: 0;
-  border-radius: 9px 9px 0 0;
+  margin: 0;
+  padding: 0.35rem 0.05rem 0.55rem;
+  border: 0;
+  border-radius: 0;
   background: transparent;
-  color: #9aafc4;
-  font-family: var(--font-display);
-  font-size: 0.95rem;
-  font-weight: 550;
-  letter-spacing: -0.01em;
+  color: #98a2b3;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
   line-height: 1.15;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
 }
 
-.tab01 button.is-on,
-.crm-view-tabs button.is-on {
-  z-index: 1;
-  border-color: #c5d4e6;
-  background: #fff;
-  color: #5b7ea6;
-  font-weight: 600;
+.tab01 > a.is-on,
+.tab01 > button.is-on,
+.tab01 > span.is-on,
+.crm-view-tabs > a.is-on,
+.crm-view-tabs > button.is-on,
+.crm-view-tabs > span.is-on {
+  background: transparent;
+  color: #1d2433;
+  font-weight: 750;
 }
 
-.tab01 button.is-on::after,
-.crm-view-tabs button.is-on::after {
+.tab01 > a.is-on::after,
+.tab01 > button.is-on::after,
+.tab01 > span.is-on::after,
+.crm-view-tabs > a.is-on::after,
+.crm-view-tabs > button.is-on::after,
+.crm-view-tabs > span.is-on::after {
   content: "";
   position: absolute;
   right: 0;
-  bottom: -1px;
+  bottom: 0;
   left: 0;
-  height: 2px;
-  border-radius: 0;
-  background: #fff;
+  height: 3px;
+  border-radius: 2px;
+  background: #ef4444;
 }
 
-.tab01 button:hover,
-.crm-view-tabs button:hover {
-  color: #7d93ab;
+.tab01 > a:hover,
+.tab01 > button:hover,
+.crm-view-tabs > a:hover,
+.crm-view-tabs > button:hover {
+  color: #667085;
 }
 
-.tab01 button.is-on:hover,
-.crm-view-tabs button.is-on:hover {
-  color: #5b7ea6;
+.tab01 > a.is-on:hover,
+.tab01 > button.is-on:hover,
+.crm-view-tabs > a.is-on:hover,
+.crm-view-tabs > button.is-on:hover {
+  color: #1d2433;
+}
+
+.tab01 > span,
+.crm-view-tabs > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.tab01 > span > a,
+.tab01 > span > button[role="tab"],
+.crm-view-tabs > span > a,
+.crm-view-tabs > span > button[role="tab"] {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  text-decoration: none;
+}
+
+.tab01 > span > button:not([role="tab"]),
+.crm-view-tabs > span > button:not([role="tab"]) {
+  border: 0;
+  background: transparent;
+  margin: 0;
+  padding: 0;
+  color: #b0b7c6;
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tab01 > span.is-on > button:not([role="tab"]),
+.crm-view-tabs > span.is-on > button:not([role="tab"]) {
+  color: #1d2433;
 }
 
 .client-add-actions {

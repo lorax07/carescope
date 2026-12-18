@@ -124,7 +124,7 @@ function channelTabOn(key: string, view: string): boolean {
 
 function InterfaceTabs({ current, configureLabel, onCloseConfigure }: { current: string; configureLabel?: string; onCloseConfigure?: () => void }) {
   return (
-    <nav className="subtab01 connect-interface-tabs" role="tablist" aria-label="EHR Integration">
+    <nav className="tab01 connect-interface-tabs" role="tablist" aria-label="EHR Integration">
       {INTERFACE_TABS.map((tab) => {
         const on = channelTabOn(tab.key, current);
         return (
