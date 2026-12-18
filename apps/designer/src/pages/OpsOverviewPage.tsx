@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Filter01, type Filter01Option } from "../components/Filter01";
+import { StageGlyph } from "../components/StageConditionCell";
 import { filter01Match } from "../filter01";
 import { useLabOperations } from "../labOperations";
 import { buttonFormat1 } from "../buttonFormat1";
 import { CONDITION_LABEL, isOnHold, useSamples, type SampleRecord } from "../samples";
-import { useWorkflowStages } from "../workflowStages";
+import { useWorkflowStages, type WorkflowStage } from "../workflowStages";
 import { nextChartZoom, shortDate } from "./crm/clientStudio";
 import { ModuleHeader } from "./ModuleHeader";
 
@@ -165,7 +166,7 @@ export function OpsOverviewPage() {
                 <small className="client-chart-hint">Ctrl + scroll to zoom</small>
               </div>
             </header>
-            <QueueLegend samples={chartDays.flat()} stageTones={stageTones} pick={pick} onToggle={togglePick} />
+            <QueueLegend samples={chartDays.flat()} stageTones={stageTones} stages={stages} pick={pick} onToggle={togglePick} />
             <div className="client-analytics-body">
               <div className="client-analytics-side">
                 <blockquote>
@@ -246,11 +247,13 @@ export function OpsOverviewPage() {
 function QueueLegend({
   samples,
   stageTones,
+  stages,
   pick,
   onToggle,
 }: {
   samples: SampleRecord[];
   stageTones: ChartTone[];
+  stages: WorkflowStage[];
   pick: ChartPick;
   onToggle: (key: keyof ChartPick, id: string) => void;
 }) {
@@ -276,7 +279,11 @@ function QueueLegend({
                   aria-pressed={selected}
                   onClick={() => onToggle(group.key, tone.id)}
                 >
-                  <i style={{ background: tone.color }} />
+                  {group.key === "stage" ? (
+                    <StageGlyph stage={stages.find((stage) => stage.id === tone.id) ?? { id: tone.id, label: tone.label, color: tone.color, icon: "diamond" }} filled size={14} />
+                  ) : (
+                    <i style={{ background: tone.color }} />
+                  )}
                   {tone.label}
                   <em>{counts.get(tone.id) ?? 0}</em>
                 </button>
@@ -285,7 +292,6 @@ function QueueLegend({
           </div>
         );
       })}
-      <p className="queue-legend-note">Each sample is three dots, left to right: stage, condition, priority.</p>
     </div>
   );
 }

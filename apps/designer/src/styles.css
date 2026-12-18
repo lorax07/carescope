@@ -7705,8 +7705,7 @@ button.palette-category-title {
   margin-top: 0.85rem;
 }
 
-.queue-legend-row,
-.queue-legend-note {
+.queue-legend-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -7738,6 +7737,11 @@ button.palette-category-title {
   flex: 0 0 auto;
 }
 
+.queue-legend button svg {
+  display: block;
+  flex: 0 0 auto;
+}
+
 .queue-legend em {
   color: #98a2b3;
   font-style: normal;
@@ -7745,10 +7749,6 @@ button.palette-category-title {
 
 .queue-legend button.is-on em {
   color: inherit;
-}
-
-.queue-legend-note {
-  color: #98a2b3;
 }
 
 .queue-activity .client-chart-scroll {
