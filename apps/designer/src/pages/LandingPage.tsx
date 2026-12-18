@@ -91,13 +91,6 @@ const TOUR: { slug: ModuleSlug; title: string; detail: string; photo: string; ur
     url: "sequence.app/operations",
   },
   {
-    slug: "instruments",
-    title: "Instruments",
-    detail: "Each instrument keeps its identity, interface, and place, and the list shows a running sequence or an idle bench.",
-    photo: "/modules/instruments.png",
-    url: "sequence.app/instruments",
-  },
-  {
     slug: "compliance",
     title: "Compliance",
     detail: "Deviations, CAPA, change control, and the audit trail stay with the work, and a signature is bound to the section it approves.",
@@ -246,7 +239,7 @@ function WhyChoose() {
   );
 }
 
-const MODULES_BOUNCING_UP = new Set(["operations", "compliance", "revenue", "reports", "murmur", "resources"]);
+const MODULES_BOUNCING_UP = new Set(["operations", "compliance", "revenue", "reports", "murmur"]);
 
 const MODULE_CARDS = allModuleCards();
 

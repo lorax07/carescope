@@ -46,7 +46,6 @@ export const CORE_PLANS: readonly CorePlan[] = [
 
 export const MODULE_OFFERS: readonly ModuleOffer[] = [
   { slug: "operations", title: "Sequence Operations", priceLabel: "Included", monthly: 0, included: true },
-  { slug: "instruments", title: "Sequence Instruments", priceLabel: "+$1,500/mo", monthly: 1_500, included: false },
   { slug: "compliance", title: "Sequence Compliance", priceLabel: "+$1,500/mo", monthly: 1_500, included: false },
   { slug: "client", title: "Sequence CRM", priceLabel: "+$1,000/mo", monthly: 1_000, included: false },
   { slug: "revenue", title: "Sequence Revenue", priceLabel: "+$2,500/mo", monthly: 2_500, included: false },
@@ -55,7 +54,6 @@ export const MODULE_OFFERS: readonly ModuleOffer[] = [
   { slug: "connect", title: "Sequence Connect", priceLabel: "+$1,500/mo", monthly: 1_500, included: false },
   { slug: "murmur", title: "Murmur", priceLabel: "+$1,500/mo", monthly: 1_500, included: false },
   { slug: "design", title: "Workflow Designer", priceLabel: "+$1,000/mo", monthly: 1_000, included: false },
-  { slug: "resources", title: "Lab Resources", priceLabel: "+$1,000/mo", monthly: 1_000, included: false },
 ];
 
 export const IMPLEMENTATION: readonly ImplementationOffer[] = [

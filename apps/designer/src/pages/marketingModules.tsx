@@ -42,28 +42,6 @@ export const MARKETING_MODULES: MarketingModule[] = [
     icon: <ModuleGlyph slug="operations" />,
   },
   {
-    slug: "instruments",
-    title: "Sequence Instruments",
-    detail: "Instrument connectivity, with status and the live sequence",
-    tone: "green",
-    appPath: "/app/instruments",
-    headline: "Every instrument, its sequence, and its place",
-    lede: "Add an instrument by name, model, interface, and place. The list shows a running sequence or an idle instrument.",
-    photo: "/modules/instruments.png",
-    problemTitle: "A new instrument waits on someone else",
-    problem:
-      "Connecting an instrument usually means waiting on a vendor interface and a programmer. Until that lands, status stays on the bench. Nobody can see whether a sequence is running without walking over.",
-    solutionTitle: "The connection, the status, and the sequence in one list",
-    solution:
-      "Sequence Instruments keeps each instrument’s identity, interface, and place together. The list shows whether a sequence is running or the instrument is idle. Open the record beside the list and return to the bench when you want.",
-    points: [
-      "Add an instrument by name, model, interface, and place",
-      "The list shows a running sequence or an idle instrument",
-      "The instrument record can sit beside the list",
-    ],
-    icon: <ModuleGlyph slug="instruments" />,
-  },
-  {
     slug: "compliance",
     title: "Sequence Compliance",
     detail: "Quality and compliance for regulated laboratories",
@@ -217,18 +195,6 @@ export const EXTRA_APP_MODULES: AppModuleCard[] = [
       </svg>
     ),
   },
-  {
-    slug: "resources",
-    title: "Lab Resources",
-    detail: "Sites, storage, lots, and the references a laboratory uses.",
-    tone: "resources",
-    href: "/app/resources",
-    icon: (
-      <svg viewBox="0 0 32 32" aria-hidden="true">
-        <path d="M7 12.5h18M7 19.5h18M7 8h18v16H7V8Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-      </svg>
-    ),
-  },
 ];
 
 export function allModuleCards(): AppModuleCard[] {
@@ -300,42 +266,6 @@ export const MODULE_STORIES: Record<string, ModuleStory> = {
       { title: "Open work", body: "What is still moving, by site." },
       { title: "Holds", body: "What is stopped, and why it is on the record." },
       { title: "Waiting on review", body: "What has left the bench and has not been released." },
-    ],
-  },
-  instruments: {
-    covers: ["Name", "Model", "Interface", "Place", "Sequence", "Status"],
-    driveLead: "Instruments that",
-    driveAccent: "show their own sequence",
-    benefits: [
-      {
-        title: "Add it from the bench",
-        body: "Name, model, interface, and place are enough to open the record.",
-      },
-      {
-        title: "Running or idle",
-        body: "The list shows a live sequence or an instrument that is waiting.",
-      },
-      {
-        title: "The record sits beside the list",
-        body: "Open it, then return to the bench when you want.",
-      },
-    ],
-    resultsLead: "How the lab sees",
-    resultsAccent: "its instruments",
-    resultsKicker: "Status",
-    resultsHeading: "Nobody walks over to see if a sequence is running",
-    results: [
-      "Identity, interface, and place stay on one record",
-      "A running sequence and an idle instrument read differently in the list",
-      "The record can sit beside the list",
-    ],
-    pathRoot: "Instrument",
-    pathSteps: ["Identity", "Interface", "Place", "Sequence"],
-    seeTitle: "See the sequence, the place, and the interface",
-    see: [
-      { title: "Running sequence", body: "Which instrument is in a sequence right now." },
-      { title: "Idle", body: "Which instruments are free." },
-      { title: "Place", body: "Where the instrument sits in the laboratory." },
     ],
   },
   compliance: {
