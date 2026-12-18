@@ -3615,6 +3615,12 @@ button.crm-record-link {
   white-space: nowrap;
 }
 
+.lims-table th.is-shifted-left,
+.lims-table td.is-shifted-left {
+  position: relative;
+  left: -15px;
+}
+
 .stage-condition {
   display: flex;
   flex-direction: column;
