@@ -9625,7 +9625,7 @@ button.client-kpi.is-on {
   --rail-select: #4c418f;
   --rail-select-text: #8b7cf6;
   --screen-title: 18px;
-  --app-canvas: #e6e8ee;
+  --app-canvas: #f7f6f3;
   background: var(--app-canvas);
 }
 
