@@ -88,7 +88,7 @@ export function sectionToModuleSlug(section: string): ModuleSlug | null {
   return null;
 }
 
-export function pathToNavGroup(pathname: string): "operations" | "connectivity" | "billing" | "instruments" | "quality" | "resources" | "migration" | "connect" | "reports" | null {
+export function pathToNavGroup(pathname: string): "operations" | "connectivity" | "billing" | "instruments" | "quality" | "resources" | "migration" | "connect" | "reports" | "design" | null {
   if (pathname.startsWith("/app/resources")) return "resources";
   if (pathname.startsWith("/app/connectivity")) return "connectivity";
   if (pathname.startsWith("/app/billing")) return "billing";
@@ -97,13 +97,8 @@ export function pathToNavGroup(pathname: string): "operations" | "connectivity" 
   if (pathname.startsWith("/app/migration")) return "migration";
   if (pathname.startsWith("/app/connect")) return "connect";
   if (pathname.startsWith("/app/reports")) return "reports";
-  if (
-    pathname.startsWith("/app/design") ||
-    pathname.startsWith("/app/workflows") ||
-    pathname.startsWith("/app/insights")
-  ) {
-    return null;
-  }
+  if (pathname.startsWith("/app/insights")) return null;
+  if (pathname.startsWith("/app/design") || pathname.startsWith("/app/workflows")) return "design";
   if (pathname.startsWith("/app")) return "operations";
   return null;
 }

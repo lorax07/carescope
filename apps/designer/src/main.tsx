@@ -56,7 +56,7 @@ import { WorkflowCreatePage, WorkflowExceptionsPage, WorkflowHistoryPage, Workfl
 import { WorkflowDesignerPage } from "./pages/connect/WorkflowDesigner";
 import { ReportsWorkspace } from "./pages/reports/ReportsWorkspace";
 import { LibraryPage } from "./pages/LibraryPage";
-import { WorkflowDesignPage } from "./pages/WorkflowDesignPage";
+import { WorkflowSocialPage } from "./pages/WorkflowSocialPage";
 import { DesignerPage } from "./pages/DesignerPage";
 import { CatalogPage } from "./pages/CatalogPage";
 import "./styles.css";
@@ -189,8 +189,10 @@ createRoot(document.getElementById("root")!).render(
           <Route path="reports/history/:reportId" element={<Navigate to="/app/reports" replace />} />
           <Route path="reports/:section" element={<ReportsWorkspace />} />
           <Route path="reports" element={<ReportsWorkspace />} />
-          <Route path="design" element={<WorkflowDesignPage />} />
-          <Route path="workflows" element={<LibraryPage />} />
+          <Route path="design/library" element={<LibraryPage />} />
+          <Route path="design" element={<WorkflowSocialPage />} />
+          <Route path="workflows/library" element={<LibraryPage />} />
+          <Route path="workflows" element={<WorkflowSocialPage />} />
           <Route path="workflows/:id" element={<DesignerPage />} />
           <Route path="catalog" element={<CatalogPage />} />
         </Route>

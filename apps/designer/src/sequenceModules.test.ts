@@ -29,6 +29,9 @@ describe("sequence module nav mapping", () => {
     expect(pathToNavGroup("/app/connect")).toBe("connect");
     expect(pathToNavGroup("/app/connect/messages")).toBe("connect");
     expect(pathToNavGroup("/app/reports/queue")).toBe("reports");
+    expect(pathToNavGroup("/app/design")).toBe("design");
+    expect(pathToNavGroup("/app/design/library")).toBe("design");
+    expect(pathToNavGroup("/app/workflows")).toBe("design");
     expect(pathToModuleSlug("/app/reports")).toBe("reports");
   });
 

@@ -16,7 +16,7 @@ function ModulePage({ title, lede, rows }: ModulePageProps) {
         title={title}
         subtitle={lede}
         action={
-          <Link to="/app/workflows" className="btn">
+          <Link to="/app/design" className="btn">
             Related workflows
           </Link>
         }

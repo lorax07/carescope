@@ -264,7 +264,7 @@ export function DesignerPage() {
     if (!id) return;
     const def = workflowService.get(id);
     if (!def) {
-      navigate("/app/workflows");
+      navigate("/app/design/library");
       return;
     }
     setWorkflow(def);
@@ -817,7 +817,7 @@ export function DesignerPage() {
       )}
       <div className="canvas-area">
         <div className="canvas-toolbar">
-          <div className="workflow-toolbar-brand"><Link to="/app/workflows" aria-label="Back to workflows">←</Link><div><span>Workflow Designer</span><b>{workflow.name}</b></div></div>
+          <div className="workflow-toolbar-brand"><Link to="/app/design/library" aria-label="Back to library">←</Link><div><span>Workflow Designer</span><b>{workflow.name}</b></div></div>
           <div className="workflow-designer-mode" role="group" aria-label="Designer mode">
             <button type="button" className={buttonFormat1(designerMode === "workflow")} onClick={() => setDesignerMode("workflow")}>Workflow logic</button>
             <button type="button" className={buttonFormat1(designerMode === "screens")} onClick={() => setDesignerMode("screens")}>Screen design</button>

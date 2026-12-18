@@ -2,7 +2,7 @@ import { accountById } from "./crmAccounts";
 import { findInstrument } from "./instruments";
 import { labResourceById } from "./labResourceAccess";
 import { DEFAULT_LAB_OPERATIONS } from "./labOperations";
-import { CLIENT_CHAPTERS, COMPLIANCE_CHAPTERS, REVENUE_CHAPTERS, chapterForPath, toolForPath } from "./pages/moduleChapters";
+import { CLIENT_CHAPTERS, COMPLIANCE_CHAPTERS, REVENUE_CHAPTERS, WORKFLOW_CHAPTERS, chapterForPath, toolForPath } from "./pages/moduleChapters";
 import { INSTRUMENT_CHAPTERS } from "./pages/instruments/InstrumentChrome";
 import { getQuality } from "./qualitySystem";
 import { buildClaims } from "./rcm/claims";
@@ -50,6 +50,7 @@ function screenTarget(pathname: string): BookmarkTarget {
     ...INSTRUMENT_CHAPTERS.map((chapter) => ({ chapters: INSTRUMENT_CHAPTERS, chapter, module: "Instruments" })),
     ...COMPLIANCE_CHAPTERS.map((chapter) => ({ chapters: COMPLIANCE_CHAPTERS, chapter, module: "Compliance" })),
     ...REVENUE_CHAPTERS.map((chapter) => ({ chapters: REVENUE_CHAPTERS, chapter, module: "Revenue" })),
+    ...WORKFLOW_CHAPTERS.map((chapter) => ({ chapters: WORKFLOW_CHAPTERS, chapter, module: "Workflows" })),
   ];
   for (const entry of chapters) {
     const tool = toolForPath(chapterForPath(entry.chapters, pathname), pathname);
@@ -62,7 +63,7 @@ function screenTarget(pathname: string): BookmarkTarget {
     "/app/instruments": "Instruments",
     "/app/quality": "Compliance",
     "/app/billing": "Revenue",
-    "/app/design": "Workflow Designer",
+    "/app/design": "Workflows",
     "/app/workflows": "Workflows",
     "/app/insights": "Insights",
     "/app/resources": "Lab resources",
