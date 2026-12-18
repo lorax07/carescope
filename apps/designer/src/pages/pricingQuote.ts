@@ -57,9 +57,9 @@ export const MODULE_OFFERS: readonly ModuleOffer[] = [
 ];
 
 export const IMPLEMENTATION: readonly ImplementationOffer[] = [
-  { id: "database", name: "Database Transfer", priceLabel: "+$8,000", once: 8_000 },
-  { id: "installation", name: "Core System Installation", priceLabel: "+$5,000", once: 5_000 },
-  { id: "validation", name: "Validation Deliverables", priceLabel: "+$8,000", once: 8_000 },
+  { id: "database", name: "Database Transfer", priceLabel: "Industry standard", once: 0 },
+  { id: "installation", name: "Core System Installation", priceLabel: "Industry standard", once: 0 },
+  { id: "validation", name: "Validation Deliverables", priceLabel: "Industry standard", once: 0 },
 ];
 
 export const SUPPORT: readonly SupportOffer[] = [
@@ -168,7 +168,11 @@ export function quotePlan(selection: PlanSelection): PlanQuote {
   } else {
     totals.push({ label: "Annual subscription", value: `${formatMoney(yearOne)} / year` });
   }
-  totals.push({ label: "One time", value: formatMoney(oneTime) });
+  const standardImplementation = implementation.length > 0 && implementation.every((item) => item.once === 0);
+  totals.push({
+    label: "One time",
+    value: standardImplementation ? "Industry standard" : formatMoney(oneTime),
+  });
 
   return {
     custom,
@@ -188,7 +192,10 @@ export function quotePlan(selection: PlanSelection): PlanQuote {
         value: offer.monthly === 0 ? "Included" : `${formatMoney(offer.monthly)} / month`,
       })),
       support: { label: support.name, value: supportValue },
-      implementation: implementation.map((item) => ({ label: item.name, value: formatMoney(item.once) })),
+      implementation: implementation.map((item) => ({
+        label: item.name,
+        value: item.once > 0 ? formatMoney(item.once) : item.priceLabel,
+      })),
       totals,
     },
   };
