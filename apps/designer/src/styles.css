@@ -10405,6 +10405,27 @@ button.client-kpi.is-on {
   content: none;
 }
 
+.lims-shell.is-app-rail .client-overview-head {
+  display: contents;
+}
+
+.lims-shell.is-app-rail .client-hero {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background-color: #e7e0ff;
+  background-image:
+    radial-gradient(closest-side at 88% 0, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0) 72%),
+    linear-gradient(100deg, #f3efff 0%, #e7e0ff 58%, #ddd4ff 100%);
+  background-repeat: no-repeat;
+  background-size: 62% 24rem, 100% 100vh;
+  background-position: right top, left top;
+}
+
+.lims-shell.is-app-rail .page {
+  overflow: visible;
+}
+
 .client-hero {
   margin: -1.35rem -1.35rem 0.4rem;
 }

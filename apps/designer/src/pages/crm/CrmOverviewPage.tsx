@@ -26,10 +26,10 @@ export function CrmOverviewPage() {
 
   return (
     <CrmShell studio title="CRM Overview" lede="How the laboratory’s accounts are doing, what they need, and who should act next.">
+      <div className="client-overview-head">
+        <CrmModuleTitle title="CRM Overview" subtitle="How the laboratory’s accounts are doing, what they need, and who should act next." />
+      </div>
       <div className="client-home">
-        <div className="client-overview-head">
-          <CrmModuleTitle title="CRM Overview" subtitle="How the laboratory’s accounts are doing, what they need, and who should act next." />
-        </div>
         <div className="client-home-main">
           <div className="client-kpis">
             <StudioLink to="/app/connectivity/clients">

@@ -161,8 +161,7 @@ export function CrmClientsPage() {
 
   return (
     <CrmShell studio title="Account" lede="The people on Sequence CRM accounts.">
-      <div className="client-board">
-        <div className="client-overview-head">
+      <div className="client-overview-head">
           <CrmDirectoryHeader
             panel={panel}
             onPanel={setPanel}
@@ -173,6 +172,7 @@ export function CrmClientsPage() {
             ) : null}
           />
         </div>
+        <div className="client-board">
         <div className="client-board-main">
           <CrmRecordStrip panel={panel} />
           <Filter01

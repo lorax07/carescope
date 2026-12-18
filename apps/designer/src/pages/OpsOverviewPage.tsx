@@ -77,13 +77,13 @@ export function OpsOverviewPage() {
 
   return (
     <div className="lims-page rcm-page client-studio">
+      <div className="client-overview-head">
+        <ModuleHeader
+          title={title}
+          subtitle="Shift view of the queue, turnaround, and what is stuck. Sample work stays on Home."
+        />
+      </div>
       <div className="client-home">
-        <div className="client-overview-head">
-          <ModuleHeader
-            title={title}
-            subtitle="Shift view of the queue, turnaround, and what is stuck. Sample work stays on Home."
-          />
-        </div>
         <div className="client-home-main">
           <div className="client-kpis">
             <StudioLink to={labMenuPath("home")}>

@@ -59,10 +59,10 @@ export function CrmTasksPage() {
 
   return (
     <CrmShell studio title="Cases" lede="What someone owes an account today.">
+      <div className="client-overview-head">
+        <CrmModuleTitle title="Cases" subtitle="What someone owes an account today." />
+      </div>
       <div className="client-home">
-        <div className="client-overview-head">
-          <CrmModuleTitle title="Cases" subtitle="What someone owes an account today." />
-        </div>
         <div className="client-home-main">
           <div className="client-board-links">
             <Link to="/app/connectivity/inbox">Inbox</Link>
