@@ -36,7 +36,7 @@ Full screen view shows that same catalog or connection in place of the list. The
 
 ## Top Priorities
 
-The card and the bell flyout that list work still waiting. Each card is a module the signed-in person can open, and only a module that still has something to do. The count sits above the card. A button on the card adds one of that module’s submodules, and the added submodule stays on the card with its own count. Recent Messages is not part of this card. The pin keeps the card on the page.
+The card and the bell flyout. No modules are shown until the signed-in person adds one. A plus beside the pin opens the main modules, and each choice uses that module’s menu icon and title. The chosen module stays on the card with its count. A note the person types, such as “remind me to do something,” is added to that person’s list. The pin keeps the card on the page.
 
 ## workflowUpdate01
 

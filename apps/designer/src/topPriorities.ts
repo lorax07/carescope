@@ -1,46 +1,48 @@
 /** Stand-in counts until priority rules are defined. */
 export const PRIORITY_BOUNCE_MS = 30 * 60 * 1000;
 
-export type PriorityItem = {
-  id: string;
-  label: string;
-  to: string;
-  count: number;
-};
-
 export type PriorityModule = {
   id: string;
   label: string;
   to: string;
-  tone: string;
   detail: string;
   count: number;
   accessible: boolean;
-  submodules: PriorityItem[];
+};
+
+export type PriorityNote = {
+  id: string;
+  text: string;
+  at: string;
 };
 
 export function priorityTotal(counts: number[]): number {
   return counts.reduce((sum, count) => sum + count, 0);
 }
 
-/** Modules the person can open, and only when something there still needs a person. */
-export function modulesForPriorities(modules: PriorityModule[], added: Record<string, string[]>): Array<PriorityModule & { pinned: PriorityItem[] }> {
-  return modules
-    .filter((module) => module.accessible && module.count > 0)
-    .map((module) => ({
-      ...module,
-      pinned: module.submodules.filter((item) => (added[module.id] ?? []).includes(item.id)),
-    }));
+/** Modules the person chose to keep on the card, in menu order. None are shown until one is added. */
+export function selectedPriorityModules<T extends { id: string; accessible: boolean }>(catalog: readonly T[], selected: readonly string[]): T[] {
+  const chosen = new Set(selected);
+  return catalog.filter((item) => item.accessible && chosen.has(item.id));
 }
 
-export function addPrioritySubmodule(added: Record<string, string[]>, moduleId: string, submoduleId: string): Record<string, string[]> {
-  const current = added[moduleId] ?? [];
-  if (current.includes(submoduleId)) return added;
-  return { ...added, [moduleId]: [...current, submoduleId] };
+export function addPriorityModule(selected: readonly string[], moduleId: string): string[] {
+  if (selected.includes(moduleId)) return [...selected];
+  return [...selected, moduleId];
 }
 
-export function removePrioritySubmodule(added: Record<string, string[]>, moduleId: string, submoduleId: string): Record<string, string[]> {
-  return { ...added, [moduleId]: (added[moduleId] ?? []).filter((id) => id !== submoduleId) };
+export function removePriorityModule(selected: readonly string[], moduleId: string): string[] {
+  return selected.filter((id) => id !== moduleId);
+}
+
+export function addPriorityNote(notes: readonly PriorityNote[], text: string, note: { id: string; at: string }): PriorityNote[] {
+  const trimmed = text.trim();
+  if (!trimmed) return [...notes];
+  return [{ id: note.id, text: trimmed, at: note.at }, ...notes];
+}
+
+export function removePriorityNote(notes: readonly PriorityNote[], id: string): PriorityNote[] {
+  return notes.filter((item) => item.id !== id);
 }
 
 /** Bounce when a new priority appears, and again every 30 minutes while any remain. */
