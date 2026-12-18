@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { PRIORITY_BOUNCE_MS, addPrioritySubmodule, modulesForPriorities, priorityBounceDue, priorityTotal, type PriorityModule } from "./topPriorities";
+import { PRIORITY_BOUNCE_MS, addPriorityModule, addPriorityNote, priorityBounceDue, priorityTotal, removePriorityModule, removePriorityNote, selectedPriorityModules } from "./topPriorities";
 
-const sample: PriorityModule[] = [
-  { id: "crm", label: "Sequence CRM", to: "/app/connectivity", tone: "is-mint", detail: "Open work", count: 4, accessible: true, submodules: [{ id: "tasks", label: "Cases", to: "/app/connectivity/tasks", count: 2 }] },
-  { id: "resources", label: "Lab Resources", to: "/app/resources", tone: "is-pink", detail: "Open work", count: 3, accessible: false, submodules: [] },
-  { id: "insights", label: "Sequence Insights", to: "/app/insights", tone: "is-amber", detail: "Nothing waiting", count: 0, accessible: true, submodules: [] },
+const catalog = [
+  { id: "operations", label: "Lab Operations", accessible: true },
+  { id: "crm", label: "CRM", accessible: true },
+  { id: "resources", label: "Resources", accessible: false },
+  { id: "insights", label: "Insights", accessible: true },
 ];
 
 describe("Top Priorities modules", () => {
@@ -12,11 +13,19 @@ describe("Top Priorities modules", () => {
     expect(priorityTotal([2, 1, 4, 3])).toBe(10);
   });
 
-  it("keeps modules the person can open when something still needs to be done", () => {
-    const visible = modulesForPriorities(sample, { crm: ["tasks"] });
-    expect(visible.map((item) => item.id)).toEqual(["crm"]);
-    expect(visible[0]?.pinned.map((item) => item.label)).toEqual(["Cases"]);
-    expect(addPrioritySubmodule({}, "crm", "tasks").crm).toEqual(["tasks"]);
+  it("starts with no modules and shows only the ones the person adds", () => {
+    expect(selectedPriorityModules(catalog, [])).toEqual([]);
+    const added = addPriorityModule(addPriorityModule([], "insights"), "crm");
+    expect(selectedPriorityModules(catalog, added).map((item) => item.label)).toEqual(["CRM", "Insights"]);
+    expect(selectedPriorityModules(catalog, addPriorityModule(added, "resources"))).toEqual(selectedPriorityModules(catalog, added));
+    expect(removePriorityModule(added, "crm")).toEqual(["insights"]);
+  });
+
+  it("adds a note for the signed-in person and ignores a blank line", () => {
+    const notes = addPriorityNote([], "  remind me to do something  ", { id: "n1", at: "2026-12-18T21:00:00.000Z" });
+    expect(notes).toEqual([{ id: "n1", text: "remind me to do something", at: "2026-12-18T21:00:00.000Z" }]);
+    expect(addPriorityNote(notes, "   ", { id: "n2", at: "2026-12-18T21:01:00.000Z" })).toEqual(notes);
+    expect(removePriorityNote(notes, "n1")).toEqual([]);
   });
 
   it("bounces when the priority count goes up and again after 30 minutes", () => {

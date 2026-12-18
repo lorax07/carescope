@@ -1,44 +1,80 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useCrm } from "../../crm";
 import { readLimsSession } from "../../limsSession";
 import { userCanSeeLabResources } from "../../labResourceAccess";
+import { NavIcon } from "../../navIcons";
 import { attentionMessages } from "../connect/connectModel";
 import { useConnect } from "../connect/connectStore";
 import { useMigration } from "../migration/migrationStore";
-import { CLIENT_CHAPTERS, COMPLIANCE_CHAPTERS, CONNECT_CHAPTERS, MIGRATION_CHAPTERS, REVENUE_CHAPTERS, type ModuleChapter } from "../moduleChapters";
 import { closePriorityFlyout, consumeArrival, pinPriorities, unpinPriorities, usePriorityPanel } from "../../priorityPanel";
 import { useQuality } from "../../qualitySystem";
-import { PRIORITY_BOUNCE_MS, addPrioritySubmodule, modulesForPriorities, priorityBounceDue, priorityTotal, removePrioritySubmodule, type PriorityItem, type PriorityModule } from "../../topPriorities";
+import { getSamples } from "../../samples";
+import { ModuleGlyph, type ModuleSlug } from "../../sequenceModules";
+import { PRIORITY_BOUNCE_MS, addPriorityModule, addPriorityNote, priorityBounceDue, priorityTotal, removePriorityModule, removePriorityNote, selectedPriorityModules, type PriorityNote } from "../../topPriorities";
 
 const COUNT_KEY = "carescope.crm.priority-count";
 const TIME_KEY = "carescope.crm.priority-bounce-at";
 
-function addedKey(): string {
+type Choice = {
+  id: string;
+  label: string;
+  to: string;
+  detail: string;
+  count: number;
+  accessible: boolean;
+  mark: ModuleSlug | null;
+  nav: string;
+};
+
+function ownerId(): string {
   const session = readLimsSession();
-  return `carescope.top-priorities.submodules.${session?.userId || session?.username || "local"}`;
+  return session?.userId || session?.username || "local";
 }
 
-function readAdded(): Record<string, string[]> {
+function modulesKey(): string {
+  return `carescope.top-priorities.modules.${ownerId()}`;
+}
+
+function notesKey(): string {
+  return `carescope.top-priorities.notes.${ownerId()}`;
+}
+
+function readSelected(): string[] {
   try {
-    const parsed = JSON.parse(localStorage.getItem(addedKey()) || "{}") as Record<string, string[]>;
-    return parsed && typeof parsed === "object" ? parsed : {};
+    const parsed = JSON.parse(localStorage.getItem(modulesKey()) || "[]") as unknown;
+    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : [];
   } catch {
-    return {};
+    return [];
   }
 }
 
-function pagesOf(chapters: readonly ModuleChapter[], counts: Record<string, number>): PriorityItem[] {
-  const seen = new Set<string>();
-  const items: PriorityItem[] = [];
-  for (const chapter of chapters) {
-    for (const tool of chapter.tools) {
-      if (seen.has(tool.to)) continue;
-      seen.add(tool.to);
-      items.push({ id: tool.to, label: tool.label, to: tool.to, count: counts[tool.to] ?? 0 });
-    }
+function readNotes(): PriorityNote[] {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(notesKey()) || "[]") as PriorityNote[];
+    return Array.isArray(parsed) ? parsed.filter((note) => note && typeof note.text === "string" && typeof note.id === "string") : [];
+  } catch {
+    return [];
   }
-  return items;
+}
+
+function noteStamp(at: string): string {
+  const formatted = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Chicago",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(at));
+  return `${formatted} CT`;
+}
+
+function ModuleMark({ choice }: { choice: Pick<Choice, "mark" | "nav"> }) {
+  return (
+    <span className="priority-module-mark">
+      {choice.mark ? <ModuleGlyph slug={choice.mark} size={18} /> : <NavIcon name={choice.nav} />}
+    </span>
+  );
 }
 
 function PinButton({ pinned, onPin }: { pinned: boolean; onPin: () => void }) {
@@ -98,13 +134,9 @@ export function PriorityFlyout() {
 
 export function TopPriorities({
   defaultOpen = true,
-  hint = "Search uses the same accounts as the laboratory and Sequence Revenue.",
-  ask = "Ask about an account, case, or project",
   surface = "page",
 }: {
   defaultOpen?: boolean;
-  hint?: string;
-  ask?: string;
   surface?: "page" | "flyout";
 }) {
   const panel = usePriorityPanel();
@@ -112,23 +144,22 @@ export function TopPriorities({
   const quality = useQuality();
   const connect = useConnect();
   const migration = useMigration();
-  const navigate = useNavigate();
   const [open, setOpen] = useState(defaultOpen);
   const [leaving, setLeaving] = useState(false);
   const [pulsing, setPulsing] = useState(false);
   const [entering] = useState(() => surface === "page" && consumeArrival());
   const [draft, setDraft] = useState("");
   const [bouncing, setBouncing] = useState(false);
-  const [menuId, setMenuId] = useState<string | null>(null);
-  const [added, setAdded] = useState<Record<string, string[]>>(readAdded);
-  const modules = useMemo(() => {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [selected, setSelected] = useState<string[]>(readSelected);
+  const [notes, setNotes] = useState<PriorityNote[]>(readNotes);
+  const catalog = useMemo(() => {
     const session = readLimsSession();
     const resources = userCanSeeLabResources(session?.labId, session?.userId);
     const tasks = crm.overlay.tasks.filter((task) => task.status !== "done").length;
     const agreements = crm.accounts.reduce((sum, account) => sum + account.agreements.filter((item) => item.status !== "Active").length, 0);
     const projects = crm.opportunities.filter((item) => item.stage !== "Won" && item.stage !== "Lost").length;
     const watch = crm.cards.filter((card) => card.health !== "Healthy").length;
-    const issues = crm.overlay.issues.filter((item) => item.status !== "resolved").length;
     const events = quality.deviations.filter((item) => item.status !== "closed").length;
     const capa = quality.capas.filter((item) => item.status !== "closed").length;
     const documents = quality.documents.filter((item) => item.status === "review" || item.status === "approved").length;
@@ -145,106 +176,53 @@ export function TopPriorities({
     const attention = attentionMessages(connect.messages).length;
     const idle = connect.instruments.filter((item) => item.status !== "Online").length;
     const migrationIssues = migration.issues.filter((item) => !item.resolved).length;
-    const catalog: PriorityModule[] = [
-      {
-        id: "crm",
-        label: "Sequence CRM",
-        to: "/app/connectivity",
-        tone: "is-mint",
-        detail: "Tasks, agreements, projects, and accounts that need a person.",
-        count: tasks + agreements + projects + watch,
-        accessible: true,
-        submodules: pagesOf(CLIENT_CHAPTERS, {
-          "/app/connectivity/tasks": tasks,
-          "/app/connectivity/documents": agreements,
-          "/app/connectivity/opportunities": projects,
-          "/app/connectivity/health": watch,
-          "/app/connectivity/issues": issues,
-        }),
-      },
-      {
-        id: "compliance",
-        label: "Sequence Compliance",
-        to: "/app/quality",
-        tone: "is-rose",
-        detail: "Events, CAPA, training, and approvals still open.",
-        count: events + capa + documents + training + changes + audits + risks + equipment + complaints + reviews,
-        accessible: true,
-        submodules: pagesOf(COMPLIANCE_CHAPTERS, {
-          "/app/quality/events": events,
-          "/app/quality/deviations": events,
-          "/app/quality/capa": capa,
-          "/app/quality/documents": documents,
-          "/app/quality/training": training,
-          "/app/quality/changes": changes,
-          "/app/quality/audits": audits,
-          "/app/quality/risks": risks,
-          "/app/quality/equipment": equipment,
-          "/app/quality/complaints": complaints,
-          "/app/quality/metrics": reviews,
-        }),
-      },
-      {
-        id: "revenue",
-        label: "Sequence Revenue",
-        to: "/app/billing",
-        tone: "is-amber",
-        detail: "Charges held, denied, or not yet submitted.",
-        count: held + denied + ready,
-        accessible: true,
-        submodules: pagesOf(REVENUE_CHAPTERS, {
-          "/app/billing/claims": held + denied + ready,
-          "/app/billing/capture": ready,
-          "/app/billing/queues": held,
-          "/app/billing/denials": denied,
-          "/app/billing/payments": ready,
-          "/app/billing/ar": ready,
-        }),
-      },
-      {
-        id: "connect",
-        label: "Sequence Connect",
-        to: "/app/connect",
-        tone: "is-pink",
-        detail: "Messages and instruments that need a person.",
-        count: attention + idle,
-        accessible: true,
-        submodules: pagesOf(CONNECT_CHAPTERS, {
-          "/app/connect/interfaces": attention,
-          "/app/connect/messages": attention,
-          "/app/connect/failures": attention,
-          "/app/connect/instruments": idle,
-        }),
-      },
-      {
-        id: "murmur",
-        label: "Murmur",
-        to: "/app/migration",
-        tone: "is-lilac",
-        detail: "Migration issues still open.",
-        count: migrationIssues,
-        accessible: true,
-        submodules: pagesOf(MIGRATION_CHAPTERS, { "/app/migration/engine": migrationIssues }),
-      },
-      {
-        id: "resources",
-        label: "Lab Resources",
-        to: "/app/resources",
-        tone: "is-sky",
-        detail: "Reference data this person can open.",
-        count: 0,
-        accessible: resources,
-        submodules: [],
-      },
+    const openLab = getSamples().filter((sample) => sample.status !== "released").length;
+    const choices: Choice[] = [
+      { id: "operations", label: "Lab Operations", to: "/app", detail: "Samples still in the lab.", count: openLab, accessible: true, mark: "operations", nav: "overview" },
+      { id: "design", label: "Workflows", to: "/app/design", detail: "Workflows shared across labs.", count: 0, accessible: true, mark: null, nav: "design" },
+      { id: "crm", label: "CRM", to: "/app/connectivity", detail: "Tasks, agreements, projects, and accounts that need a person.", count: tasks + agreements + projects + watch, accessible: true, mark: "client", nav: "connectivity" },
+      { id: "compliance", label: "Compliance", to: "/app/quality", detail: "Events, CAPA, training, and approvals still open.", count: events + capa + documents + training + changes + audits + risks + equipment + complaints + reviews, accessible: true, mark: "compliance", nav: "quality" },
+      { id: "revenue", label: "Revenue", to: "/app/billing", detail: "Charges held, denied, or not yet submitted.", count: held + denied + ready, accessible: true, mark: "revenue", nav: "billing" },
+      { id: "insights", label: "Insights", to: "/app/insights", detail: "Briefing and answers.", count: 0, accessible: true, mark: "insights", nav: "insights" },
+      { id: "connect", label: "Connect", to: "/app/connect", detail: "Messages and instruments that need a person.", count: attention + idle, accessible: true, mark: null, nav: "connect" },
+      { id: "murmur", label: "Murmur", to: "/app/migration", detail: "Migration issues still open.", count: migrationIssues, accessible: true, mark: null, nav: "migration" },
+      { id: "reports", label: "Report Studio", to: "/app/reports", detail: "Reports that were sent, and reports that failed.", count: 0, accessible: true, mark: "reports", nav: "reports" },
+      { id: "resources", label: "Resources", to: "/app/resources", detail: "Reference data this person can open.", count: 0, accessible: resources, mark: null, nav: "resources" },
     ];
-    return modulesForPriorities(catalog, added);
-  }, [added, connect.instruments, connect.messages, crm.accounts, crm.cards, crm.charges, crm.opportunities, crm.overlay.issues, crm.overlay.tasks, migration.issues, quality]);
+    return choices;
+  }, [connect.instruments, connect.messages, crm.accounts, crm.cards, crm.charges, crm.opportunities, crm.overlay.tasks, migration.issues, quality]);
+  const modules = selectedPriorityModules(catalog, selected);
+  const remaining = catalog.filter((module) => module.accessible && !selected.includes(module.id));
   const total = priorityTotal(modules.map((module) => module.count));
 
-  function storeAdded(next: Record<string, string[]>) {
-    setAdded(next);
-    localStorage.setItem(addedKey(), JSON.stringify(next));
+  function storeSelected(next: string[]) {
+    setSelected(next);
+    localStorage.setItem(modulesKey(), JSON.stringify(next));
   }
+
+  function storeNotes(next: PriorityNote[]) {
+    setNotes(next);
+    localStorage.setItem(notesKey(), JSON.stringify(next));
+  }
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setMenuOpen(false);
+    }
+    function onPointer(event: PointerEvent) {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest(".priority-add-menu") || target.closest(".top-priorities-add")) return;
+      setMenuOpen(false);
+    }
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     let timer = 0;
@@ -319,73 +297,86 @@ export function TopPriorities({
             </svg>
           </button>
         )}
-        <PinButton pinned={panel.pinned} onPin={onPin} />
+        <div className="top-priorities-tools">
+          <button type="button" className="top-priorities-add" aria-label="Add a module" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((value) => !value)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </button>
+          <PinButton pinned={panel.pinned} onPin={onPin} />
+        </div>
       </div>
+      {menuOpen ? (
+        <ul className="priority-add-menu" role="menu" aria-label="Main modules">
+          {remaining.length ? remaining.map((module) => (
+            <li key={module.id}>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  storeSelected(addPriorityModule(selected, module.id));
+                  setMenuOpen(false);
+                }}
+              >
+                <ModuleMark choice={module} />
+                {module.label}
+              </button>
+            </li>
+          )) : (
+            <li className="priority-add-empty">Every module is on this card.</li>
+          )}
+        </ul>
+      ) : null}
       {open ? (
         <div className="client-assist">
           {modules.length ? (
             <div className="priority-modules">
-              {modules.map((module) => {
-                const remaining = module.submodules.filter((item) => !module.pinned.some((pinned) => pinned.id === item.id));
-                return (
-                  <article key={module.id} className="priority-module">
+              {modules.map((module) => (
+                <article key={module.id} className="priority-module">
+                  <div className="priority-module-head">
                     <b className="priority-module-count">{module.count}</b>
-                    <Link className="priority-module-card" to={module.to}>
-                      <i className={module.tone} />
-                      <span>{module.label}</span>
-                      <small>{module.detail}</small>
-                    </Link>
-                    {module.pinned.length ? (
-                      <ul className="priority-module-subs">
-                        {module.pinned.map((item) => (
-                          <li key={item.id}>
-                            <b>{item.count}</b>
-                            <Link to={item.to}>{item.label}</Link>
-                            <button type="button" aria-label={`Remove ${item.label}`} onClick={() => storeAdded(removePrioritySubmodule(added, module.id, item.id))}>×</button>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : null}
-                    <button type="button" className="priority-module-add" aria-expanded={menuId === module.id} disabled={remaining.length === 0} onClick={() => setMenuId(menuId === module.id ? null : module.id)}>
-                      Add submodule
-                    </button>
-                    {menuId === module.id ? (
-                      <ul className="priority-module-menu" role="menu">
-                        {remaining.map((item) => (
-                          <li key={item.id}>
-                            <button type="button" role="menuitem" onClick={() => { storeAdded(addPrioritySubmodule(added, module.id, item.id)); setMenuId(null); }}>
-                              {item.label}
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : null}
-                  </article>
-                );
-              })}
+                    <button type="button" aria-label={`Remove ${module.label}`} onClick={() => storeSelected(removePriorityModule(selected, module.id))}>×</button>
+                  </div>
+                  <Link className="priority-module-card" to={module.to}>
+                    <ModuleMark choice={module} />
+                    <span>{module.label}</span>
+                    <small>{module.detail}</small>
+                  </Link>
+                </article>
+              ))}
             </div>
-          ) : (
-            <p className="client-empty">Nothing is waiting in the modules you can open.</p>
-          )}
+          ) : null}
           <form
-            className="client-assist-ask"
+            className="priority-notes-form"
             onSubmit={(event) => {
               event.preventDefault();
-              const query = draft.trim();
-              if (!query) return;
-              navigate(`/app/connectivity/clients?q=${encodeURIComponent(query)}`);
+              const next = addPriorityNote(notes, draft, { id: crypto.randomUUID(), at: new Date().toISOString() });
+              if (next === notes || next.length === notes.length) return;
+              storeNotes(next);
+              setDraft("");
             }}
           >
-            <input value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={ask} aria-label={ask} />
-            <button type="submit" aria-label="Search accounts">↑</button>
+            <label className="sr-only" htmlFor={`priority-note-${surface}`}>Add a note</label>
+            <input id={`priority-note-${surface}`} value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Remind me to do something" aria-label="Add a note" />
+            <button type="submit" aria-label="Add note">↑</button>
           </form>
-          <p className="client-assist-hint">{hint}</p>
+          {notes.length ? (
+            <ul className="priority-notes">
+              {notes.map((note) => (
+                <li key={note.id}>
+                  <p>{note.text}</p>
+                  <time dateTime={note.at}>{noteStamp(note.at)}</time>
+                  <button type="button" aria-label={`Remove note ${note.text}`} onClick={() => storeNotes(removePriorityNote(notes, note.id))}>×</button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
       ) : (
         <div className="top-priorities-counts">
           {modules.map((module) => (
             <span key={module.id}>
-              <i className={module.tone} aria-hidden="true" />
+              <ModuleMark choice={module} />
               <b>{module.count}</b>
               <span className="sr-only">{module.label}</span>
             </span>
