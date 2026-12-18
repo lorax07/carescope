@@ -115,6 +115,16 @@ function utcOffsetLabel(date: Date): string {
   return `UTC${sign}${hours}:${String(minutes).padStart(2, "0")}`;
 }
 
+function clockLabel(date: Date): string {
+  const when = new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date);
+  return `${when} ${utcOffsetLabel(date)}`;
+}
+
 function ParentMark({ slug, fallback }: { slug: ModuleSlug | null; fallback: string }) {
   if (slug) return <ModuleGlyph slug={slug} size={16} />;
   return <NavIcon name={fallback} />;
@@ -698,7 +708,7 @@ function AppFrame() {
       <header className="lims-topbar client-topbar" ref={headerRef}>
         <label className="client-search-pill">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" strokeWidth="1.7" /><path d="m16 16 4 4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>
-          <input type="search" aria-label="Search laboratory records" placeholder="Search accession, order, client…" />
+          <input type="search" aria-label="Ask Sequence a question" placeholder="Ask Sequence a question" />
         </label>
         <div className="client-top-actions">
           <BookmarkMenu userId={lims?.userId || lims?.username || "M. Chen"} />
@@ -726,7 +736,7 @@ function AppFrame() {
             {railInitials}
             <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 4.4 6 8l3.8-3.6" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
           </button>
-          <span className="client-top-zone">{utcOffsetLabel(now)}</span>
+          <span className="client-top-zone">{clockLabel(now)}</span>
         </div>
       </header>
 

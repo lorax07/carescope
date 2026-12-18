@@ -111,18 +111,23 @@ export function BookmarkMenu({ userId }: { userId: string }) {
       </button>
       {open ? (
         <div className="lims-bookmark-menu" id={menuId} role="menu">
-          {target ? (
-            <button type="button" className="lims-bookmark-add" disabled={saved || busy || (!saved && bookmarks.length >= limit)} onClick={() => void addCurrent()}>
-              {saved ? `${target.title} is bookmarked` : `Bookmark ${target.title}`}
+          <div className="lims-bookmark-bar">
+            {bookmarks.length === 0 ? <p className="lims-bookmark-empty">No bookmarks</p> : <span className="lims-bookmark-current">{saved ? "This page is bookmarked" : "Bookmark this page"}</span>}
+            <button
+              type="button"
+              className="lims-bookmark-plus"
+              aria-label={saved ? "This page is bookmarked" : "Bookmark this page"}
+              disabled={!target || saved || busy || (!saved && bookmarks.length >= limit)}
+              onClick={() => void addCurrent()}
+            >
+              +
             </button>
-          ) : null}
+          </div>
           {error ? <p className="lims-bookmark-error">{error}</p> : null}
           {!error && target && !saved && bookmarks.length >= limit ? (
             <p className="lims-bookmark-error">A user can keep {limit} bookmarks.</p>
           ) : null}
-          {bookmarks.length === 0 ? (
-            <p className="lims-bookmark-empty">No bookmarks yet.</p>
-          ) : (
+          {bookmarks.length === 0 ? null : (
             <ul>
               {bookmarks.map((item) => (
                 <li key={item.id}>
