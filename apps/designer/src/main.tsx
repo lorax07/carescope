@@ -117,7 +117,8 @@ createRoot(document.getElementById("root")!).render(
         <Route path="regulatory" element={<RegulatoryPage />} />
         <Route path="regulatory/:slug" element={<RegulatoryPage />} />
         <Route path="pricing" element={<PricingPage />} />
-        <Route path="implementation-services" element={<ImplementationServicesPage />} />
+        <Route path="services" element={<ImplementationServicesPage />} />
+        <Route path="implementation-services" element={<Navigate to="/services" replace />} />
         <Route path="intrasite" element={<IntrasiteRoot />}>
           <Route path="login" element={<IntrasiteLoginPage />} />
           <Route element={<IntrasiteShell />}>

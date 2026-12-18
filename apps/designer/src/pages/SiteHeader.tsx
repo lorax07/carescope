@@ -2,9 +2,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ModuleGlyph, type ModuleSlug } from "../sequenceModules";
 import { MARKETING_MODULES } from "./marketingModules";
-import { SUPPORT } from "./pricingQuote";
 
-type MenuId = "products" | "services";
+type MenuId = "products";
 
 function MenuChevron() {
   return (
@@ -23,7 +22,6 @@ function MenuChevron() {
 
 export function SiteHeader() {
   const productsMenuId = useId();
-  const servicesMenuId = useId();
   const navRef = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -105,38 +103,9 @@ export function SiteHeader() {
               </div>
             ) : null}
           </div>
-          <div className={`lp-modules${open === "services" ? " is-open" : ""}`}>
-            <button
-              type="button"
-              className="lp-modules-btn"
-              aria-expanded={open === "services"}
-              aria-haspopup="menu"
-              aria-controls={servicesMenuId}
-              aria-current={pathname.startsWith("/implementation-services") ? "page" : undefined}
-              onClick={() => toggle("services")}
-            >
-              Services
-              <MenuChevron />
-            </button>
-            {open === "services" ? (
-              <div className="lp-product-menu lp-service-menu" id={servicesMenuId} role="menu">
-                <p className="lp-product-kicker">Implementation</p>
-                <div className="lp-product-grid">
-                  <Link role="menuitem" to="/implementation-services" onClick={() => setOpen(null)}>
-                    Implementation services
-                  </Link>
-                </div>
-                <p className="lp-product-kicker">Support</p>
-                <div className="lp-product-grid">
-                  {SUPPORT.map((item) => (
-                    <Link key={item.id} role="menuitem" to="/implementation-services#support-heading" onClick={() => setOpen(null)}>
-                      {item.name}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            ) : null}
-          </div>
+          <Link to="/services" aria-current={pathname === "/services" ? "page" : undefined}>
+            Services
+          </Link>
           <Link to="/pricing" aria-current={pathname === "/pricing" ? "page" : undefined}>
             Pricing
           </Link>

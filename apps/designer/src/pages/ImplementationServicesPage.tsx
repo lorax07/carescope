@@ -8,7 +8,7 @@ export function ImplementationServicesPage() {
       <SiteHeader />
       <main className="lp-price">
         <header className="lp-price-intro">
-          <h1 className="lp-display-head">Implementation services</h1>
+          <h1 className="lp-display-head">Services</h1>
           <p>
             First-time implementation is charged once, at the start. Support is priced from the annual plan you choose.
           </p>
