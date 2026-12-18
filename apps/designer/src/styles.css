@@ -7705,12 +7705,12 @@ button.palette-category-title {
   margin-top: 0.85rem;
 }
 
-.queue-legend p,
+.queue-legend-row,
 .queue-legend-note {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem 0.7rem;
+  gap: 0.35rem 0.45rem;
   margin: 0;
   color: #667085;
   font-size: 0.75rem;
@@ -7722,10 +7722,29 @@ button.palette-category-title {
   font-size: 0.75rem;
 }
 
+.queue-legend button.button-format-1 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.18rem 0.55rem 0.18rem 0.42rem;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.queue-legend button i {
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  flex: 0 0 auto;
+}
+
 .queue-legend em {
-  margin-left: 0.12rem;
   color: #98a2b3;
   font-style: normal;
+}
+
+.queue-legend button.is-on em {
+  color: inherit;
 }
 
 .queue-legend-note {
