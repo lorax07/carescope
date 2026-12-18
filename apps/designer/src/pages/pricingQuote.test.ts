@@ -30,7 +30,9 @@ describe("pricing quote", () => {
     });
     expect(standard.supportAnnual).toBe(15_000);
     expect(standard.modulesAnnual).toBe(48_000);
-    expect(standard.oneTime).toBe(16_000);
+    expect(standard.oneTime).toBe(0);
+    expect(standard.lines.implementation.map((line) => line.value)).toEqual(["Industry standard", "Industry standard"]);
+    expect(standard.lines.totals.find((line) => line.label === "One time")?.value).toBe("Industry standard");
     expect(standard.yearOne).toBe(163_000);
     expect(standard.ongoing).toBe(163_000);
     expect(standard.lines.totals[0]).toEqual({ label: "Annual subscription", value: "$163,000 / year" });
@@ -46,7 +48,8 @@ describe("pricing quote", () => {
     expect(quote.yearOne).toBeNull();
     expect(quote.supportAnnual).toBeNull();
     expect(quote.modulesAnnual).toBe(12_000);
-    expect(quote.oneTime).toBe(5_000);
+    expect(quote.oneTime).toBe(0);
+    expect(quote.lines.implementation[0]?.value).toBe("Industry standard");
     expect(quote.lines.support.value).toBe("Included in the custom quote");
     expect(quote.lines.totals[0].value).toBe("Custom");
   });
@@ -65,7 +68,7 @@ describe("pricing quote", () => {
     expect(pdf).toContain("October 28, 2026");
     expect(pdf).toContain("$100,000 / year");
     expect(pdf).toContain("$15,000 / year");
-    expect(pdf).toContain("$8,000");
+    expect(pdf).toContain("Industry standard");
     expect(pdf).toContain("Prices on this page");
     expect(pdf).toContain("$100K / year");
     expect(pdf).toContain("+$1,500/mo");
