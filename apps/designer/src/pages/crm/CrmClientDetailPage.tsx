@@ -86,10 +86,10 @@ export function CrmClientDetailPage() {
   if (!card) {
     return (
       <CrmShell studio title="Account" lede="This account is not in the current tenant.">
+        <div className="client-overview-head">
+          <CrmDirectoryHeader panel={home} onPanel={chooseHome} />
+        </div>
         <div className="client-board">
-          <div className="client-overview-head">
-            <CrmDirectoryHeader panel={home} onPanel={chooseHome} />
-          </div>
           <div className="client-board-main">
             <CrmRecordStrip panel={home} />
             <CrmEmpty title="Account not found." detail="It may belong to another laboratory database." />
@@ -144,9 +144,8 @@ export function CrmClientDetailPage() {
 
   return (
     <CrmShell studio title={focus ? focus.name : account.name} lede={focus ? focus.role : `${account.number} · ${account.owner}`}>
-      <div className="client-board">
-        <div className="client-overview-head">
-          <CrmDirectoryHeader
+      <div className="client-overview-head">
+        <CrmDirectoryHeader
             panel={focus ? "contacts" : "accounts"}
             onPanel={chooseHome}
             action={canWrite ? (
@@ -293,7 +292,6 @@ export function CrmClientDetailPage() {
           ) : null}
         </section>}
         </div>
-      </div>
       {editing ? (
         <AccountEditDialog
           account={{ id: account.id, name: account.name, industry: account.industry, owner: account.owner, relationship: account.relationship, status: account.status, billTo: account.billTo, payer: account.payer, pricing: account.pricing }}
