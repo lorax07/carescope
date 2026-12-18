@@ -196,23 +196,58 @@ async function send(userId: string, path: string, init?: RequestInit): Promise<R
   return response;
 }
 
+function localKey(userId: string): string {
+  return `carescope.bookmarks.${userId}`;
+}
+
+function readLocal(userId: string): BookmarkRecord[] {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(localKey(userId)) || "[]") as BookmarkRecord[];
+    return Array.isArray(parsed) ? parsed.filter((item) => item && typeof item.id === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeLocal(userId: string, bookmarks: BookmarkRecord[]): void {
+  localStorage.setItem(localKey(userId), JSON.stringify(bookmarks));
+}
+
 export async function loadBookmarks(userId: string): Promise<{ bookmarks: BookmarkRecord[]; limit: number }> {
-  const response = await send(userId, "");
-  if (!response.ok) throw new BookmarkRequestError(response.status, "Bookmarks are unavailable.");
-  return response.json() as Promise<{ bookmarks: BookmarkRecord[]; limit: number }>;
+  try {
+    const response = await send(userId, "");
+    if (!response.ok) return { bookmarks: readLocal(userId), limit: BOOKMARK_LIMIT };
+    return response.json() as Promise<{ bookmarks: BookmarkRecord[]; limit: number }>;
+  } catch {
+    return { bookmarks: readLocal(userId), limit: BOOKMARK_LIMIT };
+  }
 }
 
 export async function saveBookmark(userId: string, target: BookmarkTarget): Promise<BookmarkRecord> {
-  const response = await send(userId, "", { method: "POST", body: JSON.stringify(target) });
-  const body = (await response.json().catch(() => ({}))) as { error?: string };
-  if (response.status === 409) throw new BookmarkRequestError(409, body.error || `A user can keep ${BOOKMARK_LIMIT} bookmarks.`);
-  if (!response.ok) throw new BookmarkRequestError(response.status, body.error || "The bookmark could not be saved.");
-  return body as BookmarkRecord;
+  try {
+    const response = await send(userId, "", { method: "POST", body: JSON.stringify(target) });
+    const body = (await response.json().catch(() => ({}))) as { error?: string };
+    if (response.status === 409) throw new BookmarkRequestError(409, body.error || `A user can keep ${BOOKMARK_LIMIT} bookmarks.`);
+    if (response.ok) return body as BookmarkRecord;
+  } catch (cause) {
+    if (cause instanceof BookmarkRequestError) throw cause;
+  }
+  const current = readLocal(userId);
+  if (current.length >= BOOKMARK_LIMIT) throw new BookmarkRequestError(409, `A user can keep ${BOOKMARK_LIMIT} bookmarks.`);
+  const created: BookmarkRecord = { ...target, id: crypto.randomUUID(), userId, createdAt: new Date().toISOString() };
+  writeLocal(userId, [created, ...current.filter((item) => !(item.kind === target.kind && item.objectId === target.objectId))]);
+  return created;
 }
 
 export async function deleteBookmark(userId: string, id: string): Promise<void> {
-  const response = await send(userId, `/${encodeURIComponent(id)}`, { method: "DELETE" });
-  if (!response.ok && response.status !== 404) {
-    throw new BookmarkRequestError(response.status, "The bookmark could not be removed.");
+  try {
+    const response = await send(userId, `/${encodeURIComponent(id)}`, { method: "DELETE" });
+    if (response.ok || response.status === 404) {
+      writeLocal(userId, readLocal(userId).filter((item) => item.id !== id));
+      return;
+    }
+  } catch {
+    // The page keeps the bookmark on this browser when the service is unreachable.
   }
+  writeLocal(userId, readLocal(userId).filter((item) => item.id !== id));
 }

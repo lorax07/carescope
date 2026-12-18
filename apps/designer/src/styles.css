@@ -1881,9 +1881,45 @@ a {
   color: #111;
 }
 
+.lims-bookmark-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  margin-bottom: 0.25rem;
+}
+
+.lims-bookmark-current {
+  min-width: 0;
+  color: #344054;
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.lims-bookmark-plus {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.7rem;
+  height: 1.7rem;
+  margin-left: auto;
+  border: 0;
+  border-radius: 999px;
+  background: #6d5efc;
+  color: #fff;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.lims-bookmark-plus:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
 .lims-bookmark-empty,
 .lims-bookmark-error {
-  margin: 0.15rem 0.45rem 0.4rem;
+  margin: 0;
   font-size: 0.75rem;
 }
 
