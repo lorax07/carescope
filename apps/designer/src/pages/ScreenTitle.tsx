@@ -63,6 +63,8 @@ const SUBMODULE_GLYPHS: [string, string][] = [
   ["/app/migration/evidence", "evidence"],
   ["/app/migration/templates", "templates"],
   ["/app/migration", "migration"],
+  ["/app/design/library", "library"],
+  ["/app/workflows/library", "library"],
   ["/app/design", "design"],
   ["/app/workflows", "design"],
 ];

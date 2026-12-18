@@ -360,8 +360,8 @@ export function LibraryPage() {
   return (
     <div className="page">
       <ModuleHeader
-        name="design"
-        title="Workflow Designer"
+        name="library"
+        title="Library"
         subtitle="Configure no-code automations for sample receive, testing, review, CAPA, calibration, and CoA release across the LIMS."
         action={<button type="button" className="btn btn-primary" onClick={createNew}>New workflow</button>}
       />

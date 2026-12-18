@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CLIENT_CHAPTERS, COMPLIANCE_CHAPTERS, CONNECT_CHAPTERS, REPORT_CHAPTERS, REVENUE_CHAPTERS, chapterForPath } from "./moduleChapters";
+import { CLIENT_CHAPTERS, COMPLIANCE_CHAPTERS, CONNECT_CHAPTERS, REPORT_CHAPTERS, REVENUE_CHAPTERS, WORKFLOW_CHAPTERS, chapterForPath } from "./moduleChapters";
 
 describe("client and revenue chapters", () => {
   it("keeps revenue to four work areas and adds Inbox beside the client areas", () => {
@@ -60,6 +60,13 @@ describe("client and revenue chapters", () => {
     expect(chapterForPath(CONNECT_CHAPTERS, "/app/connect/configure")?.id).toBe("interfaces");
     expect(chapterForPath(CONNECT_CHAPTERS, "/app/connect/instruments")?.id).toBe("instruments");
     expect(chapterForPath(CONNECT_CHAPTERS, "/app/connect/apps")?.id).toBe("apps");
+  });
+
+  it("keeps the workflow library under Workflows and leaves the feed on the module home", () => {
+    expect(WORKFLOW_CHAPTERS.map((chapter) => chapter.label)).toEqual(["Library"]);
+    expect(chapterForPath(WORKFLOW_CHAPTERS, "/app/design")).toBeNull();
+    expect(chapterForPath(WORKFLOW_CHAPTERS, "/app/design/library")?.id).toBe("library");
+    expect(chapterForPath(WORKFLOW_CHAPTERS, "/app/workflows/library")?.id).toBe("library");
   });
 
   it("places report pages under Report Studio", () => {

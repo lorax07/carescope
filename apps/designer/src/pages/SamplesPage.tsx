@@ -623,7 +623,7 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
 
       <p className="lims-footnote">
         Sample events can trigger Carescope workflows —{" "}
-        <Link to="/app/workflows">configure automations</Link> for receive, assign, review, and
+        <Link to="/app/design/library">configure automations</Link> for receive, assign, review, and
         CoA release.
       </p>
     </div>

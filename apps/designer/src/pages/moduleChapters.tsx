@@ -132,6 +132,21 @@ export const CONNECT_CHAPTERS: ModuleChapter[] = [
   },
 ];
 
+/** Sequence Workflows. The feed stays on the module home. Library is the designer catalog. */
+export const WORKFLOW_CHAPTERS: ModuleChapter[] = [
+  {
+    id: "library",
+    to: "/app/design/library",
+    label: "Library",
+    question: "System workflows, your workflows, and templates.",
+    hideTools: true,
+    tools: [
+      { to: "/app/design/library", label: "Library", match: "/app/design/library" },
+      { to: "/app/workflows/library", label: "Library", match: "/app/workflows/library" },
+    ],
+  },
+];
+
 export const REPORT_CHAPTERS: ModuleChapter[] = [
   { id: "designer", to: "/app/reports/designer", label: "Report Designer", question: "Designs grouped by report type.", hideTools: true, tools: [{ to: "/app/reports/designer", label: "Report Designer", match: "/app/reports/designer" }] },
 ];

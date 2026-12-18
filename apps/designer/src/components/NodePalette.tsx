@@ -64,7 +64,7 @@ export function NodePalette({ plugins, workflowName }: Props) {
   return (
     <aside className="palette">
       <div className="workflow-designer-sidebar-head">
-        <Link to="/app/workflows" className="btn btn-ghost">← Workflows</Link>
+        <Link to="/app/design/library" className="btn btn-ghost">← Library</Link>
         <div>
           <h2>Workflow Designer</h2>
           <p>{workflowName}</p>

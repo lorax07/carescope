@@ -85,7 +85,7 @@ export function DashboardPage() {
         action={
           <div className="lims-page-actions">
             <Link to="/app/samples" className="btn">Sample worklist</Link>
-            <Link to="/app/workflows" className="btn btn-primary">Automations</Link>
+            <Link to="/app/design/library" className="btn btn-primary">Automations</Link>
           </div>
         }
       />

@@ -327,6 +327,15 @@ export function NavIcon({ name }: { name: string }) {
       </svg>
     );
   }
+  if (name === "library") {
+    return (
+      <svg {...common}>
+        <path d="M4.5 5.5h6v13H5.6A1.1 1.1 0 0 1 4.5 17.4V5.5z" />
+        <path d="M13.5 5.5H19v11.9a1.1 1.1 0 0 1-1.1 1.1H13.5V5.5z" />
+        <path d="M10.5 5.5v13" />
+      </svg>
+    );
+  }
   if (name === "templates") {
     return (
       <svg {...common}>

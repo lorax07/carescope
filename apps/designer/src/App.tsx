@@ -16,7 +16,7 @@ import { ReportDesignScreen } from "./pages/reports/ReportDesignScreen";
 import { SampleDetailBody } from "./pages/SampleDetailPage";
 import { findSample, getSamples } from "./samples";
 import { SectionTabStrip, SectionTabsProvider, sectionFromPath, useSectionTabs, type PinnedTab } from "./sectionTabs";
-import { CLIENT_CHAPTERS, COMPLIANCE_CHAPTERS, CONNECT_CHAPTERS, MIGRATION_CHAPTERS, REPORT_CHAPTERS, REVENUE_CHAPTERS, chapterForPath, type ModuleChapter } from "./pages/moduleChapters";
+import { CLIENT_CHAPTERS, COMPLIANCE_CHAPTERS, CONNECT_CHAPTERS, MIGRATION_CHAPTERS, REPORT_CHAPTERS, REVENUE_CHAPTERS, WORKFLOW_CHAPTERS, chapterForPath, type ModuleChapter } from "./pages/moduleChapters";
 import { INSTRUMENT_CHAPTERS } from "./pages/instruments/InstrumentChrome";
 import { ModuleGlyph, pathToModuleSlug, pathToNavGroup, sectionToModuleSlug, type ModuleSlug } from "./sequenceModules";
 import { findRunSequence, RunSequenceView } from "./testingRuns";
@@ -25,7 +25,7 @@ import { pulsePriorities, togglePriorityFlyout, usePriorityPanel } from "./prior
 import { PriorityFlyout, TopPriorities } from "./pages/crm/TopPriorities";
 
 const NAV = [
-  { to: "/app/design", label: "Workflow Designer" },
+  { to: "/app/design", label: "Workflows" },
   { to: "/app/connectivity", label: "Sequence CRM" },
   { to: "/app/quality", label: "Sequence Compliance" },
   { to: "/app/billing", label: "Sequence Revenue" },
@@ -47,7 +47,8 @@ function shortNavLabel(label: string): string {
     "Sequence Compliance": "Compliance",
     "Sequence Revenue": "Revenue",
     "Workflow design": "Workflow Designer",
-    "Workflow Designer": "Workflow Designer",
+    "Workflow Designer": "Workflows",
+    Workflows: "Workflows",
     "Lab Resources": "Resources",
     "Growth Hub": "Growth",
     "Laboratories & sites": "Sites",
@@ -59,6 +60,7 @@ function shortNavLabel(label: string): string {
 }
 
 function nestedNavFor(to: string) {
+  if (to === "/app/design") return WORKFLOW_CHAPTERS;
   if (to === "/app/billing") return REVENUE_CHAPTERS;
   if (to === "/app/connectivity") return CLIENT_CHAPTERS;
   if (to === "/app/instruments") return INSTRUMENT_CHAPTERS;
@@ -70,6 +72,7 @@ function nestedNavFor(to: string) {
 }
 
 function chaptersForGroup(group: string): readonly ModuleChapter[] {
+  if (group === "design") return WORKFLOW_CHAPTERS;
   if (group === "billing") return REVENUE_CHAPTERS;
   if (group === "instruments") return INSTRUMENT_CHAPTERS;
   if (group === "quality") return COMPLIANCE_CHAPTERS;
@@ -258,7 +261,7 @@ function ShellNav({
         const nested = nestedNavFor(item.to);
         const section = sectionFromPath(item.to);
         const slug = pathToModuleSlug(item.to);
-        const group = item.to === "/app/billing" ? "billing" : item.to === "/app/connectivity" ? "connectivity" : item.to === "/app/quality" ? "quality" : item.to === "/app/migration" ? "migration" : item.to === "/app/connect" ? "connect" : item.to === "/app/reports" ? "reports" : null;
+        const group = item.to === "/app/design" ? "design" : item.to === "/app/billing" ? "billing" : item.to === "/app/connectivity" ? "connectivity" : item.to === "/app/quality" ? "quality" : item.to === "/app/migration" ? "migration" : item.to === "/app/connect" ? "connect" : item.to === "/app/reports" ? "reports" : null;
         const hasChildren = nested.length > 0;
         const open = Boolean(group && groupOpen(group));
         return (
@@ -270,7 +273,7 @@ function ShellNav({
                 aria-label={compact ? item.label : undefined}
                 end={hasChildren}
                 onClick={() => sectionTabs.showSection(section)}
-                className={({ isActive }) => parentClass(slug, hasChildren, isActive)}
+                className={({ isActive }) => parentClass(slug, hasChildren, isActive || (item.to === "/app/design" && pathname === "/app/workflows"))}
               >
                 <span className="lims-nav-icon">
                   <ParentMark slug={slug} fallback={section} />
@@ -315,7 +318,7 @@ function workspaceTabLabel(section: string, menu: { view: string; label: string 
   return (
     menu.find((item) => item.view === section)?.label ??
     {
-      design: "Workflow Designer",
+      design: "Workflows",
       connectivity: "Sequence CRM",
       quality: "Sequence Compliance",
       billing: "Sequence Revenue",
