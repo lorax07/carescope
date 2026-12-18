@@ -5,6 +5,7 @@ describe("sequence module nav mapping", () => {
   it("maps lab sections to landing-page module slugs", () => {
     expect(sectionToModuleSlug("overview")).toBe("operations");
     expect(sectionToModuleSlug("testing")).toBe("operations");
+    expect(sectionToModuleSlug("ops-instruments")).toBe("operations");
     expect(sectionToModuleSlug("instruments")).toBe("instruments");
     expect(sectionToModuleSlug("quality")).toBe("compliance");
     expect(sectionToModuleSlug("connectivity")).toBe("client");
@@ -16,6 +17,7 @@ describe("sequence module nav mapping", () => {
   it("opens the parent group for nested app routes", () => {
     expect(pathToNavGroup("/app")).toBe("operations");
     expect(pathToNavGroup("/app/ops/testing")).toBe("operations");
+    expect(pathToNavGroup("/app/ops/instruments")).toBe("operations");
     expect(pathToNavGroup("/app/connectivity/clients")).toBe("connectivity");
     expect(pathToNavGroup("/app/billing/claims")).toBe("billing");
     expect(pathToNavGroup("/app/instruments")).toBe("instruments");

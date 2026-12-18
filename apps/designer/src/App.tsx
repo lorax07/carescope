@@ -180,7 +180,7 @@ function ShellNav({
               end
               title={compact ? overviewLink.label : undefined}
               aria-label={compact ? overviewLink.label : undefined}
-              onClick={() => sectionTabs.showSection(overviewLink.view)}
+              onClick={() => sectionTabs.showSection(sectionFromPath(labMenuPath(overviewLink.view)))}
               className={({ isActive }) => parentClass("operations", true, isActive)}
             >
               <span className="lims-nav-icon">
@@ -200,7 +200,7 @@ function ShellNav({
                   to={labMenuPath(item.view)}
                   title={compact ? item.label : undefined}
                   aria-label={compact ? item.label : undefined}
-                  onClick={() => sectionTabs.showSection(item.view)}
+                  onClick={() => sectionTabs.showSection(sectionFromPath(labMenuPath(item.view)))}
                   className={({ isActive }) => `lims-nav-item is-core-child${isActive ? " active" : ""}`}
                 >
                   <span className="lims-nav-icon">
@@ -311,7 +311,7 @@ function ShellNav({
 }
 
 function workspaceTabLabel(section: string, menu: { view: string; label: string }[]): string {
-  if (section === "instruments") return "Instruments";
+  if (section === "instruments" || section === "ops-instruments") return "Instruments";
   return (
     menu.find((item) => item.view === section)?.label ??
     {
