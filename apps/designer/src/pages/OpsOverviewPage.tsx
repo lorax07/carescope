@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Filter01, type Filter01Option } from "../components/Filter01";
 import { filter01Match } from "../filter01";
 import { labMenuPath, useLabOperations } from "../labOperations";
-import { isOnHold, useSamples, type SampleRecord } from "../samples";
-import { RevenueChart, StudioLink, paymentBars, shortDate } from "./crm/clientStudio";
+import { CONDITION_LABEL, isOnHold, useSamples, type SampleRecord } from "../samples";
+import { useWorkflowStages } from "../workflowStages";
+import { nextChartZoom, shortDate } from "./crm/clientStudio";
 import { ModuleHeader } from "./ModuleHeader";
 
 const WEEK = {
@@ -12,6 +13,49 @@ const WEEK = {
   onTime: "94%",
   released: "126",
 };
+
+const CHART_YEAR = 2026;
+const CHART_MONTH = 7;
+
+const CONDITION_TONES: ChartTone[] = [
+  { id: "normal", label: CONDITION_LABEL.normal, color: "#7ddec0" },
+  { id: "on_hold", label: CONDITION_LABEL.on_hold, color: "#f0a202" },
+  { id: "problem", label: CONDITION_LABEL.problem, color: "#e07a3d" },
+  { id: "cancelled", label: CONDITION_LABEL.cancelled, color: "#98a2b3" },
+  { id: "rejected", label: CONDITION_LABEL.rejected, color: "#ef4444" },
+];
+
+const PRIORITY_TONES: ChartTone[] = [
+  { id: "STAT", label: "STAT", color: "#ef4444" },
+  { id: "Rush", label: "Rush", color: "#f0a202" },
+  { id: "Routine", label: "Routine", color: "#7b6cf6" },
+];
+
+type ChartTone = { id: string; label: string; color: string };
+
+function receivedDay(value: string): number | null {
+  const [date] = value.split(" ");
+  const [year, month, day] = (date ?? "").split("-").map(Number);
+  if (year !== CHART_YEAR || month !== CHART_MONTH || !day) return null;
+  return day;
+}
+
+function toneCounts(samples: SampleRecord[], tones: ChartTone[], pick: (sample: SampleRecord) => string): Map<string, number> {
+  const counts = new Map(tones.map((tone) => [tone.id, 0]));
+  for (const sample of samples) {
+    const id = pick(sample);
+    if (counts.has(id)) counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
+  return counts;
+}
+
+function toneSummary(samples: SampleRecord[], tones: ChartTone[], pick: (sample: SampleRecord) => string): string {
+  const counts = toneCounts(samples, tones, pick);
+  return tones
+    .filter((tone) => (counts.get(tone.id) ?? 0) > 0)
+    .map((tone) => `${tone.label} ${counts.get(tone.id)}`)
+    .join(", ");
+}
 
 type QueueStage = "received" | "testing" | "review" | "hold";
 
@@ -49,18 +93,26 @@ function stageTone(stage: QueueStage): "draft" | "go" | "review" | "stop" {
 export function OpsOverviewPage() {
   const { menu } = useLabOperations();
   const samples = useSamples();
+  const stages = useWorkflowStages();
   const title = menu.find((item) => item.view === "overview")?.label || "Lab Operations";
   const [filters, setFilters] = useState<string[]>([]);
   const [query, setQuery] = useState("");
   const open = samples.filter((sample) => sample.status !== "released");
-  const stat = open.filter((sample) => sample.priority === "STAT");
   const hold = open.filter(isOnHold);
-  const review = open.filter((sample) => sample.status === "review");
-  const testing = open.filter((sample) => sample.status === "testing" || sample.status === "processing");
-  const series = useMemo(
-    () => paymentBars(samples.map((sample) => ({ at: sample.received, cents: 1 })), 2026, 7),
-    [samples],
+  const stageTones = useMemo<ChartTone[]>(
+    () => stages.map((stage) => ({ id: stage.id, label: stage.label, color: stage.color })),
+    [stages],
   );
+  const chartDays = useMemo(() => {
+    const days = new Date(CHART_YEAR, CHART_MONTH, 0).getDate();
+    const columns = Array.from({ length: days }, () => [] as SampleRecord[]);
+    for (const sample of samples) {
+      const day = receivedDay(sample.received);
+      if (day && day <= days) columns[day - 1]?.push(sample);
+    }
+    const order = new Map(stageTones.map((tone, index) => [tone.id, index]));
+    return columns.map((column) => [...column].sort((a, b) => (order.get(a.status) ?? 99) - (order.get(b.status) ?? 99)));
+  }, [samples, stageTones]);
   const visible = useMemo(() => {
     const priorities = filters.filter((id) => id.startsWith("priority:")).map((id) => id.slice(9));
     const stages = filters.filter((id) => id.startsWith("stage:")).map((id) => id.slice(6));
@@ -85,54 +137,25 @@ export function OpsOverviewPage() {
       </div>
       <div className="client-home">
         <div className="client-home-main">
-          <div className="client-kpis">
-            <StudioLink to={labMenuPath("home")}>
-              <header>
-                <span>Open in lab</span>
-                <em className={stat.length ? "is-down" : "is-up"}>{stat.length ? `${stat.length} STAT` : "Clear"}</em>
-              </header>
-              <strong>{open.length}</strong>
-              <small>Not yet released</small>
-            </StudioLink>
-            <StudioLink to={labMenuPath("testing")}>
-              <header>
-                <span>In testing</span>
-                <em className="is-up">+{testing.length}</em>
-              </header>
-              <strong>{testing.length}</strong>
-              <small>On the bench</small>
-            </StudioLink>
-            <StudioLink to={labMenuPath("review")}>
-              <header>
-                <span>Review</span>
-                <em className={hold.length ? "is-down" : "is-up"}>{hold.length ? `${hold.length} hold` : "Clear"}</em>
-              </header>
-              <strong>{review.length}</strong>
-              <small>Ready to read</small>
-            </StudioLink>
-          </div>
-
-          <section className="client-card client-analytics">
+          <section className="client-card client-analytics queue-activity">
             <header>
               <h2>Queue activity</h2>
               <div>
-                <span className="client-legend"><i /> Received</span>
                 <span className="client-legend is-peak"><i /> Peak day</span>
                 <b>July 2026</b>
                 <small className="client-chart-hint">Ctrl + scroll to zoom</small>
               </div>
             </header>
+            <QueueLegend samples={chartDays.flat()} stageTones={stageTones} />
             <div className="client-analytics-body">
               <div className="client-analytics-side">
-                <p><i className="is-actual" /> Received</p>
-                <p><i className="is-peak" /> Peak day</p>
                 <blockquote>
                   {`Turnaround is ${WEEK.tat} and ${WEEK.onTime} released on time. ${WEEK.released} samples closed this week.`}
                   {hold.length ? ` ${hold.length} still on hold.` : " Nothing is on hold."}
                 </blockquote>
                 <Link className="client-analysis" to={labMenuPath("home")}>Open the queue</Link>
               </div>
-              <RevenueChart series={series} format="count" />
+              <QueueChart days={chartDays} stageTones={stageTones} />
             </div>
           </section>
 
@@ -196,6 +219,107 @@ export function OpsOverviewPage() {
               <p className="client-empty">No samples in this view.</p>
             )}
           </section>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function QueueLegend({ samples, stageTones }: { samples: SampleRecord[]; stageTones: ChartTone[] }) {
+  const groups = [
+    { label: "Stage", tones: stageTones, pick: (sample: SampleRecord) => sample.status },
+    { label: "Condition", tones: CONDITION_TONES, pick: (sample: SampleRecord) => sample.condition },
+    { label: "Priority", tones: PRIORITY_TONES, pick: (sample: SampleRecord) => sample.priority },
+  ];
+  return (
+    <div className="queue-legend">
+      {groups.map((group) => {
+        const counts = toneCounts(samples, group.tones, group.pick);
+        return (
+          <p key={group.label}>
+            <b>{group.label}</b>
+            {group.tones.map((tone) => (
+              <span key={tone.id} className="client-legend">
+                <i style={{ background: tone.color }} />
+                {tone.label}
+                <em>{counts.get(tone.id) ?? 0}</em>
+              </span>
+            ))}
+          </p>
+        );
+      })}
+      <p className="queue-legend-note">Each sample is three dots, left to right: stage, condition, priority.</p>
+    </div>
+  );
+}
+
+function QueueChart({ days, stageTones }: { days: SampleRecord[][]; stageTones: ChartTone[] }) {
+  const [zoom, setZoom] = useState(1);
+  const scroller = useRef<HTMLDivElement>(null);
+  const totals = days.map((day) => day.length);
+  const max = Math.max(...totals, 1);
+  const peak = totals.reduce((best, value, index) => (value > (totals[best] ?? 0) ? index : best), 0);
+  const peakValue = totals[peak] ?? 0;
+  const axisLabel = (value: number) => String(Math.max(1, Math.round(value)));
+  useEffect(() => {
+    const node = scroller.current;
+    if (!node) return;
+    const onWheel = (event: WheelEvent) => {
+      if (!event.ctrlKey && !event.metaKey) return;
+      event.preventDefault();
+      setZoom((current) => nextChartZoom(current, event.deltaY, true));
+    };
+    node.addEventListener("wheel", onWheel, { passive: false });
+    return () => node.removeEventListener("wheel", onWheel);
+  }, []);
+
+  return (
+    <div
+      className="client-chart-scroll"
+      ref={scroller}
+      tabIndex={0}
+      data-chart-zoom={zoom}
+      aria-label={`Queue activity for July 2026. Each sample is stage, condition, then priority. The highest day is day ${peak + 1} with ${peakValue} samples. Hold Control and scroll up to zoom in, or scroll down to zoom out.`}
+    >
+      <div className="client-chart-zoom" style={{ zoom }}>
+        <div className="client-chart" role="presentation">
+          <div className="client-chart-axis">
+            {[1, 0.66, 0.33].map((step) => (
+              <span key={step}>{axisLabel(max * step)}</span>
+            ))}
+          </div>
+          <div className="client-chart-plot">
+            {days.map((day, index) => {
+              const isPeak = index === peak && peakValue > 0;
+              const title = day.length
+                ? `Day ${index + 1}, ${day.length} samples. Stage: ${toneSummary(day, stageTones, (sample) => sample.status)}. Condition: ${toneSummary(day, CONDITION_TONES, (sample) => sample.condition)}. Priority: ${toneSummary(day, PRIORITY_TONES, (sample) => sample.priority)}.`
+                : `Day ${index + 1}, no samples.`;
+              return (
+                <div key={index} className={`client-chart-col${isPeak ? " is-busy" : ""}${day.length ? " has-samples" : ""}`} title={title}>
+                  {isPeak ? <b>{peakValue}</b> : null}
+                  <span style={day.length ? { height: `${(day.length / peakValue) * 100}%` } : undefined}>
+                    {day.length ? (
+                      day.map((sample) => {
+                        const stage = stageTones.find((tone) => tone.id === sample.status);
+                        const condition = CONDITION_TONES.find((tone) => tone.id === sample.condition);
+                        const priority = PRIORITY_TONES.find((tone) => tone.id === sample.priority);
+                        return (
+                          <span key={sample.accessionId} className="queue-dot-row">
+                            <i style={{ background: stage?.color ?? "#b7f0dc" }} title={stage?.label ?? sample.status} />
+                            <i style={{ background: condition?.color ?? "#b7f0dc" }} title={condition?.label ?? sample.condition} />
+                            <i style={{ background: priority?.color ?? "#7b6cf6" }} title={priority?.label ?? sample.priority} />
+                          </span>
+                        );
+                      })
+                    ) : (
+                      <i className="is-quiet" />
+                    )}
+                  </span>
+                  {index % 5 === 0 || isPeak ? <small>{isPeak ? `Day ${index + 1}` : index + 1}</small> : <small />}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </div>

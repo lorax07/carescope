@@ -7695,6 +7695,90 @@ button.palette-category-title {
   color: #fff;
 }
 
+.queue-activity {
+  margin-top: 0;
+}
+
+.queue-legend {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.85rem;
+}
+
+.queue-legend p,
+.queue-legend-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.7rem;
+  margin: 0;
+  color: #667085;
+  font-size: 0.75rem;
+}
+
+.queue-legend b {
+  min-width: 4.8rem;
+  color: #1d2433;
+  font-size: 0.75rem;
+}
+
+.queue-legend em {
+  margin-left: 0.12rem;
+  color: #98a2b3;
+  font-style: normal;
+}
+
+.queue-legend-note {
+  color: #98a2b3;
+}
+
+.queue-activity .client-chart-scroll {
+  max-height: none;
+  overflow: visible;
+}
+
+.queue-activity .client-chart {
+  min-height: 220px;
+}
+
+.queue-activity .client-chart-plot {
+  align-items: stretch;
+  min-height: 176px;
+}
+
+.queue-activity .client-chart-col.has-samples > span {
+  justify-content: space-between;
+  width: 100%;
+}
+
+.queue-activity .queue-dot-row {
+  flex: 1 1 auto;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  max-height: 16px;
+  gap: 2px;
+}
+
+.queue-activity .client-chart-col i {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+}
+
+.queue-activity .client-chart-col i.is-quiet {
+  width: 7px;
+  height: 7px;
+  background: #b7f0dc;
+}
+
+.queue-activity .client-chart-col.is-busy small {
+  padding: 0.05rem 0.25rem;
+  border-radius: 6px;
+  background: #7b6cf6;
+  color: #fff;
+}
+
 .client-pills {
   display: flex;
   flex-wrap: wrap;
