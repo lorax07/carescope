@@ -9677,8 +9677,8 @@ button.client-kpi.is-on {
   --rail-select: #4c418f;
   --rail-select-text: #8b7cf6;
   --screen-title: 18px;
-  --app-canvas: #f1ebf8;
-  background: var(--app-canvas);
+  --app-canvas: #e7e0ff;
+  background: #e7e0ff;
 }
 
 .lims-shell.is-app-rail.is-nav-open {
@@ -10053,7 +10053,12 @@ button.client-kpi.is-on {
 .lims-shell.is-app-rail .lims-main {
   margin-left: var(--client-rail);
   margin-right: 0;
-  background: var(--app-canvas);
+  background-color: #e7e0ff;
+  background-image:
+    radial-gradient(closest-side at 88% 0, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0) 72%),
+    linear-gradient(100deg, #f3efff 0%, #e7e0ff 58%, #ddd4ff 100%);
+  background-repeat: no-repeat;
+  background-size: 62% 24rem, auto;
   transition: margin-left 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -10069,7 +10074,7 @@ button.client-kpi.is-on {
 }
 
 .lims-shell.is-client .lims-topbar,
-.lims-shell.is-app-rail:has(.client-hero) .lims-topbar {
+.lims-shell.is-app-rail .lims-topbar {
   background: transparent;
   border-bottom-color: transparent;
   box-shadow: none;
@@ -10226,12 +10231,14 @@ button.client-kpi.is-on {
 .lims-shell.is-app-rail .lims-page,
 .lims-shell.is-app-rail .page,
 .lims-shell.is-app-rail .client-studio,
-.lims-shell.is-app-rail .lims-page.client-studio {
-  background: var(--app-canvas);
+.lims-shell.is-app-rail .lims-page.client-studio,
+.lims-shell.is-app-rail .client-hero-sheet,
+.lims-shell.is-app-rail .client-hero-banner {
+  background: transparent;
 }
 
-.lims-shell.is-app-rail .client-hero-sheet {
-  background: var(--app-canvas);
+.lims-shell.is-app-rail .client-hero-banner::after {
+  content: none;
 }
 
 .client-hero {
