@@ -149,10 +149,6 @@ export function WorkflowSocialPage() {
       />
 
       <div className="workflow-social-tools">
-        <label>
-          <span className="sr-only">Search shared workflows</span>
-          <input type="search" value={query} placeholder="Search workflows" onChange={(event) => setQuery(event.target.value)} />
-        </label>
         <nav className="subtab01" role="tablist" aria-label="Workflow feed">
           {TABS.map((item) => (
             <button
@@ -167,6 +163,10 @@ export function WorkflowSocialPage() {
             </button>
           ))}
         </nav>
+        <label>
+          <span className="sr-only">Search shared workflows</span>
+          <input type="search" value={query} placeholder="Search workflows" onChange={(event) => setQuery(event.target.value)} />
+        </label>
       </div>
 
       {tab === "topics" ? (
