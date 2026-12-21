@@ -177,7 +177,7 @@ export function OpsOverviewPage() {
         <div className="client-home-main">
           <section className="client-card client-analytics queue-activity">
             <header>
-              <h2>Queue activity</h2>
+              <h2>Overview</h2>
               <div>
                 <span className="client-legend is-peak"><i /> Peak day</span>
                 <b>July 2026</b>
@@ -198,7 +198,7 @@ export function OpsOverviewPage() {
 
           <section className="client-card client-projects">
             <header>
-              <h2>Open samples</h2>
+              <h2>Samples</h2>
             </header>
             <Filter01
               label="Samples"
@@ -422,7 +422,7 @@ function QueueChart({ days, stageTones, pick }: { days: SampleRecord[][]; stageT
       ref={scroller}
       tabIndex={0}
       data-chart-zoom={zoom}
-      aria-label={`Queue activity for July 2026. Each sample is stage, condition, then priority. The highest day is day ${peak + 1} with ${peakValue} samples.${pickIsOn(pick) ? " Samples outside the selected buttons are dimmed." : ""} Hold Control and scroll up to zoom in, or scroll down to zoom out.`}
+      aria-label={`Overview for July 2026. Each sample is stage, condition, then priority. The highest day is day ${peak + 1} with ${peakValue} samples.${pickIsOn(pick) ? " Samples outside the selected buttons are dimmed." : ""} Hold Control and scroll up to zoom in, or scroll down to zoom out.`}
     >
       <div className="client-chart-zoom" style={{ zoom }}>
         <div className="client-chart" role="presentation">
