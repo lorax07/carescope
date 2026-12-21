@@ -15,11 +15,9 @@ import { SYSTEM_WORKFLOWS, systemWorkflowTree, type SystemWorkflowDefinition } f
 function SystemModuleCard({
   group,
   onOpen,
-  onPreview,
 }: {
   group: ReturnType<typeof systemWorkflowTree>[number];
   onOpen: (workflow: SystemWorkflowDefinition) => void;
-  onPreview: (id: string) => void;
 }) {
   const rowRef = useRef<HTMLDivElement>(null);
   const [overflow, setOverflow] = useState(false);
@@ -100,7 +98,6 @@ function SystemModuleCard({
                 </div>
                 <div className="system-workflow-path-actions">
                   <button type="button" className="btn btn-primary btn-mini" onClick={() => onOpen(workflow)}>Open</button>
-                  <button type="button" className="btn btn-mini" onClick={() => onPreview(workflow.id)}>Preview</button>
                 </div>
               </header>
               <ol>
@@ -202,9 +199,6 @@ function beginDialogDrag(
 export function LibraryPage() {
   const navigate = useNavigate();
   const [tick, setTick] = useState(0);
-  const [previewId, setPreviewId] = useState<string | null>(null);
-  const [previewScreenIndex, setPreviewScreenIndex] = useState(0);
-  const [previewNotice, setPreviewNotice] = useState("");
   const [templatePrompt, setTemplatePrompt] = useState<{ id: string; name: string } | null>(null);
   const [templateBranch, setTemplateBranch] = useState<"new" | "current" | null>(null);
   const [currentWorkflowId, setCurrentWorkflowId] = useState("");
@@ -212,7 +206,6 @@ export function LibraryPage() {
   const [tutorialId, setTutorialId] = useState<string | null>(null);
   const [tutorialFrame, setTutorialFrame] = useState(0);
   const [tutorialPlaying, setTutorialPlaying] = useState(false);
-  const [previewDialogPosition, setPreviewDialogPosition] = useState<DialogPosition>({ x: 0, y: 0 });
   const [templateDialogPosition, setTemplateDialogPosition] = useState<DialogPosition>({ x: 0, y: 0 });
   const [tutorialDialogPosition, setTutorialDialogPosition] = useState<DialogPosition>({ x: 0, y: 0 });
   const workflows = useMemo(() => {
@@ -246,9 +239,6 @@ export function LibraryPage() {
     navigate(`/app/workflows/${wf.id}`);
   };
 
-  const preview = SYSTEM_WORKFLOWS.find((workflow) => workflow.id === previewId);
-  const previewStage = preview?.stages[previewScreenIndex] ?? preview?.stages[0];
-  const previewScreen = previewStage?.screen;
   const selectedCurrentWorkflow = currentWorkflowId ? workflowService.get(currentWorkflowId) : undefined;
 
   const materializeSystemWorkflow = (systemWorkflow: SystemWorkflowDefinition) => {
@@ -310,13 +300,6 @@ export function LibraryPage() {
     navigate(`/app/workflows/${updated.id}`);
   };
 
-  const openPreview = (id: string) => {
-    setPreviewId(id);
-    setPreviewScreenIndex(0);
-    setPreviewNotice("");
-    setPreviewDialogPosition({ x: 0, y: 0 });
-  };
-
   const selectCurrentWorkflow = (value: string) => {
     setConnectNodeId("");
     if (value.startsWith("system:")) {
@@ -376,7 +359,7 @@ export function LibraryPage() {
         </div>
         <div className="system-workflow-modules">
           {systemWorkflowTree().map((group) => (
-            <SystemModuleCard key={group.module} group={group} onOpen={openSystemWorkflow} onPreview={openPreview} />
+            <SystemModuleCard key={group.module} group={group} onOpen={openSystemWorkflow} />
           ))}
         </div>
       </section>
@@ -547,71 +530,6 @@ export function LibraryPage() {
                 <b>{tutorial.frames[tutorialFrame]?.[0]}</b>
                 <p>{tutorial.frames[tutorialFrame]?.[1]}</p>
               </div>
-            </div>
-          </div>
-        </div>
-      ) : null}
-
-      {preview ? (
-        <div className="lims-modal-backdrop" role="presentation" onClick={() => setPreviewId(null)}>
-          <div className="lims-modal lims-modal-wide workflow-module-preview" style={{ transform: `translate(${previewDialogPosition.x}px, ${previewDialogPosition.y}px)` }} role="dialog" aria-modal="true" aria-labelledby="workflow-preview-title" onClick={(event) => event.stopPropagation()}>
-            <div className="lims-dialog-bar is-draggable" onPointerDown={(event) => beginDialogDrag(event, previewDialogPosition, setPreviewDialogPosition)}>
-              <div>
-                <p className="lims-eyebrow">{preview.module}</p>
-                <h2 id="workflow-preview-title">{preview.name}</h2>
-              </div>
-              <button type="button" className="btn" onClick={() => setPreviewId(null)}>Close</button>
-            </div>
-            <div className="workflow-preview-layout">
-              <aside>
-                <b>Workflow Stages Screens</b>
-                <ol className="workflow-stage-screen-list">
-                  {preview.stages.map((stage, index) => (
-                    <li className={index === previewScreenIndex ? "is-active" : undefined} key={stage.id}>
-                      <button type="button" onClick={() => { setPreviewScreenIndex(index); setPreviewNotice(""); }}>
-                        <span>{index + 1}</span>
-                        <div><b>{stage.label}</b><small>{stage.screen.name}</small></div>
-                      </button>
-                    </li>
-                  ))}
-                </ol>
-              </aside>
-              <section className="workflow-screen-preview">
-                <div className="workflow-screen-browser">
-                  <span /><span /><span />
-                  <b>{previewScreen?.name}</b>
-                </div>
-                <p className="lims-eyebrow">Screen preview</p>
-                <h3>{previewScreen?.title}</h3>
-                <p>{previewScreen?.description}</p>
-                <div className="workflow-preview-fields" key={previewScreen?.name}>
-                  {previewScreen?.fields.split("\n").filter(Boolean).map((field, index) => (
-                    <label className={index > 1 ? "is-wide" : undefined} key={field}>
-                      {field}
-                      {index > 1 ? <textarea defaultValue={`Enter ${field.toLowerCase()}`} /> : <input defaultValue="" placeholder={`Enter ${field.toLowerCase()}`} />}
-                    </label>
-                  ))}
-                </div>
-                {previewNotice ? <p className="workflow-preview-notice" role="status">{previewNotice}</p> : null}
-                <div className="lims-modal-actions">
-                  <button type="button" className="btn" disabled={previewScreenIndex === 0} onClick={() => setPreviewScreenIndex((index) => Math.max(0, index - 1))}>Back</button>
-                  <button type="button" className="btn" onClick={() => setPreviewNotice(`${previewScreen?.name} draft saved`)}>Save draft</button>
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={() => {
-                      if (previewScreenIndex < preview.stages.length - 1) {
-                        setPreviewScreenIndex((index) => index + 1);
-                        setPreviewNotice("");
-                      } else {
-                        setPreviewNotice("Preview complete");
-                      }
-                    }}
-                  >
-                    {previewScreen?.primaryAction ?? (previewScreenIndex === preview.stages.length - 1 ? "Complete preview" : "Continue")}
-                  </button>
-                </div>
-              </section>
             </div>
           </div>
         </div>

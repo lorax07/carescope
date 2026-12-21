@@ -6385,6 +6385,103 @@ button.palette-category-title {
   background: #f4f7fb;
 }
 
+.workflow-screen-copy {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.workflow-screen-copy-edit {
+  display: flex;
+  align-items: end;
+  gap: 0.65rem;
+  min-height: 2.4rem;
+}
+
+.workflow-screen-copy-edit p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.workflow-screen-copy-edit label {
+  display: grid;
+  gap: 0.25rem;
+  flex: 1 1 auto;
+  color: #344054;
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.workflow-screen-copy-edit input {
+  width: 100%;
+  min-height: 2.2rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid #e4e0f2;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.workflow-screen-copy-stage {
+  overflow: auto;
+  max-height: calc(100vh - 13rem);
+  border: 1px solid #e4e0f2;
+  border-radius: 16px;
+  background: #e7e0ff;
+}
+
+.workflow-screen-copy-stage .lims-page,
+.workflow-screen-copy-stage .page {
+  padding-top: 0.85rem;
+}
+
+.workflow-screen-copy-stage .client-hero {
+  position: static;
+}
+
+.workflow-screen-copy-stage .is-screen-edit {
+  outline: 2px solid #6d5efc;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.workflow-screen-task-copy {
+  display: grid;
+  gap: 0.7rem;
+  padding: 1.1rem 1.2rem 1.3rem;
+  background: #fff;
+}
+
+.workflow-screen-task-copy h2,
+.workflow-screen-task-copy p {
+  margin: 0;
+}
+
+.workflow-screen-task-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.workflow-screen-task-fields label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.workflow-screen-task-fields input {
+  min-height: 2.2rem;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #e4e0f2;
+  border-radius: 10px;
+}
+
+.workflow-screen-task-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
 .workflow-screen-editor-head {
   margin-bottom: 1rem;
 }
