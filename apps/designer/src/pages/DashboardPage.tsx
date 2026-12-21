@@ -137,7 +137,7 @@ export function DashboardPage() {
                   <th>Client</th>
                   <th>Test</th>
                   <th>Priority</th>
-                  <th>Stage & Condition</th>
+                  <th>Workflow Stage and Condition</th>
                   <th>Analyst</th>
                   <th>Due</th>
                 </tr>
