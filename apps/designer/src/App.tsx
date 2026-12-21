@@ -535,6 +535,37 @@ function AppFrame() {
   }, [navOpen, edge, viewport, dragging, settling, docked, dockTick]);
 
   useLayoutEffect(() => {
+    const workspace = workspaceRef.current;
+    if (!workspace || !priorityPanel.pinned) {
+      workspace?.style.removeProperty("--priorities-offset");
+      return;
+    }
+    const sync = () => {
+      const hero = workspace.querySelector(".client-hero");
+      const workspaceTop = workspace.getBoundingClientRect().top;
+      const headerBottom = headerRef.current?.getBoundingClientRect().bottom ?? headerH;
+      const heroBottom = hero?.getBoundingClientRect().bottom ?? 0;
+      const offset = Math.round(Math.max(headerBottom, heroBottom) - workspaceTop + 7);
+      const next = `${offset}px`;
+      if (workspace.style.getPropertyValue("--priorities-offset") !== next) {
+        workspace.style.setProperty("--priorities-offset", next);
+      }
+    };
+    sync();
+    const observer = new ResizeObserver(sync);
+    observer.observe(workspace);
+    const hero = workspace.querySelector(".client-hero");
+    if (hero) observer.observe(hero);
+    const frame = window.requestAnimationFrame(sync);
+    window.addEventListener("resize", sync);
+    return () => {
+      observer.disconnect();
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("resize", sync);
+    };
+  }, [priorityPanel.pinned, location.pathname, headerH, sectionTabs.activeId, sectionTabs.presentation]);
+
+  useLayoutEffect(() => {
     if (!docked || dragging || settling) return;
     const measured = dockRef.current?.offsetWidth ?? LAUNCHER;
     const next = snappedPos(edge, viewport.width, measured);

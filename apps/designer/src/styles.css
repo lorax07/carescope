@@ -3078,12 +3078,12 @@ a {
 
 .lims-workspace.is-priorities-pinned > .app-priorities-rail {
   position: sticky;
-  top: calc(var(--header-h, 3.85rem) + 1.35rem);
+  top: var(--priorities-offset, calc(var(--header-h, 3.85rem) + 1.35rem));
   flex: 0 0 360px;
   width: 360px;
   align-self: flex-start;
-  max-height: calc(100vh - var(--header-h, 3.85rem) - 2.4rem);
-  margin: 1.35rem 1.1rem 1.5rem 0;
+  max-height: calc(100vh - var(--priorities-offset, 5.2rem) - 1rem);
+  margin: var(--priorities-offset, calc(var(--header-h, 3.85rem) + 1.35rem)) 1.1rem 1.5rem 0;
   overflow-x: hidden;
   overflow-y: auto;
 }
@@ -10384,7 +10384,13 @@ button.client-kpi.is-on {
 
 .lims-shell.is-client .lims-topbar,
 .lims-shell.is-app-rail .lims-topbar {
-  background: transparent;
+  background-color: #e7e0ff;
+  background-image:
+    radial-gradient(closest-side at 88% 0, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0) 72%),
+    linear-gradient(100deg, #f3efff 0%, #e7e0ff 58%, #ddd4ff 100%);
+  background-repeat: no-repeat;
+  background-size: 62% 24rem, auto;
+  background-position: right top, left top;
   border-bottom-color: transparent;
   box-shadow: none;
   backdrop-filter: none;
@@ -10563,7 +10569,7 @@ button.client-kpi.is-on {
     radial-gradient(closest-side at 88% 0, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0) 72%),
     linear-gradient(100deg, #f3efff 0%, #e7e0ff 58%, #ddd4ff 100%);
   background-repeat: no-repeat;
-  background-size: 62% 24rem, 100% 100vh;
+  background-size: 62% 24rem, auto;
   background-position: right top, left top;
 }
 
