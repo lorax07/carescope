@@ -67,13 +67,10 @@ export function RevenueClaimTable({
     <section className={`client-card client-projects${scroll ? " is-scroll" : ""}`}>
       <header>
         <h2>Manage Claims</h2>
-        <label>
-          <span className="sr-only">Search claims</span>
-          <input value={query} onChange={(event) => onQuery(event.target.value)} placeholder="Search" aria-label="Search claims" />
-        </label>
       </header>
       <Filter01
         label="Claims"
+        placeholder="Search claims..."
         scope="claims"
         options={CLAIM_FILTERS.filter((item) => item.id !== "all").map((item) => ({ id: item.id, label: item.label, category: "Status" }))}
         selected={filters}

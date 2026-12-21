@@ -279,13 +279,10 @@ export function ProjectTable({
     <section className={`client-card client-projects${scroll ? " is-scroll" : ""}`}>
       <header>
         <h2>{title}</h2>
-        <label>
-          <span className="sr-only">Search projects</span>
-          <input value={query} onChange={(event) => onQuery(event.target.value)} placeholder="Search" aria-label="Search projects" />
-        </label>
       </header>
       <Filter01
         label="Projects"
+        placeholder="Search projects..."
         scope="projects"
         options={PROJECT_FILTERS.map((item) => ({ id: item.id, label: item.label, category: "Status" }))}
         selected={filters}

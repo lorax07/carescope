@@ -1,9 +1,10 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { completeTask, crmCanWrite, setTaskStatus, useCrm, type TaskPriority, type TaskStatus } from "../../crm";
 import { ClientAvatar, shortDate } from "./clientStudio";
 import { CrmAccountLink } from "./CrmRecordStrip";
 import { Filter01 } from "../../components/Filter01";
+import { filter01Match } from "../../filter01";
 import { CrmEmpty, CrmModuleTitle, CrmShell } from "./CrmShell";
 
 const SCOPES = [
@@ -34,16 +35,19 @@ export function CrmTasksPage() {
   const client = params.get("client") || "all";
   const clients = client === "all" ? [] : client.split(",").filter(Boolean);
   const focus = params.get("task") || "";
+  const [query, setQuery] = useState("");
   const rows = useMemo(() => {
     return overlay.tasks.filter((item) => {
       if (clients.length && !clients.includes(item.accountId)) return false;
+      const account = accounts.find((row) => row.id === item.accountId);
+      if (query.trim() && !filter01Match(`${item.title} ${item.owner} ${account?.name ?? ""}`, query)) return false;
       if (!scopes.length) return true;
       if (scopes.includes("open") && item.status !== "done") return true;
       if (scopes.includes("in_progress") && item.status === "in_progress") return true;
       if (scopes.includes("done") && item.status === "done") return true;
       return false;
     });
-  }, [overlay.tasks, scopes, clients]);
+  }, [accounts, overlay.tasks, query, scopes, clients]);
   const counts = {
     open: overlay.tasks.filter((item) => item.status !== "done").length,
     progress: overlay.tasks.filter((item) => item.status === "in_progress").length,
@@ -98,6 +102,9 @@ export function CrmTasksPage() {
           <section className="client-card client-task-board">
             <Filter01
               label="Cases"
+              placeholder="Search cases..."
+              query={query}
+              onQuery={setQuery}
               options={[
                 ...SCOPES.filter((item) => item.id !== "all").map((item) => ({ id: item.id, label: item.label, category: "Status" })),
                 ...accounts.map((account) => ({ id: `account:${account.id}`, label: account.name, category: "Account" })),

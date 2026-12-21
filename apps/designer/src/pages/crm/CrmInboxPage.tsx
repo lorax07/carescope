@@ -236,13 +236,10 @@ export function CrmInboxPage() {
         <section className="inbox-list" aria-label="All messages">
           <header>
             <h1>All messages</h1>
-            <label>
-              <span className="sr-only">Search messages</span>
-              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search" aria-label="Search messages" />
-            </label>
             <Filter01
               className="is-inline"
               label="Messages"
+              placeholder="Search messages..."
               options={PLATFORMS.filter((item) => item.id !== "all").map((item) => ({ id: item.id, label: item.label, category: "Channel" }))}
               selected={platforms}
               onChange={(ids) => setPlatforms(ids.filter((id): id is CommunicationKind => id === "email" || id === "call" || id === "meeting" || id === "note"))}

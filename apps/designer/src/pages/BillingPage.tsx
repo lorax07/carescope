@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AccountLink, AccountTable } from "../components/AccountTable";
 import { StageConditionCell } from "../components/StageConditionCell";
+import { SampleTatCell } from "../components/SampleTatCell";
+import { SampleRowMenu } from "../components/SampleRowMenu";
 import { accountById, accountByName, CRM_ACCOUNTS } from "../crmAccounts";
 import {
   aging,
@@ -442,6 +444,7 @@ function WorkTable({
   const chargeRows = rows.filter((row): row is Extract<WorkRow, { kind: "charge" }> => row.kind === "charge");
   const sampleRows = rows.filter((row): row is Extract<WorkRow, { kind: "sample" }> => row.kind === "sample");
   const stages = useWorkflowStages();
+  const navigate = useNavigate();
   if (stage === "awaiting" || stage === "capture") {
     return (
       <div className="lims-table-wrap">
@@ -452,13 +455,15 @@ function WorkTable({
               <th>Account</th>
               <th>Tests</th>
               <th>Stage & Condition</th>
+              <th>TAT</th>
               <th>Result</th>
+              <th className="sample-row-menu-head"><span className="sr-only">Row actions</span></th>
             </tr>
           </thead>
           <tbody>
             {sampleRows.length === 0 ? (
               <tr>
-                <td colSpan={5}>Nothing in this stage.</td>
+                <td colSpan={7}>Nothing in this stage.</td>
               </tr>
             ) : (
               sampleRows.map((row) => (
@@ -476,7 +481,17 @@ function WorkTable({
                     <StageConditionCell status={row.sample.status} condition={row.sample.condition} stages={stages} />
                   </td>
                   <td>
+                    <SampleTatCell sample={row.sample} />
+                  </td>
+                  <td>
                     <SampleResultButton sample={row.sample} onOpen={onViewResults} />
+                  </td>
+                  <td>
+                    <SampleRowMenu
+                      sample={row.sample}
+                      onOpen={(item) => navigate(`/app/samples/${item.accessionId}`)}
+                      onResults={onViewResults}
+                    />
                   </td>
                 </tr>
               ))

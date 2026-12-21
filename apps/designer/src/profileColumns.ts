@@ -30,7 +30,15 @@ export function saveProfileColumnOrder(order: SampleColumnId[], username = profi
 
 export function orderColumns(columns: SampleColumn[], order: SampleColumnId[] | null): SampleColumn[] {
   if (!order?.length) return columns;
-  const rank = new Map(order.map((id, index) => [id, index]));
+  const placed = order.includes("tat") || !columns.some((column) => column.id === "tat")
+    ? order
+    : (() => {
+        const next = [...order];
+        const after = next.indexOf("status");
+        next.splice(after >= 0 ? after + 1 : next.length, 0, "tat");
+        return next;
+      })();
+  const rank = new Map(placed.map((id, index) => [id, index]));
   return [...columns].sort((a, b) => {
     const left = rank.get(a.id);
     const right = rank.get(b.id);

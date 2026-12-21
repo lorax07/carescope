@@ -100,6 +100,7 @@ export function RcmArPage() {
         </header>
         <Filter01
           label="Receivables"
+          placeholder="Search receivables..."
           query={query}
           onQuery={setQuery}
           options={[

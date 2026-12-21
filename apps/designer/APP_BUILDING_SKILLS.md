@@ -12,7 +12,7 @@ Selectable buttons use the Sequence Operations filter pill. At rest the button i
 
 ## Filter01
 
-Filtering uses one field. Selected values sit in that field as chips with a colored dot, and each chip can be removed. Opening the field shows a search, then All. All has a dropdown of the categories for the items on that page, and the list under it is the items in the chosen category. An Apply pill sits on the right of All and commits the checks and the search. A pin on the right inside the filter field saves that filter as a pill beside the field. Clicking the saved pill applies it. A star in the search matches any text. Ten searches are stored, newest first, and the oldest drops off when an eleventh is saved. Use the `Filter01` component in `src/components/Filter01.tsx`.
+Filtering uses one bar. The left side is a search. The right side has a dropdown for each category on that page. With nothing chosen, the dropdown reads All and the category, such as All Tests, All Status, and All Locations. Opening a dropdown shows that category’s values, and choosing a value filters the list. A funnel button opens the same filters and can clear them. Export sits beside the bar and downloads the visible rows. On the sample list the search reads Search by sample ID, test, or patient. A star in the search matches any text. Use the `Filter01` component in `src/components/Filter01.tsx`.
 
 ## Tab01
 
@@ -44,7 +44,7 @@ When a workflow changes while the app is being designed, update the system workf
 
 ## sampletable01
 
-The sample table used on Lab Operations Home, Testing, Review, and Release. A checkbox selects the row. Accession ID is a purple link with no underline, and that column sits close to the checkbox. Order ID shows the order and a folder for the scanned paperwork. Received, Client, Tests, Priority, Stage & Condition, Location, and Site follow. Priority is a pill: STAT is red, Rush is orange, and Routine is gray. Stage & Condition uses the stage icon and the condition mark. The last column is Result. View Results appears there only when that sample has results, and it opens the results. The same Result column belongs on every other table that lists these samples.
+The sample table used on Lab Operations Home, Testing, Review, and Release. A checkbox selects the row. Accession ID is a purple link with no underline, and that column sits close to the checkbox. Order ID shows the order and a folder for the scanned paperwork. Received, Client, Tests, Priority, Stage & Condition, TAT, Location, and Site follow. Priority is a pill: STAT is red, Rush is orange, and Routine is gray. Stage & Condition uses the stage icon and the condition mark. TAT shows two lines. B is Business and L is Lab. Each line has a clock and the time left, or Overdue when that turnaround has passed. Business is the tighter promise. A line is orange when less than an hour remains and red when it is overdue. The Result column shows View Results only when that sample has results, and it opens the results. A vertical three-dot button sits on the far right of every row, after Result. The same TAT column, Result column, and three-dot button belong on every other table that lists these samples.
 
 ## FilterButton01
 

@@ -89,6 +89,7 @@ function ReportingLedger() {
       <div className="report-ledger-tools">
         <Filter01
           label="Reports"
+          placeholder="Search reports..."
           scope="report-studio"
           options={options}
           selected={filters}
