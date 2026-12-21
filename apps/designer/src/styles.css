@@ -3622,7 +3622,8 @@ button.crm-record-link {
 }
 
 .lims-table th.is-stage {
-  max-width: 7.4rem;
+  min-width: 7.5rem;
+  max-width: 8.2rem;
   white-space: normal;
   line-height: 1.15;
   cursor: grab;

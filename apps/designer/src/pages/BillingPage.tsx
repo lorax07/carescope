@@ -454,7 +454,7 @@ function WorkTable({
               <th>Accession</th>
               <th>Account</th>
               <th>Tests</th>
-              <th>Stage & Condition</th>
+              <th>Workflow Stage and Condition</th>
               <th>TAT</th>
               <th>Result</th>
               <th className="sample-row-menu-head"><span className="sr-only">Row actions</span></th>

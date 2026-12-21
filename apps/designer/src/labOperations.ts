@@ -72,7 +72,7 @@ export const DEFAULT_LAB_OPERATIONS: LabOperationsConfig = {
     { id: "client", label: "Client", enabled: true },
     { id: "tests", label: "Tests", enabled: true },
     { id: "priority", label: "Priority", enabled: true },
-    { id: "status", label: "Stage & Condition", enabled: true },
+    { id: "status", label: "Workflow Stage and Condition", enabled: true },
     { id: "tat", label: "TAT", enabled: true },
     { id: "custody", label: "Location", enabled: true },
     { id: "site", label: "Site", enabled: true },
@@ -135,7 +135,7 @@ function mergeColumns(saved: SampleColumn[] | undefined): SampleColumn[] {
       column.id === "custody"
         ? "Location"
         : column.id === "status"
-          ? "Stage & Condition"
+          ? "Workflow Stage and Condition"
           : column.id === "tat"
             ? "TAT"
             : column.label?.trim()
