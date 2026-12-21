@@ -21,7 +21,7 @@ import { INSTRUMENT_CHAPTERS } from "./pages/instruments/InstrumentChrome";
 import { ModuleGlyph, pathToModuleSlug, pathToNavGroup, sectionToModuleSlug, type ModuleSlug } from "./sequenceModules";
 import { findRunSequence, RunSequenceView } from "./testingRuns";
 import { StartTestingWorkflow } from "./components/StartTestingWorkflow";
-import { pulsePriorities, togglePriorityFlyout, usePriorityPanel } from "./priorityPanel";
+import { togglePriorityFlyout, usePriorityPanel } from "./priorityPanel";
 import { PriorityFlyout } from "./pages/crm/TopPriorities";
 
 const NAV = [
@@ -716,16 +716,10 @@ function AppFrame() {
             type="button"
             data-priority-bell=""
             aria-label="Top priorities"
-            aria-expanded={priorityPanel.open || priorityPanel.pinned}
+            aria-expanded={priorityPanel.open}
             aria-controls="top-priorities-flyout"
-            className={priorityPanel.open || priorityPanel.pinned ? "is-open" : undefined}
-            onClick={() => {
-              if (priorityPanel.pinned) {
-                pulsePriorities();
-                return;
-              }
-              togglePriorityFlyout();
-            }}
+            className={priorityPanel.open ? "is-open" : undefined}
+            onClick={() => togglePriorityFlyout()}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V10a6 6 0 1 1 12 0v6l1.4 2H4.6L6 16Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" /><path d="M10 19a2 2 0 0 0 4 0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>
             <i />
