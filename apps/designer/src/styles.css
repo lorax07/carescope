@@ -3657,6 +3657,12 @@ button.crm-record-link {
   left: -15px;
 }
 
+.lims-table th.is-accession,
+.lims-table td.is-accession {
+  position: relative;
+  left: -15px;
+}
+
 .stage-condition {
   display: flex;
   flex-direction: column;

@@ -38,6 +38,8 @@ import {
   type ChargeStatus,
   type WorkStage,
 } from "../revenueCycle";
+import { ResultWindow } from "../components/ResultWindow";
+import { SampleResultButton } from "../components/SampleResultButton";
 import { RcmShell } from "./rcm/RcmShell";
 import { CONDITION_LABEL, STATUS_LABEL, isOnHold, useSamples, type SampleRecord } from "../samples";
 import { useWorkflowStages } from "../workflowStages";
@@ -127,6 +129,7 @@ export function BillingPage() {
   const samples = useSamples();
   const [params, setParams] = useSearchParams();
   const [selected, setSelected] = useState<Selection | null>(null);
+  const [resultSample, setResultSample] = useState<SampleRecord | null>(null);
   const [notice, setNotice] = useState("");
   const requestedAccount = params.get("account");
   const accountFilter = requestedAccount && CRM_ACCOUNTS.some((account) => account.id === requestedAccount) ? requestedAccount : "all";
@@ -228,7 +231,7 @@ export function BillingPage() {
               ))}
             </select>
           </div>
-          <WorkTable rows={rows} stage={stage} selected={current ? { kind: current.kind, id: current.id } : null} onSelect={setSelected} />
+          <WorkTable rows={rows} stage={stage} selected={current ? { kind: current.kind, id: current.id } : null} onSelect={setSelected} onViewResults={setResultSample} />
         </section>
         <section className="lims-panel">
           {selectedSample ? (
@@ -245,6 +248,9 @@ export function BillingPage() {
           )}
         </section>
       </div>
+      {resultSample ? (
+        <ResultWindow samples={[resultSample]} authorize={false} onAuthorize={() => setResultSample(null)} onClose={() => setResultSample(null)} />
+      ) : null}
 
       <section className="lims-panel billing-panel">
         <div className="lims-panel-head">
@@ -425,11 +431,13 @@ function WorkTable({
   stage,
   selected,
   onSelect,
+  onViewResults,
 }: {
   rows: WorkRow[];
   stage: WorkStage;
   selected: Selection | null;
   onSelect: (selection: Selection) => void;
+  onViewResults: (sample: SampleRecord) => void;
 }) {
   const chargeRows = rows.filter((row): row is Extract<WorkRow, { kind: "charge" }> => row.kind === "charge");
   const sampleRows = rows.filter((row): row is Extract<WorkRow, { kind: "sample" }> => row.kind === "sample");
@@ -444,12 +452,13 @@ function WorkTable({
               <th>Account</th>
               <th>Tests</th>
               <th>Stage & Condition</th>
+              <th>Result</th>
             </tr>
           </thead>
           <tbody>
             {sampleRows.length === 0 ? (
               <tr>
-                <td colSpan={4}>Nothing in this stage.</td>
+                <td colSpan={5}>Nothing in this stage.</td>
               </tr>
             ) : (
               sampleRows.map((row) => (
@@ -465,6 +474,9 @@ function WorkTable({
                   <td>{row.sample.tests}</td>
                   <td className="is-stage">
                     <StageConditionCell status={row.sample.status} condition={row.sample.condition} stages={stages} />
+                  </td>
+                  <td>
+                    <SampleResultButton sample={row.sample} onOpen={onViewResults} />
                   </td>
                 </tr>
               ))
