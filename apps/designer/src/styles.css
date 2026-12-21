@@ -12947,3 +12947,60 @@ button.client-kpi.is-on {
   }
 }
 
+.storage-places .lims-table-wrap {
+  max-height: 22rem;
+}
+
+.storage-places .lims-table tbody tr {
+  cursor: pointer;
+}
+
+.storage-capacity {
+  display: grid;
+  gap: 0.28rem;
+  min-width: 5.5rem;
+}
+
+.storage-capacity i {
+  display: block;
+  height: 0.35rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #ece8f8;
+}
+
+.storage-capacity b {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #6d5bd0;
+}
+
+.storage-move-copy {
+  margin: 0.85rem 1.1rem 0;
+  color: #3d4658;
+}
+
+.storage-move-field {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.85rem 1.1rem 0;
+  color: #3d4658;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.storage-move-field select {
+  border: 1px solid #e6eaf2;
+  border-radius: 999px;
+  background: #f7f8fc;
+  padding: 0.45rem 0.75rem;
+  font: inherit;
+  color: var(--text);
+}
+
+.storage-move-error {
+  margin: 0.65rem 1.1rem 0;
+  color: #b42318;
+}
+

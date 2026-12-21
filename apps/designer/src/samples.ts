@@ -313,12 +313,45 @@ function seedFor(instanceId: string): SampleRecord[] {
 
 const sampleCache = new Map<string, SampleRecord[]>();
 
+function custodyKey(instanceId = currentInstanceId()): string {
+  return moduleStorageKey("lab_operations", "custody", instanceId);
+}
+
+function readCustodyOverrides(instanceId = currentInstanceId()): Record<string, string> {
+  const parsed = readJson<Record<string, string>>(custodyKey(instanceId));
+  if (!parsed || typeof parsed !== "object") return {};
+  return parsed;
+}
+
+function applyCustodyOverrides(rows: SampleRecord[], instanceId = currentInstanceId()): SampleRecord[] {
+  const overrides = readCustodyOverrides(instanceId);
+  return rows.map((row) => (overrides[row.accessionId] ? { ...row, custody: overrides[row.accessionId] } : row));
+}
+
 function samplesFor(instanceId = currentInstanceId()): SampleRecord[] {
   const cached = sampleCache.get(instanceId);
   if (cached) return cached;
-  const loaded = [...seedFor(instanceId), ...readLogged(instanceId)];
+  const loaded = applyCustodyOverrides([...seedFor(instanceId), ...readLogged(instanceId)], instanceId);
   sampleCache.set(instanceId, loaded);
   return loaded;
+}
+
+/** Moves a sample to a storage place and keeps that place after reload. */
+export function moveSampleCustody(accessionId: string, custody: string): SampleRecord | null {
+  const instanceId = currentInstanceId();
+  const rows = samplesFor(instanceId);
+  const current = rows.find((sample) => sample.accessionId === accessionId);
+  if (!current || !custody.trim()) return null;
+  const nextCustody = custody.trim();
+  const next = rows.map((sample) => (sample.accessionId === accessionId ? { ...sample, custody: nextCustody } : sample));
+  sampleCache.set(instanceId, next);
+  samples = next;
+  const overrides = readCustodyOverrides(instanceId);
+  overrides[accessionId] = nextCustody;
+  writeJson(custodyKey(instanceId), overrides);
+  persistLogged(instanceId, next);
+  notifySamples();
+  return next.find((sample) => sample.accessionId === accessionId) ?? null;
 }
 
 function persistLogged(instanceId: string, rows: SampleRecord[]): void {
@@ -358,6 +391,12 @@ export function useSamples(): SampleRecord[] {
 }
 
 export function getSamples(): SampleRecord[] {
+  return refreshSamples();
+}
+
+/** Drops the in-memory sample cache so the next read reloads saved custody. */
+export function reloadSamplesFromStorage(): SampleRecord[] {
+  sampleCache.delete(currentInstanceId());
   return refreshSamples();
 }
 

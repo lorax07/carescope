@@ -53,6 +53,7 @@ function shortNavLabel(label: string): string {
     "Growth Hub": "Growth",
     "Laboratories & sites": "Sites",
     "Storage locations": "Storage",
+    "Storage Manager": "Storage",
     "Lots & materials": "Lots",
     "Shared reference data": "Reference",
   };
@@ -325,6 +326,7 @@ function ShellNav({
 
 function workspaceTabLabel(section: string, menu: { view: string; label: string }[]): string {
   if (section === "instruments" || section === "ops-instruments") return "Instruments";
+  if (section === "ops-storage") return "Storage Manager";
   return (
     menu.find((item) => item.view === section)?.label ??
     {

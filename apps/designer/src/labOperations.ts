@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { currentInstanceId, currentLabId, moduleStorageKey, readJson, writeJson } from "./storageScope";
 
-export type LabMenuView = "overview" | "home" | "testing" | "review" | "release" | "instruments";
+export type LabMenuView = "overview" | "home" | "testing" | "review" | "release" | "instruments" | "storage";
 
 export type LabMenuItem = {
   id: string;
@@ -64,6 +64,7 @@ export const DEFAULT_LAB_OPERATIONS: LabOperationsConfig = {
     { id: "review", label: "Review", view: "review", enabled: true },
     { id: "release", label: "Release", view: "release", enabled: true },
     { id: "instruments", label: "Instruments", view: "instruments", enabled: true },
+    { id: "storage", label: "Storage Manager", view: "storage", enabled: true },
   ],
   columns: [
     { id: "accessionId", label: "Accession ID", enabled: true },

@@ -70,6 +70,15 @@ export function NavIcon({ name }: { name: string }) {
       </svg>
     );
   }
+  if (name === "storage") {
+    return (
+      <svg {...common}>
+        <rect x="4.5" y="4" width="15" height="16" rx="1.6" />
+        <path d="M4.5 9.2h15M4.5 14.4h15" />
+        <path d="M8 6.6h2.2M8 11.8h2.2M8 17h2.2" />
+      </svg>
+    );
+  }
   if (name === "connectivity") {
     return (
       <svg {...common}>
@@ -346,11 +355,10 @@ export function NavIcon({ name }: { name: string }) {
       </svg>
     );
   }
-  if (name === "resources" || name === "patients" || name === "inventory" || name === "sites" || name === "storage" || name === "lots" || name === "reference") {
+  if (name === "resources" || name === "patients" || name === "inventory" || name === "sites" || name === "lots" || name === "reference") {
     const mark = name === "patients" ? "M12 12a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm0 1.5c-3.2 0-6 1.6-6 3.5v1h12v-1c0-1.9-2.8-3.5-6-3.5z"
       : name === "inventory" ? "M12 3.5 20 8v8l-8 4.5L4 16V8l8-4.5z"
       : name === "sites" ? "M4 20h16M6.5 20V9L12 5l5.5 4v11"
-      : name === "storage" ? "M12 20s5.5-4.6 5.5-8.2a5.5 5.5 0 0 0-11 0C6.5 15.4 12 20 12 20z"
       : name === "lots" ? "M5 7h14M5 12h14M5 17h14"
       : name === "reference" ? "M7 12a2 2 0 1 0 0 .01M16 7a2 2 0 1 0 0 .01M16 17a2 2 0 1 0 0 .01M9 11l5-3M9 13l5 3"
       : "M8 8h.01M16 8h.01M8 16h.01M16 16h.01";

@@ -3,6 +3,7 @@ import type { WorkflowDefinition } from "@carescope/workflow-core";
 import { SYSTEM_WORKFLOWS, type SystemWorkflowDefinition } from "../systemWorkflows";
 import { SamplesPage } from "../pages/SamplesPage";
 import { OpsInstrumentsPage } from "../pages/OpsInstrumentsPage";
+import { StorageManagerPage } from "../pages/StorageManagerPage";
 import { InstrumentInterfacePage } from "../pages/InstrumentInterfacePage";
 import { InstrumentAcquirePage, InstrumentQueuePage, InstrumentReviewPage } from "../pages/instruments/InstrumentWork";
 import { LabResourcesPage } from "../pages/LabResourcesPage";
@@ -45,6 +46,7 @@ function LiveSubmoduleScreen({ workflow }: { workflow: SystemWorkflowDefinition 
   if (workflow.id === "operations-review") return <SamplesPage view="review" />;
   if (workflow.id === "operations-release") return <SamplesPage view="release" />;
   if (workflow.module === "Sequence Operations" && workflow.submodule === "Instruments") return <OpsInstrumentsPage />;
+  if (workflow.module === "Sequence Operations" && workflow.submodule === "Storage Manager") return <StorageManagerPage />;
   if (workflow.id === "instruments-registry") return <InstrumentInterfacePage />;
   if (workflow.id === "instruments-queue") return <InstrumentQueuePage />;
   if (workflow.id === "instruments-acquire") return <InstrumentAcquirePage />;
