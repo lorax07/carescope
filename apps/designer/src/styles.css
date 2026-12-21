@@ -12720,11 +12720,14 @@ button.client-kpi.is-on {
 
 .workflow-social-tools {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 0.75rem 1.25rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.7rem;
   margin: 0.15rem 0 0.85rem;
+}
+
+.workflow-social-tools .subtab01 {
+  justify-content: flex-end;
 }
 
 .workflow-social-tools input[type="search"] {
