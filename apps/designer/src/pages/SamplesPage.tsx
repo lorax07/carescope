@@ -9,6 +9,8 @@ import { ReceiptFormDialog } from "../components/ReceiptFormDialog";
 import { LogSampleDialog } from "../components/ReceiveSampleDialog";
 import { ResultWindow } from "../components/ResultWindow";
 import { SampleResultButton } from "../components/SampleResultButton";
+import { SampleTatCell } from "../components/SampleTatCell";
+import { SampleRowMenu } from "../components/SampleRowMenu";
 import { StartTestingWorkflow } from "../components/StartTestingWorkflow";
 import { CURRENT_RUNS } from "../testingRuns";
 import { Filter01 } from "../components/Filter01";
@@ -142,6 +144,7 @@ function cell(
   if (id === "status") {
     return <StageConditionCell status={status} condition={sample.condition} stages={stages} />;
   }
+  if (id === "tat") return <SampleTatCell sample={sample} />;
   if (id === "custody") return sample.custody;
   return sample.site;
 }
@@ -167,6 +170,7 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
   const [logOpen, setLogOpen] = useState(false);
   const [statusFilters, setStatusFilters] = useState<QuickFilter[]>([]);
   const [conditionFilters, setConditionFilters] = useState<SampleCondition[]>([]);
+  const [locationFilters, setLocationFilters] = useState<string[]>([]);
   const [reviewModes, setReviewModes] = useState<Array<"individual" | "batch">>([]);
   const [checked, setChecked] = useState<Set<string>>(() => new Set());
   const [resultWindow, setResultWindow] = useState<{ samples: SampleRecord[]; authorize: boolean } | null>(null);
@@ -179,11 +183,13 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
   const contextRows = samples.filter((sample) => matchesView(sample, view, approved));
   const testOptions = [...new Set(contextRows.flatMap(testNames))].sort();
   const clientOptions = [...new Set(contextRows.map((sample) => sample.client))].sort();
+  const locationOptions = [...new Set(contextRows.map((sample) => sample.custody).filter(Boolean))].sort();
   const rows = contextRows
     .filter((sample) => statusFilters.length === 0 || statusFilters.some((item) => matchesQuickFilter(sample, item)))
     .filter((sample) => matchesConditionFilter(sample, conditionFilters))
     .filter((sample) => testFilters.length === 0 || testFilters.some((test) => testNames(sample).includes(test)))
     .filter((sample) => clientFilters.length === 0 || clientFilters.includes(sample.client))
+    .filter((sample) => locationFilters.length === 0 || locationFilters.includes(sample.custody))
     .filter((sample) => filter01Match(Object.values(sample).join(" "), rowQuery))
     .sort((a, b) => priorityRank(a.priority, priorities) - priorityRank(b.priority, priorities));
   const reviewRows =
@@ -365,6 +371,7 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
       <Filter01
         label="Samples"
         scope={`samples-${view}`}
+        placeholder="Search by sample ID, test, or patient..."
         query={rowQuery}
         onQuery={setRowQuery}
         options={[
@@ -377,12 +384,14 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
               ]
             : quickFilters.filter((item) => item.id !== "all").map((item) => ({ id: `status:${item.id}`, label: item.label, category: "Status" }))),
           ...CONDITION_OPTIONS.map(([id, name]) => ({ id: `condition:${id}`, label: name, category: "Condition" })),
+          ...locationOptions.map((name) => ({ id: `location:${name}`, label: name, category: "Locations" })),
         ]}
         selected={[
           ...testFilters.map((name) => `test:${name}`),
           ...clientFilters.map((name) => `client:${name}`),
           ...statusFilters.map((id) => `status:${id}`),
           ...conditionFilters.map((id) => `condition:${id}`),
+          ...locationFilters.map((name) => `location:${name}`),
           ...reviewModes.map((id) => `review:${id}`),
         ]}
         onChange={(ids) => {
@@ -390,6 +399,7 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
           setClientFilters(ids.filter((id) => id.startsWith("client:")).map((id) => id.slice(7)));
           setStatusFilters(ids.filter((id) => id.startsWith("status:")).map((id) => id.slice(7) as QuickFilter));
           setConditionFilters(ids.filter((id) => id.startsWith("condition:")).map((id) => id.slice(10) as SampleCondition));
+          setLocationFilters(ids.filter((id) => id.startsWith("location:")).map((id) => id.slice(9)));
           setReviewModes(ids.filter((id) => id.startsWith("review:")).flatMap((id) => {
             const mode = id.slice(7);
             return mode === "individual" || mode === "batch" ? [mode] : [];
@@ -437,6 +447,7 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
                 ))}
                 {view === "review" ? <th>Flag</th> : null}
                 <th>Result</th>
+                <th className="sample-row-menu-head"><span className="sr-only">Row actions</span></th>
               </tr>
             </thead>
             <tbody>
@@ -444,7 +455,7 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
                 ? batches.length === 0
                   ? (
                     <tr>
-                      <td className="lims-empty" colSpan={(visible.length || 1) + 3}>
+                      <td className="lims-empty" colSpan={(visible.length || 1) + 5}>
                         No batches are ready for review.
                       </td>
                     </tr>
@@ -490,13 +501,16 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
                             ))}
                             <td>{reasonsForSample(sample.accessionId, planted).join(", ")}</td>
                             <td>{resultButton(sample)}</td>
+                            <td>
+                              <SampleRowMenu sample={sample} onOpen={setOpenSample} onReceipt={setReceiptSample} onResults={(item) => setResultWindow({ samples: [item], authorize: true })} />
+                            </td>
                           </tr>
                         ))
                     )
                 : (view === "review" ? reviewRows : rows).length === 0
                   ? (
                     <tr>
-                      <td className="lims-empty" colSpan={(visible.length || 1) + 2}>
+                      <td className="lims-empty" colSpan={(visible.length || 1) + (view === "review" ? 5 : 3)}>
                         {view === "review" ? "No completed samples are ready for review." : "No samples match this filter."}
                       </td>
                     </tr>
@@ -532,6 +546,9 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
                           <td>{reasonsForSample(sample.accessionId, planted).join(", ")}</td>
                         ) : null}
                         <td>{resultButton(sample)}</td>
+                        <td>
+                          <SampleRowMenu sample={sample} onOpen={setOpenSample} onReceipt={setReceiptSample} onResults={(item) => setResultWindow({ samples: [item], authorize: true })} />
+                        </td>
                       </tr>
                     ))}
             </tbody>

@@ -178,6 +178,7 @@ export function CrmClientsPage() {
           <Filter01
             key={panel}
             label={panel === "accounts" ? "Accounts" : "Contacts"}
+            placeholder={panel === "accounts" ? "Search accounts..." : "Search contacts..."}
             scope={panel === "accounts" ? "manage-accounts" : "manage-contacts"}
             options={filterOptions}
             selected={selected}

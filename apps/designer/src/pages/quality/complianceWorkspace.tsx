@@ -365,13 +365,10 @@ function QualityList({ section }: { section: string }) {
         <section className="client-card client-projects is-scroll">
           <header>
             <h2>{TITLES[section] ?? section}</h2>
-            <label>
-              <span className="sr-only">Search records</span>
-              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search" aria-label={`Search ${TITLES[section] ?? "records"}`} />
-            </label>
           </header>
           <Filter01
             label={TITLES[section] ?? "Records"}
+            placeholder={`Search ${(TITLES[section] ?? "records").toLowerCase()}...`}
             query={query}
             onQuery={setQuery}
             options={[

@@ -1,6 +1,7 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Filter01 } from "../../components/Filter01";
+import { filter01Match } from "../../filter01";
 import { captureAccession } from "../../revenueCycle";
 import { QUEUE_META, formatMoney, postRemittance, rcmCanWrite, useRcm, type QueueId } from "../../rcm";
 import { ModuleHeader } from "../ModuleHeader";
@@ -31,7 +32,8 @@ export function RcmQueuesPage() {
   const requested = params.get("queue");
   const fallback = QUEUE_META.find((item) => queues[item.id].length)?.id ?? "review";
   const selected = (requested ? requested.split(",") : [fallback]).filter(isQueue);
-  const rows = selected.flatMap((id) => queues[id]);
+  const [query, setQuery] = useState("");
+  const rows = selected.flatMap((id) => queues[id]).filter((row) => !query.trim() || filter01Match(`${row.title} ${row.owner} ${row.detail} ${row.nextAction}`, query));
   const meta = QUEUE_META.find((item) => item.id === selected[0]) ?? QUEUE_META[0];
   const canWrite = rcmCanWrite();
   const counts = useMemo(() => QUEUE_META.map((item) => ({ ...item, count: queues[item.id].length })), [queues]);
@@ -78,6 +80,9 @@ export function RcmQueuesPage() {
           <section className="client-card client-task-board">
             <Filter01
               label="Exceptions"
+              placeholder="Search exceptions..."
+              query={query}
+              onQuery={setQuery}
               options={QUEUE_META.map((item) => ({
                 id: item.id,
                 label: SHORT[item.id],

@@ -488,6 +488,7 @@ function ChannelsView({ initialPane, onConfigure }: { initialPane: "messages" | 
       <Filter01
         className="connect-channel-filter"
         label="Integrations"
+        placeholder="Search integrations..."
         scope="connect-channels"
         options={filterOptions}
         selected={filters}
@@ -1005,6 +1006,7 @@ function InstrumentsView() {
       </div>
       <Filter01
         label="Instruments"
+        placeholder="Search instruments..."
         scope="instrument-manager"
         options={filterOptions}
         selected={filters}

@@ -81,6 +81,7 @@ export function OpsInstrumentsPage() {
       <SectionTabStrip mainLabel="Instruments" />
       <Filter01
         label="Instruments"
+        placeholder="Search instruments..."
         scope="lab-operations-instruments"
         options={options}
         selected={filters}

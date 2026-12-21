@@ -19,6 +19,7 @@ export type SampleColumnId =
   | "tests"
   | "priority"
   | "status"
+  | "tat"
   | "custody"
   | "site";
 
@@ -72,6 +73,7 @@ export const DEFAULT_LAB_OPERATIONS: LabOperationsConfig = {
     { id: "tests", label: "Tests", enabled: true },
     { id: "priority", label: "Priority", enabled: true },
     { id: "status", label: "Stage & Condition", enabled: true },
+    { id: "tat", label: "TAT", enabled: true },
     { id: "custody", label: "Location", enabled: true },
     { id: "site", label: "Site", enabled: true },
     { id: "matrix", label: "Matrix", enabled: false },
@@ -127,18 +129,27 @@ function mergeColumns(saved: SampleColumn[] | undefined): SampleColumn[] {
   const known = (saved ?? []).filter((column) => COLUMN_IDS.has(column.id));
   const seen = new Set(known.map((column) => column.id));
   const missing = DEFAULT_LAB_OPERATIONS.columns.filter((column) => !seen.has(column.id));
-  return [...known, ...missing].map((column) => ({
+  const merged = [...known, ...missing].map((column) => ({
     id: column.id,
     label:
       column.id === "custody"
         ? "Location"
         : column.id === "status"
           ? "Stage & Condition"
-          : column.label?.trim()
-            ? column.label
-            : DEFAULT_LAB_OPERATIONS.columns.find((item) => item.id === column.id)!.label,
-    enabled: Boolean(column.enabled),
+          : column.id === "tat"
+            ? "TAT"
+            : column.label?.trim()
+              ? column.label
+              : DEFAULT_LAB_OPERATIONS.columns.find((item) => item.id === column.id)!.label,
+    enabled: column.id === "tat" && !seen.has("tat") ? true : Boolean(column.enabled),
   }));
+  if (seen.has("tat")) return merged;
+  const tat = merged.find((column) => column.id === "tat");
+  if (!tat) return merged;
+  const rest = merged.filter((column) => column.id !== "tat");
+  const after = rest.findIndex((column) => column.id === "status");
+  rest.splice(after >= 0 ? after + 1 : rest.length, 0, tat);
+  return rest;
 }
 
 export function labMenuPath(view: LabMenuView): string {

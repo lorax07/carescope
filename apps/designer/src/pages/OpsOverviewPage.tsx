@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Filter01, type Filter01Option } from "../components/Filter01";
 import { StageGlyph } from "../components/StageConditionCell";
 import { filter01Match } from "../filter01";
@@ -7,6 +7,8 @@ import { useLabOperations } from "../labOperations";
 import { buttonFormat1 } from "../buttonFormat1";
 import { ResultWindow } from "../components/ResultWindow";
 import { SampleResultButton } from "../components/SampleResultButton";
+import { SampleTatCell } from "../components/SampleTatCell";
+import { SampleRowMenu } from "../components/SampleRowMenu";
 import { CONDITION_LABEL, isOnHold, useSamples, type SampleRecord } from "../samples";
 import { useWorkflowStages, type WorkflowStage } from "../workflowStages";
 import { nextChartZoom, shortDate } from "./crm/clientStudio";
@@ -107,6 +109,7 @@ function stageTone(stage: QueueStage): "draft" | "go" | "review" | "stop" {
 }
 
 export function OpsOverviewPage() {
+  const navigate = useNavigate();
   const { menu } = useLabOperations();
   const samples = useSamples();
   const stages = useWorkflowStages();
@@ -184,13 +187,10 @@ export function OpsOverviewPage() {
           <section className="client-card client-projects is-scroll">
             <header>
               <h2>Open samples</h2>
-              <label>
-                <span className="sr-only">Search samples</span>
-                <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search" aria-label="Search samples" />
-              </label>
             </header>
             <Filter01
               label="Samples"
+              placeholder="Search by sample ID, test, or patient..."
               scope="lab-operations-overview"
               options={QUEUE_FILTERS}
               selected={filters}
@@ -206,10 +206,12 @@ export function OpsOverviewPage() {
                       <th>Sample</th>
                       <th>Tests</th>
                       <th>Priority</th>
+                      <th>TAT</th>
                       <th>Received</th>
                       <th>Site</th>
                       <th>Stage</th>
                       <th>Result</th>
+                      <th className="sample-row-menu-head"><span className="sr-only">Row actions</span></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -227,6 +229,7 @@ export function OpsOverviewPage() {
                           </td>
                           <td>{sample.tests}</td>
                           <td>{sample.priority}</td>
+                          <td><SampleTatCell sample={sample} /></td>
                           <td>{shortDate(sample.received)}</td>
                           <td>{sample.site}</td>
                           <td>
@@ -234,6 +237,13 @@ export function OpsOverviewPage() {
                           </td>
                           <td>
                             <SampleResultButton sample={sample} onOpen={setResultSample} />
+                          </td>
+                          <td>
+                            <SampleRowMenu
+                              sample={sample}
+                              onOpen={(item) => navigate(`/app/samples/${item.accessionId}`)}
+                              onResults={setResultSample}
+                            />
                           </td>
                         </tr>
                       );
