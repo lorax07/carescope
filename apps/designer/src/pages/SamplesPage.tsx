@@ -9,15 +9,14 @@ import { ReceiptFormDialog } from "../components/ReceiptFormDialog";
 import { LogSampleDialog } from "../components/ReceiveSampleDialog";
 import { ResultWindow } from "../components/ResultWindow";
 import { SampleResultButton } from "../components/SampleResultButton";
-import { SampleTatCell } from "../components/SampleTatCell";
 import { SampleRowMenu } from "../components/SampleRowMenu";
+import { sampleColumnClass, sampleTableCell } from "../components/sampleTableCells";
 import { StartTestingWorkflow } from "../components/StartTestingWorkflow";
 import { CURRENT_RUNS } from "../testingRuns";
 import { Filter01 } from "../components/Filter01";
 import { filter01Match } from "../filter01";
 import { priorityRank, useLabOperations, type LabMenuView, type SampleColumnId } from "../labOperations";
 import { useProfileColumns } from "../profileColumns";
-import { StageConditionCell } from "../components/StageConditionCell";
 import { isSampleFlagged, reasonsForSample, useResultFlags } from "../resultFlags";
 import {
   approveSamples,
@@ -66,94 +65,6 @@ function matchesView(sample: SampleRecord, view: SampleView, approved: Set<strin
   if (view === "testing") return sample.status === "testing";
   if (view === "review") return sample.status === "review" && isResulted(sample) && !approved.has(sample.accessionId);
   return sample.status === "released" || approved.has(sample.accessionId);
-}
-
-function FolderIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-      <path
-        fill="currentColor"
-        d="M3.5 6.5A2.5 2.5 0 0 1 6 4h4.1a2 2 0 0 1 1.4.6l1.2 1.2H18A2.5 2.5 0 0 1 20.5 8.3v9.2A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-11z"
-      />
-    </svg>
-  );
-}
-
-function workflowTime(received: string, minutesAfterReceipt: number): string {
-  const parsed = new Date(received.replace(" ", "T"));
-  if (Number.isNaN(parsed.getTime())) return received;
-  parsed.setMinutes(parsed.getMinutes() + minutesAfterReceipt);
-  const pad = (value: number) => String(value).padStart(2, "0");
-  return `${parsed.getFullYear()}-${pad(parsed.getMonth() + 1)}-${pad(parsed.getDate())} ${pad(parsed.getHours())}:${pad(parsed.getMinutes())}`;
-}
-
-function cell(
-  sample: SampleRecord,
-  id: SampleColumnId,
-  status = sample.status,
-  onOpen?: (sample: SampleRecord) => void,
-  onReceipt?: (sample: SampleRecord) => void,
-  view: SampleView = "home",
-  stages: ReturnType<typeof useWorkflowStages> = [],
-) {
-  if (id === "accessionId") {
-    return (
-      <button type="button" className="lims-mono lims-linkish accession-link" onClick={() => onOpen?.(sample)}>
-        {sample.accessionId}
-      </button>
-    );
-  }
-  if (id === "orderId") {
-    return (
-      <span className="order-id-cell">
-        <span className="lims-mono">{sample.orderId}</span>
-        <button
-          type="button"
-          className="receipt-folder"
-          aria-label={`Scanned paperwork for ${sample.orderId}`}
-          onClick={() => onReceipt?.(sample)}
-        >
-          <FolderIcon />
-        </button>
-      </span>
-    );
-  }
-  if (id === "received") {
-    const time =
-      view === "review"
-        ? workflowTime(sample.received, 120)
-        : view === "release"
-          ? workflowTime(sample.received, 210)
-          : sample.received;
-    return <span className="lims-mono muted">{time}</span>;
-  }
-  if (id === "client") return <AccountLink name={sample.client} />;
-  if (id === "matrix") return sample.matrix;
-  if (id === "tests") return sample.tests;
-  if (id === "priority") {
-    return (
-      <span
-        className={`lims-badge ${
-          sample.priority === "STAT" ? "danger" : sample.priority === "Rush" ? "warn" : ""
-        }`}
-      >
-        {sample.priority}
-      </span>
-    );
-  }
-  if (id === "status") {
-    return <StageConditionCell status={status} condition={sample.condition} stages={stages} />;
-  }
-  if (id === "tat") return <SampleTatCell sample={sample} />;
-  if (id === "custody") return sample.custody;
-  return sample.site;
-}
-
-function columnClass(id: SampleColumnId): string | undefined {
-  if (id === "accessionId") return "is-accession";
-  if (id === "priority") return "is-shifted-left";
-  if (id === "status") return "is-stage is-shifted-left";
-  return undefined;
 }
 
 export function SamplesPage({ view = "home" }: { view?: SampleView }) {
@@ -424,7 +335,7 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
                 {visible.map((column) => (
                   <th
                     key={column.id}
-                    className={columnClass(column.id)}
+                    className={sampleColumnClass(column.id)}
                     draggable
                     title="Drag to rearrange columns for your profile"
                     onDragStart={(event) => {
@@ -495,8 +406,8 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
                               </td>
                             ) : null}
                             {visible.map((column) => (
-                              <td key={column.id} className={columnClass(column.id)}>
-                                {cell(sample, column.id, reviewStatus(sample, approved), setOpenSample, setReceiptSample, view, stages)}
+                              <td key={column.id} className={sampleColumnClass(column.id)}>
+                                {sampleTableCell(sample, column.id, reviewStatus(sample, approved), setOpenSample, setReceiptSample, view, stages)}
                               </td>
                             ))}
                             <td>{reasonsForSample(sample.accessionId, planted).join(", ")}</td>
@@ -538,8 +449,8 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
                           </td>
                         ) : null}
                         {visible.map((column) => (
-                          <td key={column.id} className={columnClass(column.id)}>
-                            {cell(sample, column.id, reviewStatus(sample, approved), setOpenSample, setReceiptSample, view, stages)}
+                          <td key={column.id} className={sampleColumnClass(column.id)}>
+                            {sampleTableCell(sample, column.id, reviewStatus(sample, approved), setOpenSample, setReceiptSample, view, stages)}
                           </td>
                         ))}
                         {view === "review" ? (

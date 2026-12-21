@@ -1,18 +1,31 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Filter01, type Filter01Option } from "../components/Filter01";
+import { Filter01 } from "../components/Filter01";
+import { ReceiptFormDialog } from "../components/ReceiptFormDialog";
 import { StageGlyph } from "../components/StageConditionCell";
 import { filter01Match } from "../filter01";
-import { useLabOperations } from "../labOperations";
+import { priorityRank, useLabOperations, type SampleColumnId } from "../labOperations";
+import { useProfileColumns } from "../profileColumns";
 import { buttonFormat1 } from "../buttonFormat1";
 import { ResultWindow } from "../components/ResultWindow";
 import { SampleResultButton } from "../components/SampleResultButton";
-import { SampleTatCell } from "../components/SampleTatCell";
 import { SampleRowMenu } from "../components/SampleRowMenu";
-import { CONDITION_LABEL, isOnHold, useSamples, type SampleRecord } from "../samples";
+import { sampleColumnClass, sampleTableCell } from "../components/sampleTableCells";
+import { matchesConditionFilter, matchesQuickFilter, type QuickFilter } from "../sampleFilters";
+import {
+  CONDITION_LABEL,
+  isOnHold,
+  testNames,
+  useSamples,
+  type SampleCondition,
+  type SampleRecord,
+} from "../samples";
 import { useWorkflowStages, type WorkflowStage } from "../workflowStages";
-import { nextChartZoom, shortDate } from "./crm/clientStudio";
+import { nextChartZoom } from "./crm/clientStudio";
 import { ModuleHeader } from "./ModuleHeader";
+import { SampleDetailBody } from "./SampleDetailPage";
+import { useSectionTabs } from "../sectionTabs";
+
+const CONDITION_OPTIONS = Object.entries(CONDITION_LABEL) as [SampleCondition, string][];
 
 const WEEK = {
   tat: "18.4 h",
@@ -75,49 +88,25 @@ function toneSummary(samples: SampleRecord[], tones: ChartTone[], pick: (sample:
     .join(", ");
 }
 
-type QueueStage = "received" | "testing" | "review" | "hold";
-
-const QUEUE_FILTERS: Filter01Option[] = [
-  { id: "priority:STAT", label: "STAT", category: "Priority" },
-  { id: "priority:Rush", label: "Rush", category: "Priority" },
-  { id: "priority:Routine", label: "Routine", category: "Priority" },
-  { id: "stage:received", label: "Received", category: "Stage" },
-  { id: "stage:testing", label: "In testing", category: "Stage" },
-  { id: "stage:review", label: "Review", category: "Stage" },
-  { id: "stage:hold", label: "On hold", category: "Stage" },
-];
-
-function queueStage(sample: SampleRecord): QueueStage {
-  if (isOnHold(sample)) return "hold";
-  if (sample.status === "testing" || sample.status === "processing") return "testing";
-  if (sample.status === "review") return "review";
-  return "received";
-}
-
-function stageLabel(stage: QueueStage): string {
-  if (stage === "testing") return "In testing";
-  if (stage === "review") return "Review";
-  if (stage === "hold") return "On hold";
-  return "Received";
-}
-
-function stageTone(stage: QueueStage): "draft" | "go" | "review" | "stop" {
-  if (stage === "hold") return "stop";
-  if (stage === "review") return "review";
-  if (stage === "testing") return "go";
-  return "draft";
-}
-
 export function OpsOverviewPage() {
-  const navigate = useNavigate();
-  const { menu } = useLabOperations();
+  const { menu, columns, priorities, buttons } = useLabOperations();
+  const { visible: visibleColumns, moveColumn } = useProfileColumns(columns);
   const samples = useSamples();
   const stages = useWorkflowStages();
+  const sectionTabs = useSectionTabs();
   const title = menu.find((item) => item.view === "overview")?.label || "Lab Operations";
-  const [filters, setFilters] = useState<string[]>([]);
+  const [statusFilters, setStatusFilters] = useState<QuickFilter[]>([]);
+  const [conditionFilters, setConditionFilters] = useState<SampleCondition[]>([]);
+  const [locationFilters, setLocationFilters] = useState<string[]>([]);
+  const [testFilters, setTestFilters] = useState<string[]>([]);
+  const [clientFilters, setClientFilters] = useState<string[]>([]);
   const [query, setQuery] = useState("");
+  const [checked, setChecked] = useState<Set<string>>(() => new Set());
   const [pick, setPick] = useState<ChartPick>({});
+  const [openSample, setOpenSample] = useState<SampleRecord | null>(null);
+  const [receiptSample, setReceiptSample] = useState<SampleRecord | null>(null);
   const [resultSample, setResultSample] = useState<SampleRecord | null>(null);
+  const viewResultsButton = buttons.find((button) => button.id === "viewResults");
   const open = samples.filter((sample) => sample.status !== "released");
   const hold = open.filter(isOnHold);
   const stageTones = useMemo<ChartTone[]>(
@@ -134,21 +123,44 @@ export function OpsOverviewPage() {
     const order = new Map(stageTones.map((tone, index) => [tone.id, index]));
     return columns.map((column) => [...column].sort((a, b) => (order.get(a.status) ?? 99) - (order.get(b.status) ?? 99)));
   }, [samples, stageTones]);
-  const visible = useMemo(() => {
-    const priorities = filters.filter((id) => id.startsWith("priority:")).map((id) => id.slice(9));
-    const stageFilters = filters.filter((id) => id.startsWith("stage:")).map((id) => id.slice(6));
-    const searches = [query, ...filters.filter((id) => id.startsWith("search:")).map((id) => id.slice(7))]
-      .map((item) => item.trim())
-      .filter(Boolean);
+  const chartRows = useMemo(() => {
     const chosen = pickIsOn(pick);
-    const source = chosen ? samples.filter((sample) => sampleMatchesPick(sample, pick)) : open;
-    return source.filter((sample) => {
-      if (priorities.length && !priorities.includes(sample.priority)) return false;
-      if (stageFilters.length && !stageFilters.includes(queueStage(sample))) return false;
-      const text = `${sample.accessionId} ${sample.client} ${sample.tests} ${sample.site} ${sample.priority} ${stageLabel(queueStage(sample))}`;
-      return searches.every((search) => filter01Match(text, search));
+    return chosen ? samples.filter((sample) => sampleMatchesPick(sample, pick)) : open;
+  }, [open, pick, samples]);
+  const testOptions = [...new Set(chartRows.flatMap(testNames))].sort();
+  const clientOptions = [...new Set(chartRows.map((sample) => sample.client))].sort();
+  const locationOptions = [...new Set(chartRows.map((sample) => sample.custody).filter(Boolean))].sort();
+  const visible = useMemo(() => {
+    return chartRows
+      .filter((sample) => statusFilters.length === 0 || statusFilters.some((item) => matchesQuickFilter(sample, item)))
+      .filter((sample) => matchesConditionFilter(sample, conditionFilters))
+      .filter((sample) => testFilters.length === 0 || testFilters.some((test) => testNames(sample).includes(test)))
+      .filter((sample) => clientFilters.length === 0 || clientFilters.includes(sample.client))
+      .filter((sample) => locationFilters.length === 0 || locationFilters.includes(sample.custody))
+      .filter((sample) => filter01Match(Object.values(sample).join(" "), query))
+      .sort((a, b) => priorityRank(a.priority, priorities) - priorityRank(b.priority, priorities));
+  }, [chartRows, clientFilters, conditionFilters, locationFilters, priorities, query, statusFilters, testFilters]);
+  const allListedChecked = visible.length > 0 && visible.every((sample) => checked.has(sample.accessionId));
+
+  function toggleChecked(id: string) {
+    setChecked((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
     });
-  }, [filters, open, pick, query, samples]);
+  }
+
+  function toggleMany(ids: string[], on: boolean) {
+    setChecked((current) => {
+      const next = new Set(current);
+      for (const id of ids) {
+        if (on) next.add(id);
+        else next.delete(id);
+      }
+      return next;
+    });
+  }
   const togglePick = (key: keyof ChartPick, id: string) => {
     setPick((current) => ({ ...current, [key]: current[key] === id ? undefined : id }));
   };
@@ -184,7 +196,7 @@ export function OpsOverviewPage() {
             </div>
           </section>
 
-          <section className="client-card client-projects is-scroll">
+          <section className="client-card client-projects">
             <header>
               <h2>Open samples</h2>
             </header>
@@ -192,69 +204,137 @@ export function OpsOverviewPage() {
               label="Samples"
               placeholder="Search by sample ID, test, or patient..."
               scope="lab-operations-overview"
-              options={QUEUE_FILTERS}
-              selected={filters}
-              onChange={setFilters}
+              options={[
+                ...testOptions.map((name) => ({ id: `test:${name}`, label: name, category: "Tests" })),
+                ...clientOptions.map((name) => ({ id: `client:${name}`, label: name, category: "Clients" })),
+                ...stages.map((stage) => ({ id: `status:stage:${stage.id}`, label: stage.label, category: "Status" })),
+                ...CONDITION_OPTIONS.map(([id, name]) => ({ id: `condition:${id}`, label: name, category: "Condition" })),
+                ...locationOptions.map((name) => ({ id: `location:${name}`, label: name, category: "Locations" })),
+              ]}
+              selected={[
+                ...testFilters.map((name) => `test:${name}`),
+                ...clientFilters.map((name) => `client:${name}`),
+                ...statusFilters.map((id) => `status:${id}`),
+                ...conditionFilters.map((id) => `condition:${id}`),
+                ...locationFilters.map((name) => `location:${name}`),
+              ]}
+              onChange={(ids) => {
+                setTestFilters(ids.filter((id) => id.startsWith("test:")).map((id) => id.slice(5)));
+                setClientFilters(ids.filter((id) => id.startsWith("client:")).map((id) => id.slice(7)));
+                setStatusFilters(ids.filter((id) => id.startsWith("status:")).map((id) => id.slice(7) as QuickFilter));
+                setConditionFilters(ids.filter((id) => id.startsWith("condition:")).map((id) => id.slice(10) as SampleCondition));
+                setLocationFilters(ids.filter((id) => id.startsWith("location:")).map((id) => id.slice(9)));
+              }}
               query={query}
               onQuery={setQuery}
             />
-            {visible.length ? (
-              <div className="client-table-wrap">
-                <table className="client-table">
-                  <thead>
+            <div className="lims-table-wrap">
+              <table className="lims-table">
+                <thead>
+                  <tr>
+                    <th className="lims-check">
+                      <input
+                        type="checkbox"
+                        aria-label="Select all samples"
+                        checked={allListedChecked}
+                        onChange={() => toggleMany(visible.map((sample) => sample.accessionId), !allListedChecked)}
+                      />
+                    </th>
+                    {visibleColumns.map((column) => (
+                      <th
+                        key={column.id}
+                        className={sampleColumnClass(column.id)}
+                        draggable
+                        title="Drag to rearrange columns for your profile"
+                        onDragStart={(event) => {
+                          event.dataTransfer.setData("text/column-id", column.id);
+                          event.dataTransfer.effectAllowed = "move";
+                        }}
+                        onDragOver={(event) => event.preventDefault()}
+                        onDrop={(event) => {
+                          event.preventDefault();
+                          const from = event.dataTransfer.getData("text/column-id") as SampleColumnId;
+                          if (from) moveColumn(from, column.id);
+                        }}
+                      >
+                        {column.label}
+                      </th>
+                    ))}
+                    <th>Result</th>
+                    <th className="sample-row-menu-head"><span className="sr-only">Row actions</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visible.length === 0 ? (
                     <tr>
-                      <th>Sample</th>
-                      <th>Tests</th>
-                      <th>Priority</th>
-                      <th>TAT</th>
-                      <th>Received</th>
-                      <th>Site</th>
-                      <th>Stage</th>
-                      <th>Result</th>
-                      <th className="sample-row-menu-head"><span className="sr-only">Row actions</span></th>
+                      <td className="lims-empty" colSpan={(visibleColumns.length || 1) + 3}>
+                        No samples match this filter.
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {visible.map((sample) => {
-                      const stage = queueStage(sample);
-                      return (
-                        <tr key={sample.accessionId}>
-                          <td>
-                            <Link to={`/app/samples/${sample.accessionId}`}>
-                              <span>
-                                <b>{sample.accessionId}</b>
-                                <small>{sample.client}</small>
-                              </span>
-                            </Link>
+                  ) : (
+                    visible.map((sample) => (
+                      <tr key={sample.accessionId} className={checked.has(sample.accessionId) ? "is-selected" : undefined}>
+                        <td className="lims-check">
+                          <input
+                            type="checkbox"
+                            aria-label={`Select ${sample.accessionId}`}
+                            checked={checked.has(sample.accessionId)}
+                            onChange={() => toggleChecked(sample.accessionId)}
+                          />
+                        </td>
+                        {visibleColumns.map((column) => (
+                          <td key={column.id} className={sampleColumnClass(column.id)}>
+                            {sampleTableCell(sample, column.id, sample.status, setOpenSample, setReceiptSample, "home", stages)}
                           </td>
-                          <td>{sample.tests}</td>
-                          <td>{sample.priority}</td>
-                          <td><SampleTatCell sample={sample} /></td>
-                          <td>{shortDate(sample.received)}</td>
-                          <td>{sample.site}</td>
-                          <td>
-                            <em className={`client-status is-${stageTone(stage)}`}>{stageLabel(stage)}</em>
-                          </td>
-                          <td>
-                            <SampleResultButton sample={sample} onOpen={setResultSample} />
-                          </td>
-                          <td>
-                            <SampleRowMenu
+                        ))}
+                        <td>
+                          {viewResultsButton?.enabled === false ? null : (
+                            <SampleResultButton
                               sample={sample}
-                              onOpen={(item) => navigate(`/app/samples/${item.accessionId}`)}
-                              onResults={setResultSample}
+                              label={viewResultsButton?.label}
+                              onOpen={setResultSample}
                             />
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <p className="client-empty">No samples in this view.</p>
-            )}
+                          )}
+                        </td>
+                        <td>
+                          <SampleRowMenu
+                            sample={sample}
+                            onOpen={setOpenSample}
+                            onReceipt={setReceiptSample}
+                            onResults={setResultSample}
+                          />
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </section>
+          {receiptSample ? <ReceiptFormDialog sample={receiptSample} onClose={() => setReceiptSample(null)} /> : null}
+          {openSample ? (
+            <div className="lims-modal-backdrop" role="presentation" onClick={() => setOpenSample(null)}>
+              <div className="lims-modal lims-modal-wide" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+                <div className="lims-dialog-bar">
+                  <h2>Sample Details</h2>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => {
+                      sectionTabs.pin({ kind: "sample", recordId: openSample.accessionId, title: openSample.accessionId });
+                      setOpenSample(null);
+                    }}
+                  >
+                    Tab screen
+                  </button>
+                  <button type="button" className="btn" onClick={() => setOpenSample(null)}>
+                    Close
+                  </button>
+                </div>
+                <SampleDetailBody sample={openSample} showBack={false} showTitle={false} />
+              </div>
+            </div>
+          ) : null}
           {resultSample ? (
             <ResultWindow samples={[resultSample]} authorize={false} onAuthorize={() => setResultSample(null)} onClose={() => setResultSample(null)} />
           ) : null}
