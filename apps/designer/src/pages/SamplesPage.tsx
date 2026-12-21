@@ -8,6 +8,7 @@ import { ElectronicOrdersDialog } from "../components/ElectronicOrdersDialog";
 import { ReceiptFormDialog } from "../components/ReceiptFormDialog";
 import { LogSampleDialog } from "../components/ReceiveSampleDialog";
 import { ResultWindow } from "../components/ResultWindow";
+import { SampleResultButton } from "../components/SampleResultButton";
 import { StartTestingWorkflow } from "../components/StartTestingWorkflow";
 import { CURRENT_RUNS } from "../testingRuns";
 import { Filter01 } from "../components/Filter01";
@@ -146,6 +147,7 @@ function cell(
 }
 
 function columnClass(id: SampleColumnId): string | undefined {
+  if (id === "accessionId") return "is-accession";
   if (id === "priority") return "is-shifted-left";
   if (id === "status") return "is-stage is-shifted-left";
   return undefined;
@@ -219,15 +221,13 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
   const viewResultsButton = buttons.find((button) => button.id === "viewResults");
 
   function resultButton(sample: SampleRecord) {
-    if (!isResulted(sample) || !viewResultsButton?.enabled) return null;
+    if (!viewResultsButton?.enabled) return null;
     return (
-      <button
-        type="button"
-        className="btn btn-mini"
-        onClick={() => setResultWindow({ samples: [sample], authorize: true })}
-      >
-        {viewResultsButton.label}
-      </button>
+      <SampleResultButton
+        sample={sample}
+        label={viewResultsButton.label}
+        onOpen={(item) => setResultWindow({ samples: [item], authorize: true })}
+      />
     );
   }
 
@@ -436,7 +436,7 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
                   </th>
                 ))}
                 {view === "review" ? <th>Flag</th> : null}
-                <th />
+                <th>Result</th>
               </tr>
             </thead>
             <tbody>

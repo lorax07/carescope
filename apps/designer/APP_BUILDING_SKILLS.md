@@ -42,6 +42,10 @@ The card and the bell flyout. No modules are shown until the signed-in person ad
 
 When a workflow changes while the app is being designed, update the system workflows and the Workflow Designer in the same change. The Workflow Designer lists every module except itself. Under each module, list that module’s submodules. Under each submodule, list the unique workflows a person can finish there. A unique workflow is one path, with its stages, and it is not a copy of another path in that submodule. If a screen, button, or step changes, change the matching workflow’s stages and the cards on the Workflow Designer. If a submodule is added or renamed in navigation, add or rename it on that list. Do not leave a submodule with an empty workflow list. The list lives in `systemWorkflows.ts` and is shown by `systemWorkflowTree()` on the Workflow Designer.
 
+## sampletable01
+
+The sample table used on Lab Operations Home, Testing, Review, and Release. A checkbox selects the row. Accession ID is a purple link with no underline, and that column sits close to the checkbox. Order ID shows the order and a folder for the scanned paperwork. Received, Client, Tests, Priority, Stage & Condition, Location, and Site follow. Priority is a pill: STAT is red, Rush is orange, and Routine is gray. Stage & Condition uses the stage icon and the condition mark. The last column is Result. View Results appears there only when that sample has results, and it opens the results. The same Result column belongs on every other table that lists these samples.
+
 ## FilterButton01
 
 A row of pill buttons that filters a list, such as All, Success, Failed, Retrying, Held, Delivered, and Date range. Each pill is fully rounded. At rest the fill is light lavender and the label is dark purple. The selected pill is a darker purple with a white label. Add the class `filter-button-01`. Mark the selected button with `is-current`. Add `is-plus-1` for one size larger, or `is-plus-3` when the pills should be three sizes larger: the label is 1.125rem and the padding is roomier.

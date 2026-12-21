@@ -5,6 +5,8 @@ import { StageGlyph } from "../components/StageConditionCell";
 import { filter01Match } from "../filter01";
 import { useLabOperations } from "../labOperations";
 import { buttonFormat1 } from "../buttonFormat1";
+import { ResultWindow } from "../components/ResultWindow";
+import { SampleResultButton } from "../components/SampleResultButton";
 import { CONDITION_LABEL, isOnHold, useSamples, type SampleRecord } from "../samples";
 import { useWorkflowStages, type WorkflowStage } from "../workflowStages";
 import { nextChartZoom, shortDate } from "./crm/clientStudio";
@@ -112,6 +114,7 @@ export function OpsOverviewPage() {
   const [filters, setFilters] = useState<string[]>([]);
   const [query, setQuery] = useState("");
   const [pick, setPick] = useState<ChartPick>({});
+  const [resultSample, setResultSample] = useState<SampleRecord | null>(null);
   const open = samples.filter((sample) => sample.status !== "released");
   const hold = open.filter(isOnHold);
   const stageTones = useMemo<ChartTone[]>(
@@ -206,6 +209,7 @@ export function OpsOverviewPage() {
                       <th>Received</th>
                       <th>Site</th>
                       <th>Stage</th>
+                      <th>Result</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -228,6 +232,9 @@ export function OpsOverviewPage() {
                           <td>
                             <em className={`client-status is-${stageTone(stage)}`}>{stageLabel(stage)}</em>
                           </td>
+                          <td>
+                            <SampleResultButton sample={sample} onOpen={setResultSample} />
+                          </td>
                         </tr>
                       );
                     })}
@@ -238,6 +245,9 @@ export function OpsOverviewPage() {
               <p className="client-empty">No samples in this view.</p>
             )}
           </section>
+          {resultSample ? (
+            <ResultWindow samples={[resultSample]} authorize={false} onAuthorize={() => setResultSample(null)} onClose={() => setResultSample(null)} />
+          ) : null}
         </div>
       </div>
     </div>
