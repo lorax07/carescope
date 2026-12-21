@@ -1111,6 +1111,14 @@ a {
   margin: 0;
 }
 
+.sample-attachment-name {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
 .chain-of-custody-panel {
   grid-column: 1 / -1;
 }

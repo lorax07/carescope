@@ -63,6 +63,10 @@ export function receiptPdfDocument(sample: SampleRecord): string {
   return body;
 }
 
+export function receiptPdfName(sample: SampleRecord): string {
+  return `${sample.orderId}-receipt.pdf`;
+}
+
 export function receiptPdfUrl(sample: SampleRecord): string {
   const blob = new Blob([receiptPdfDocument(sample)], { type: "application/pdf" });
   return URL.createObjectURL(blob);

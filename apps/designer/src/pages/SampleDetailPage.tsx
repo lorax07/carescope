@@ -3,18 +3,8 @@ import { Link, useParams } from "react-router-dom";
 import { ModuleHeader } from "./ModuleHeader";
 import { AccountLink } from "../components/AccountTable";
 import { ReceiptFormDialog } from "../components/ReceiptFormDialog";
+import { receiptPdfName } from "../receiptPdf";
 import { findSample, CONDITION_LABEL, STATUS_LABEL, isOnHold, type SampleRecord } from "../samples";
-
-function FolderIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-      <path
-        fill="currentColor"
-        d="M3.5 6.5A2.5 2.5 0 0 1 6 4h4.1a2 2 0 0 1 1.4.6l1.2 1.2H18A2.5 2.5 0 0 1 20.5 8.3v9.2A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-11z"
-      />
-    </svg>
-  );
-}
 
 type CustodyEvent = {
   title: string;
@@ -138,11 +128,10 @@ export function SampleDetailBody({
               <dd>
                 <button
                   type="button"
-                  className="receipt-folder"
-                  aria-label={`Scanned paperwork for ${sample.orderId}`}
+                  className="lims-linkish sample-attachment-name"
                   onClick={() => setAttachmentOpen(true)}
                 >
-                  <FolderIcon />
+                  {receiptPdfName(sample)}
                 </button>
               </dd>
             </div>
