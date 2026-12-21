@@ -7202,11 +7202,6 @@ button.palette-category-title {
   align-items: start;
 }
 
-.client-home.is-priorities-pinned,
-.client-board.is-priorities-pinned {
-  grid-template-columns: minmax(0, 1.75fr) minmax(260px, 0.82fr);
-}
-
 .client-kpis {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -8181,19 +8176,6 @@ button.palette-category-title {
   background: linear-gradient(180deg, #f7f4ff, #eef2ff);
 }
 
-.lims-page.has-priorities {
-  display: grid;
-  grid-template-columns: minmax(0, 1.75fr) minmax(260px, 0.82fr);
-  gap: 0.9rem;
-  align-items: start;
-}
-
-.lims-page.has-priorities > .lims-page-header,
-.lims-page.has-priorities > .client-hero {
-  grid-column: 1 / -1;
-  margin-bottom: 0;
-}
-
 .crm-priority-side .top-priorities {
   margin-top: 0;
 }
@@ -8208,38 +8190,6 @@ button.palette-category-title {
 .top-priorities-bar .top-priorities-toggle {
   flex: 1 1 auto;
   min-width: 0;
-}
-
-.top-priorities-pin {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 2rem;
-  height: 2rem;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: #667085;
-  cursor: pointer;
-}
-
-.top-priorities-pin svg {
-  width: 1.05rem;
-  height: 1.05rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-
-.top-priorities-pin.is-on {
-  color: #6d5efc;
-  background: #efeaff;
-}
-
-.top-priorities-pin.is-on svg {
-  fill: #efeaff;
 }
 
 .top-priorities-tools {
@@ -8344,25 +8294,9 @@ button.palette-category-title {
   animation: priority-to-bell 240ms cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 
-.priority-flyout.is-pinned {
-  animation: none;
-}
-
 .priority-flyout .top-priorities {
   margin: 0;
   box-shadow: 0 18px 48px rgba(31, 41, 79, 0.16);
-}
-
-.top-priorities.is-pinning {
-  animation: priority-pin-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.top-priorities.is-unpinning {
-  animation: priority-unpin 280ms cubic-bezier(0.4, 0, 1, 1) forwards;
-}
-
-.top-priorities.is-bell-pulse {
-  animation: priority-bell-pulse 520ms ease;
 }
 
 @keyframes priority-from-bell {
@@ -8372,20 +8306,6 @@ button.palette-category-title {
 
 @keyframes priority-to-bell {
   to { opacity: 0; transform: translate(18px, -20px) scale(0.92); }
-}
-
-@keyframes priority-pin-in {
-  from { opacity: 0; transform: translateY(-10px); }
-  to { opacity: 1; transform: none; }
-}
-
-@keyframes priority-unpin {
-  to { opacity: 0; transform: translate(28px, -36px) scale(0.92); }
-}
-
-@keyframes priority-bell-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(109, 94, 252, 0.35); }
-  100% { box-shadow: 0 0 0 12px rgba(109, 94, 252, 0); }
 }
 
 @media (max-width: 720px) {
@@ -8399,10 +8319,7 @@ button.palette-category-title {
 
 @media (prefers-reduced-motion: reduce) {
   .priority-flyout,
-  .priority-flyout.is-closing,
-  .top-priorities.is-pinning,
-  .top-priorities.is-unpinning,
-  .top-priorities.is-bell-pulse {
+  .priority-flyout.is-closing {
     animation: none;
   }
 }
@@ -9627,11 +9544,8 @@ span.client-avatar {
 @media (max-width: 1180px) {
   .client-home,
   .client-board,
-  .client-home.is-priorities-pinned,
-  .client-board.is-priorities-pinned,
   .client-analytics-body,
-  .inbox,
-  .lims-page.has-priorities {
+  .inbox {
     grid-template-columns: 1fr;
   }
 
