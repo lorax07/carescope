@@ -37,6 +37,7 @@ const SUBMODULE_GLYPHS: [string, string][] = [
   ["/app/ops/review", "review"],
   ["/app/ops/release", "release"],
   ["/app/ops/instruments", "instruments"],
+  ["/app/ops/storage", "storage"],
   ["/app/resources/patients", "patients"],
   ["/app/resources/inventory", "inventory"],
   ["/app/resources/sites", "sites"],

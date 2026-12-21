@@ -40,9 +40,12 @@ describe("lab operations instruments", () => {
       "Review",
       "Release",
       "Instruments",
+      "Storage Manager",
     ]);
     expect(labMenuPath("instruments")).toBe("/app/ops/instruments");
     expect(sectionFromPath("/app/ops/instruments")).toBe("ops-instruments");
+    expect(labMenuPath("storage")).toBe("/app/ops/storage");
+    expect(sectionFromPath("/app/ops/storage")).toBe("ops-storage");
   });
 
   it("keeps Instruments when an older menu is saved", () => {
@@ -56,6 +59,7 @@ describe("lab operations instruments", () => {
       },
     });
     expect(readLabOperations().menu.map((item) => item.view)).toContain("instruments");
+    expect(readLabOperations().menu.map((item) => item.view)).toContain("storage");
   });
 
   it("shows an instrument on the lab it was added to", () => {
