@@ -10464,7 +10464,7 @@ button.client-kpi.is-on {
     radial-gradient(closest-side at 88% 0, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0) 72%),
     linear-gradient(100deg, #f3efff 0%, #e7e0ff 58%, #ddd4ff 100%);
   background-repeat: no-repeat;
-  background-size: 62% 24rem, auto;
+  background-size: 62% 24rem, 100% 100vh;
   transition: margin-left 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -10482,12 +10482,10 @@ button.client-kpi.is-on {
 .lims-shell.is-client .lims-topbar,
 .lims-shell.is-app-rail .lims-topbar {
   background-color: #e7e0ff;
-  background-image:
-    radial-gradient(closest-side at 88% 0, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0) 72%),
-    linear-gradient(100deg, #f3efff 0%, #e7e0ff 58%, #ddd4ff 100%);
+  background-image: linear-gradient(100deg, #f3efff 0%, #e7e0ff 58%, #ddd4ff 100%);
   background-repeat: no-repeat;
-  background-size: 62% 24rem, auto;
-  background-position: right top, left top;
+  background-size: calc(100vw - var(--client-rail)) 100vh;
+  background-position: left top;
   border-bottom-color: transparent;
   box-shadow: none;
   backdrop-filter: none;
@@ -10662,12 +10660,10 @@ button.client-kpi.is-on {
   top: 0;
   z-index: 6;
   background-color: #e7e0ff;
-  background-image:
-    radial-gradient(closest-side at 88% 0, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0) 72%),
-    linear-gradient(100deg, #f3efff 0%, #e7e0ff 58%, #ddd4ff 100%);
+  background-image: linear-gradient(100deg, #f3efff 0%, #e7e0ff 58%, #ddd4ff 100%);
   background-repeat: no-repeat;
-  background-size: 62% 24rem, auto;
-  background-position: right top, left top;
+  background-size: calc(100vw - var(--client-rail)) 100vh;
+  background-position: left top;
 }
 
 .lims-shell.is-app-rail .page {
