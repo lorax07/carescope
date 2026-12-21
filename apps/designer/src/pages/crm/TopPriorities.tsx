@@ -89,10 +89,11 @@ function PinButton({ pinned, onPin }: { pinned: boolean; onPin: () => void }) {
 }
 
 export function PriorityFlyout() {
-  const { open, closing } = usePriorityPanel();
+  const { open, closing, pinned } = usePriorityPanel();
+  const shown = open || pinned;
   const [place, setPlace] = useState({ top: 64, right: 16, width: 420 });
   useLayoutEffect(() => {
-    if (!open) return;
+    if (!shown) return;
     function placeFlyout() {
       const bell = document.querySelector("[data-priority-bell]");
       const rect = bell?.getBoundingClientRect();
@@ -105,9 +106,9 @@ export function PriorityFlyout() {
     placeFlyout();
     window.addEventListener("resize", placeFlyout);
     return () => window.removeEventListener("resize", placeFlyout);
-  }, [open]);
+  }, [shown]);
   useEffect(() => {
-    if (!open) return;
+    if (!open || pinned) return;
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") closePriorityFlyout();
     }
@@ -123,11 +124,11 @@ export function PriorityFlyout() {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onPointer);
     };
-  }, [open]);
-  if (!open) return null;
+  }, [open, pinned]);
+  if (!shown) return null;
   return (
-    <div id="top-priorities-flyout" className={`priority-flyout${closing ? " is-closing" : ""}`} style={{ top: place.top, right: place.right, width: place.width }}>
-      <TopPriorities surface="flyout" />
+    <div id="top-priorities-flyout" className={`priority-flyout${closing && !pinned ? " is-closing" : ""}${pinned ? " is-pinned" : ""}`} style={{ top: place.top, right: place.right, width: place.width }}>
+      <TopPriorities surface={pinned ? "page" : "flyout"} />
     </div>
   );
 }
