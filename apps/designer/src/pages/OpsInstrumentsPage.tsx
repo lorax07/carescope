@@ -79,16 +79,16 @@ export function OpsInstrumentsPage() {
     <div className="lims-page">
       <ModuleHeader title="Instruments" name="instruments" subtitle="Instruments on this lab." />
       <SectionTabStrip mainLabel="Instruments" />
+      <Filter01
+        label="Instruments"
+        scope="lab-operations-instruments"
+        options={options}
+        selected={filters}
+        onChange={setFilters}
+        query={query}
+        onQuery={setQuery}
+      />
       <section className="lims-panel" aria-label="Instruments">
-        <Filter01
-          label="Instruments"
-          scope="lab-operations-instruments"
-          options={options}
-          selected={filters}
-          onChange={setFilters}
-          query={query}
-          onQuery={setQuery}
-        />
         <div className="lims-table-wrap">
           <table className="lims-table">
             <thead>
