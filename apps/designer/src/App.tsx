@@ -22,7 +22,7 @@ import { ModuleGlyph, pathToModuleSlug, pathToNavGroup, sectionToModuleSlug, typ
 import { findRunSequence, RunSequenceView } from "./testingRuns";
 import { StartTestingWorkflow } from "./components/StartTestingWorkflow";
 import { pulsePriorities, togglePriorityFlyout, usePriorityPanel } from "./priorityPanel";
-import { PriorityFlyout, TopPriorities } from "./pages/crm/TopPriorities";
+import { PriorityFlyout } from "./pages/crm/TopPriorities";
 
 const NAV = [
   { to: "/app/design", label: "Workflows" },
@@ -535,37 +535,6 @@ function AppFrame() {
   }, [navOpen, edge, viewport, dragging, settling, docked, dockTick]);
 
   useLayoutEffect(() => {
-    const workspace = workspaceRef.current;
-    if (!workspace || !priorityPanel.pinned) {
-      workspace?.style.removeProperty("--priorities-offset");
-      return;
-    }
-    const sync = () => {
-      const hero = workspace.querySelector(".client-hero");
-      const workspaceTop = workspace.getBoundingClientRect().top;
-      const headerBottom = headerRef.current?.getBoundingClientRect().bottom ?? headerH;
-      const heroBottom = hero?.getBoundingClientRect().bottom ?? 0;
-      const offset = Math.round(Math.max(headerBottom, heroBottom) - workspaceTop + 7);
-      const next = `${offset}px`;
-      if (workspace.style.getPropertyValue("--priorities-offset") !== next) {
-        workspace.style.setProperty("--priorities-offset", next);
-      }
-    };
-    sync();
-    const observer = new ResizeObserver(sync);
-    observer.observe(workspace);
-    const hero = workspace.querySelector(".client-hero");
-    if (hero) observer.observe(hero);
-    const frame = window.requestAnimationFrame(sync);
-    window.addEventListener("resize", sync);
-    return () => {
-      observer.disconnect();
-      window.cancelAnimationFrame(frame);
-      window.removeEventListener("resize", sync);
-    };
-  }, [priorityPanel.pinned, location.pathname, headerH, sectionTabs.activeId, sectionTabs.presentation]);
-
-  useLayoutEffect(() => {
     if (!docked || dragging || settling) return;
     const measured = dockRef.current?.offsetWidth ?? LAUNCHER;
     const next = snappedPos(edge, viewport.width, measured);
@@ -747,13 +716,11 @@ function AppFrame() {
             type="button"
             data-priority-bell=""
             aria-label="Top priorities"
-            aria-expanded={priorityPanel.open}
+            aria-expanded={priorityPanel.open || priorityPanel.pinned}
             aria-controls="top-priorities-flyout"
-            className={priorityPanel.open ? "is-open" : undefined}
+            className={priorityPanel.open || priorityPanel.pinned ? "is-open" : undefined}
             onClick={() => {
-              const slot = document.querySelector("[data-priorities-slot]");
-              if (priorityPanel.pinned && slot) {
-                slot.scrollIntoView({ behavior: "smooth", block: "nearest" });
+              if (priorityPanel.pinned) {
                 pulsePriorities();
                 return;
               }
@@ -774,7 +741,7 @@ function AppFrame() {
       <div className="lims-main">
         <div
           ref={workspaceRef}
-          className={`lims-workspace${sectionTabs.presentation === "tab" && sectionTabs.activeId ? " has-dock" : ""}${sectionTabs.presentation === "screen" && sectionTabs.activeId ? " is-screen" : ""}${resizingDock ? " is-resizing" : ""}${priorityPanel.pinned ? " is-priorities-pinned" : ""}`}
+          className={`lims-workspace${sectionTabs.presentation === "tab" && sectionTabs.activeId ? " has-dock" : ""}${sectionTabs.presentation === "screen" && sectionTabs.activeId ? " is-screen" : ""}${resizingDock ? " is-resizing" : ""}`}
           style={{ "--screen-dock-width": `${dockWidth}px` } as CSSProperties}
         >
           {sectionTabs.presentation === "screen" && sectionTabs.activeId ? (
@@ -795,11 +762,6 @@ function AppFrame() {
               <Outlet />
             </div>
           )}
-          {priorityPanel.pinned ? (
-            <aside className="app-priorities-rail" aria-label="Top priorities">
-              <TopPriorities />
-            </aside>
-          ) : null}
           {sectionTabs.presentation === "tab" && !location.pathname.startsWith("/app/connect/instruments") && !location.pathname.startsWith("/app/migration")
             ? sectionTabs.tabs
             .filter((tab) => tab.id === sectionTabs.activeId)
