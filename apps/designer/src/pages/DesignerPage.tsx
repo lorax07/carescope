@@ -33,6 +33,8 @@ import { ConnectionTypeIcon } from "../components/ConnectionTypeIcon";
 import { WorkflowNode as WfNodeView, type WfFlowNode } from "../components/WorkflowNode";
 import { RoutedEdge, WorkflowRoutesContext } from "../components/RoutedEdge";
 import { autoArrange, measureRoutes, rerouteMoved, routeWorkflow, type LayoutNode } from "../workflowLayout";
+import { ScreenUiCopy } from "../components/ScreenUiCopy";
+import { SYSTEM_WORKFLOWS } from "../systemWorkflows";
 
 const nodeTypes: NodeTypes = { workflow: WfNodeView };
 const edgeTypes = { routed: RoutedEdge };
@@ -55,6 +57,7 @@ type WorkflowScreen = {
   description: string;
   fields: string;
   primaryAction: string;
+  elementText?: Record<string, string>;
 };
 
 type DesignerHistoryEntry = {
@@ -101,14 +104,14 @@ function cloneEdges(edges: Edge[]): Edge[] {
 }
 
 function cloneScreens(screens: WorkflowScreen[]): WorkflowScreen[] {
-  return screens.map((screen) => ({ ...screen }));
+  return screens.map((screen) => ({ ...screen, elementText: screen.elementText ? { ...screen.elementText } : undefined }));
 }
 
 function defaultScreens(workflowName: string): WorkflowScreen[] {
   return [
     {
       id: "request",
-      name: "Request",
+      name: "Screen UI configuration",
       title: `Start ${workflowName}`,
       description: "Capture the information required to begin this workflow.",
       fields: "Requestor\nPriority\nDescription",
@@ -136,28 +139,6 @@ function readScreens(workflowId: string, workflowName: string): WorkflowScreen[]
     // Fall back to useful starter screens.
   }
   return defaultScreens(workflowName);
-}
-
-function WorkflowScreenMock({ screen }: { screen: WorkflowScreen }) {
-  return (
-    <div className="workflow-screen-mock">
-      <div className="workflow-screen-browser"><span /><span /><span /><b>{screen.name}</b></div>
-      <div className="workflow-screen-mock-body">
-        <p className="lims-eyebrow">Workflow task</p>
-        <h2>{screen.title}</h2>
-        <p>{screen.description}</p>
-        <div className="workflow-screen-mock-fields">
-          {screen.fields.split("\n").filter(Boolean).map((field) => (
-            <label key={field}>{field}<input placeholder={`Enter ${field.toLowerCase()}`} readOnly /></label>
-          ))}
-        </div>
-        <div className="workflow-screen-mock-actions">
-          <button type="button" className="btn">Save draft</button>
-          <button type="button" className="btn btn-primary">{screen.primaryAction}</button>
-        </div>
-      </div>
-    </div>
-  );
 }
 
 function toFlowNodes(def: WorkflowDefinition, plugins: ReturnType<typeof workflowService.nodePlugins>): WfFlowNode[] {
@@ -241,7 +222,6 @@ export function DesignerPage() {
   const [designerMode, setDesignerMode] = useState<"workflow" | "screens">("workflow");
   const [screens, setScreens] = useState<WorkflowScreen[]>([]);
   const [selectedScreenId, setSelectedScreenId] = useState("");
-  const [screenPreviewOpen, setScreenPreviewOpen] = useState(false);
   const [designerHistory, setDesignerHistory] = useState<DesignerHistory>({ entries: [], index: -1 });
   const [historyMenu, setHistoryMenu] = useState<"undo" | "redo" | null>(null);
   const [savedSnapshots, setSavedSnapshots] = useState<SavedWorkflowSnapshot[]>([]);
@@ -272,8 +252,15 @@ export function DesignerPage() {
     setNodes(toFlowNodes(def, plugins));
     setEdges(toFlowEdges(def));
     const savedScreens = readScreens(def.id, def.name);
-    setScreens(savedScreens);
-    setSelectedScreenId(savedScreens[0]?.id ?? "");
+    const systemWorkflow = SYSTEM_WORKFLOWS.find((item) => def.tags.includes(item.id) || def.name === item.name);
+    const screensForEditor = systemWorkflow && savedScreens[0]
+      ? [{ ...savedScreens[0], name: "Screen UI configuration", title: systemWorkflow.stages[0]?.screen.title ?? savedScreens[0].title }, ...savedScreens.slice(1)]
+      : savedScreens;
+    setScreens(screensForEditor);
+    if (systemWorkflow && screensForEditor[0] && savedScreens[0]?.name !== "Screen UI configuration") {
+      localStorage.setItem(`carescope.workflowScreens.${def.id}`, JSON.stringify(screensForEditor));
+    }
+    setSelectedScreenId(screensForEditor[0]?.id ?? "");
     setSavedSnapshots(readSavedSnapshots(def.id));
     setCloneName(`${def.name} copy`);
     setIsDirty(false);
@@ -353,7 +340,9 @@ export function DesignerPage() {
           ? "screen instructions"
           : field === "fields"
             ? "screen fields"
-            : "primary action";
+            : field === "elementText"
+              ? "screen element"
+              : "primary action";
     persistScreens(
       screens.map((screen) => screen.id === selectedScreen.id ? { ...screen, ...patch } : screen),
       `Edited ${fieldLabel}`,
@@ -820,7 +809,7 @@ export function DesignerPage() {
           <div className="workflow-toolbar-brand"><Link to="/app/design/library" aria-label="Back to library">←</Link><div><span>Workflow Designer</span><b>{workflow.name}</b></div></div>
           <div className="workflow-designer-mode" role="group" aria-label="Designer mode">
             <button type="button" className={buttonFormat1(designerMode === "workflow")} onClick={() => setDesignerMode("workflow")}>Workflow logic</button>
-            <button type="button" className={buttonFormat1(designerMode === "screens")} onClick={() => setDesignerMode("screens")}>Screen design</button>
+            <button type="button" className={buttonFormat1(designerMode === "screens")} onClick={() => { setDesignerMode("screens"); setSelectedScreenId(screens[0]?.id ?? ""); }}>Screen design</button>
           </div>
           <div className="workflow-history-controls" role="group" aria-label="Workflow edit history">
             <div className="designer-split-control">
@@ -868,9 +857,7 @@ export function DesignerPage() {
               <button type="button" className="btn" onClick={() => { setCloneName(`${workflow.name} copy`); setCloneOpen(true); }}>Clone</button>
               <button type="button" className="btn btn-primary" onClick={handlePublish} disabled={workflow.status === "published"}>Publish</button>
             </>
-          ) : (
-            <button type="button" className="btn btn-primary" disabled={!selectedScreen} onClick={() => setScreenPreviewOpen(true)}>Preview screen</button>
-          )}
+          ) : null}
         </div>
         <div className="canvas-host">
           {designerMode === "workflow" ? (
@@ -957,14 +944,13 @@ export function DesignerPage() {
             </WorkflowRoutesContext.Provider>
           ) : selectedScreen ? (
             <div className="workflow-screen-editor">
-              <div className="workflow-screen-editor-head"><p className="lims-eyebrow">Screen editor</p><h2>{selectedScreen.name}</h2><span>Changes save automatically</span></div>
-              <div className="workflow-screen-editor-fields">
-                <label>Screen name<input value={selectedScreen.name} onChange={(event) => updateScreen({ name: event.target.value })} /></label>
-                <label>Page title<input value={selectedScreen.title} onChange={(event) => updateScreen({ title: event.target.value })} /></label>
-                <label className="is-wide">Instructions<textarea value={selectedScreen.description} onChange={(event) => updateScreen({ description: event.target.value })} /></label>
-                <label className="is-wide">Fields <small>One field per line</small><textarea value={selectedScreen.fields} onChange={(event) => updateScreen({ fields: event.target.value })} /></label>
-                <label>Primary button<input value={selectedScreen.primaryAction} onChange={(event) => updateScreen({ primaryAction: event.target.value })} /></label>
-              </div>
+              <div className="workflow-screen-editor-head"><p className="lims-eyebrow">Screen editor</p><h2>{selectedScreen.name}</h2><span>Click an element to edit it</span></div>
+              <ScreenUiCopy
+                workflow={workflow}
+                screen={selectedScreen}
+                screenIndex={Math.max(0, screens.findIndex((screen) => screen.id === selectedScreen.id))}
+                onEdit={(elementText) => updateScreen({ elementText })}
+              />
             </div>
           ) : <div className="empty-state"><h2>Add a screen</h2><p>Create the first user-facing screen for this workflow.</p></div>}
         </div>
@@ -984,15 +970,6 @@ export function DesignerPage() {
       ) : null}
 
       {pendingConnection ? <div className="connection-mode-banner"><span>Connection mode</span>{pendingConnection.type}{pendingConnection.type === "Start/End" ? <label className="connection-choice">Start/End choice<select value={pendingConnection.startEndChoice} onChange={(event) => setPendingConnection({ ...pendingConnection, startEndChoice: event.target.value as StartEndChoice })}><option>Start</option><option>End</option></select></label> : null}Select the destination node<button type="button" onClick={() => setPendingConnection(null)}>Cancel</button></div> : null}
-
-      {screenPreviewOpen && selectedScreen ? (
-        <div className="lims-modal-backdrop" role="presentation" onClick={() => setScreenPreviewOpen(false)}>
-          <div className="lims-modal lims-modal-wide workflow-screen-preview-modal" role="dialog" aria-modal="true" aria-label={`${selectedScreen.name} preview`} onClick={(event) => event.stopPropagation()}>
-            <div className="lims-dialog-bar"><h2>{selectedScreen.name} preview</h2><button type="button" className="btn" onClick={() => setScreenPreviewOpen(false)}>Close preview</button></div>
-            <WorkflowScreenMock screen={selectedScreen} />
-          </div>
-        </div>
-      ) : null}
 
       {simulateOpen ? (
         <div className="lims-modal-backdrop" role="presentation" onClick={() => setSimulateOpen(false)}>
