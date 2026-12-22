@@ -22,7 +22,7 @@ import { ModuleGlyph, pathToModuleSlug, pathToNavGroup, sectionToModuleSlug, typ
 import { findRunSequence, RunSequenceView } from "./testingRuns";
 import { StartTestingWorkflow } from "./components/StartTestingWorkflow";
 import { togglePriorityFlyout, usePriorityPanel } from "./priorityPanel";
-import { PriorityFlyout } from "./pages/crm/TopPriorities";
+import { PriorityFlyout, PriorityPageFallback } from "./pages/crm/TopPriorities";
 
 const NAV = [
   { to: "/app/design", label: "Workflows" },
@@ -718,9 +718,9 @@ function AppFrame() {
             type="button"
             data-priority-bell=""
             aria-label="Top priorities"
-            aria-expanded={priorityPanel.open}
-            aria-controls="top-priorities-flyout"
-            className={priorityPanel.open ? "is-open" : undefined}
+            aria-expanded={priorityPanel.open || priorityPanel.pinned}
+            aria-controls={priorityPanel.pinned ? undefined : "top-priorities-flyout"}
+            className={priorityPanel.open || priorityPanel.pinned ? "is-open" : undefined}
             onClick={() => togglePriorityFlyout()}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V10a6 6 0 1 1 12 0v6l1.4 2H4.6L6 16Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" /><path d="M10 19a2 2 0 0 0 4 0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>
@@ -743,6 +743,7 @@ function AppFrame() {
           {sectionTabs.presentation === "screen" && sectionTabs.activeId ? (
             <div className="lims-content">
               <div className="lims-page screen-view-page">
+                <PriorityPageFallback />
                 <SectionTabStrip mainLabel={location.pathname.startsWith("/app/connect/instruments") ? "Instruments" : location.pathname.startsWith("/app/migration") ? "Migration Engine" : workspaceTabLabel(sectionTabs.section, labOps.menu)} />
                 <div className="screen-view-body">
                   {sectionTabs.tabs
@@ -755,6 +756,7 @@ function AppFrame() {
             </div>
           ) : (
             <div className="lims-content">
+              <PriorityPageFallback />
               <Outlet />
             </div>
           )}
