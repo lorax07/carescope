@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { pageRows, useCrm } from "../../crm";
 import { CRM_ACCOUNTS } from "../../crmAccounts";
+import { CrmCasesTabs } from "./CrmCasesTabs";
 import { CrmEmpty, CrmShell } from "./CrmShell";
 import { CrmAccountLink } from "./CrmRecordStrip";
 
@@ -17,7 +18,7 @@ export function CrmActivitiesPage() {
   const paged = pageRows(rows, 1);
 
   return (
-    <CrmShell title="Activities" lede="One timeline of laboratory, billing, quality, and CRM events. Noise is capped so the scan stays useful.">
+    <CrmShell title="Activities" lede="One timeline of laboratory, billing, quality, and CRM events. Noise is capped so the scan stays useful." sheet={<CrmCasesTabs current="activity" />}>
       <section className="lims-panel billing-panel">
         <div className="lims-panel-head rcm-toolbar">
           <h2>{paged.rows.length} recent events</h2>

@@ -5,24 +5,26 @@ import { ModuleHeader } from "../ModuleHeader";
 
 export const CRM_SUBNAV = CLIENT_CHAPTERS;
 
-export function CrmModuleTitle({ title, subtitle }: { title: string; subtitle?: string }) {
-  return <ModuleHeader title={title} subtitle={subtitle} />;
+export function CrmModuleTitle({ title, subtitle, sheet }: { title: string; subtitle?: string; sheet?: ReactNode }) {
+  return <ModuleHeader title={title} subtitle={subtitle} sheet={sheet} />;
 }
 
 export function CrmShell({
   title,
   lede,
   actions,
+  sheet,
   studio,
   children,
 }: {
   title: string;
   lede: string;
   actions?: ReactNode;
+  sheet?: ReactNode;
   studio?: boolean;
   children: ReactNode;
 }) {
-  const heading = <ModuleHeader title={title} subtitle={lede} action={actions} />;
+  const heading = <ModuleHeader title={title} subtitle={lede} action={actions} sheet={sheet} />;
   return (
     <div className={`lims-page rcm-page${studio ? " client-studio" : ""}`}>
       {studio ? null : heading}

@@ -36,7 +36,7 @@ Full screen view shows that same catalog or connection in place of the list. The
 
 ## Top Priorities
 
-The card and the bell flyout. No modules are shown until the signed-in person adds one. A plus opens the main modules, and each choice uses that module’s menu icon and title. The chosen module stays on the card with its count. A note the person types, such as “remind me to do something,” is added to that person’s list. The bell opens the card below it, and the card closes when the bell is clicked again or the person clicks away.
+The card and the bell flyout. No modules are shown until the signed-in person adds one. A plus beside the pin opens the main modules, and each choice uses that module’s menu icon and title. The chosen module stays on the card with its count. A note the person types, such as “remind me to do something,” is added to that person’s list. The pin keeps the card in the module header, on the right of the title, on every module and submodule page. The bell opens the card below it, and the card closes when the bell is clicked again or the person clicks away. While the card is pinned, the bell brings that header card forward.
 
 ## workflowUpdate01
 

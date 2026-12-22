@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useCrm } from "../../crm";
 import { readLimsSession } from "../../limsSession";
 import { userCanSeeLabResources } from "../../labResourceAccess";
@@ -7,7 +7,7 @@ import { NavIcon } from "../../navIcons";
 import { attentionMessages } from "../connect/connectModel";
 import { useConnect } from "../connect/connectStore";
 import { useMigration } from "../migration/migrationStore";
-import { closePriorityFlyout, usePriorityPanel } from "../../priorityPanel";
+import { closePriorityFlyout, consumeArrival, pinPriorities, unpinPriorities, usePriorityPanel } from "../../priorityPanel";
 import { useQuality } from "../../qualitySystem";
 import { getSamples } from "../../samples";
 import { ModuleGlyph, type ModuleSlug } from "../../sequenceModules";
@@ -77,9 +77,51 @@ function ModuleMark({ choice }: { choice: Pick<Choice, "mark" | "nav"> }) {
   );
 }
 
+function PinButton({ pinned, onPin }: { pinned: boolean; onPin: () => void }) {
+  return (
+    <button type="button" className={`top-priorities-pin${pinned ? " is-on" : ""}`} aria-pressed={pinned} aria-label={pinned ? "Unpin priorities" : "Pin priorities"} onClick={onPin}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 4.5h6l-.8 5.2 2.3 2.3H7.5l2.3-2.3L9 4.5Z" />
+        <path d="M12 12v7.5" />
+      </svg>
+    </button>
+  );
+}
+
+export function PriorityHeaderSlot() {
+  const { pinned } = usePriorityPanel();
+  return (
+    <div className="priority-header-slot" data-priority-slot="">
+      {pinned ? <TopPriorities surface="page" /> : null}
+    </div>
+  );
+}
+
+/** Pages without a module header still keep the pinned card at the top of the page. */
+export function PriorityPageFallback() {
+  const { pinned } = usePriorityPanel();
+  const { pathname } = useLocation();
+  const [missing, setMissing] = useState(false);
+  useLayoutEffect(() => {
+    if (!pinned) {
+      setMissing(false);
+      return;
+    }
+    setMissing(!document.querySelector(".client-hero [data-priority-slot]"));
+  }, [pathname, pinned]);
+  if (!pinned || !missing) return null;
+  return (
+    <div className="priority-page-fallback">
+      <div className="priority-header-slot" data-priority-slot="">
+        <TopPriorities surface="page" />
+      </div>
+    </div>
+  );
+}
+
 export function PriorityFlyout() {
-  const { open, closing } = usePriorityPanel();
-  const shown = open;
+  const { open, closing, pinned } = usePriorityPanel();
+  const shown = open && !pinned;
   const [place, setPlace] = useState({ top: 64, right: 16, width: 420 });
   useLayoutEffect(() => {
     if (!shown) return;
@@ -124,14 +166,20 @@ export function PriorityFlyout() {
 
 export function TopPriorities({
   defaultOpen = true,
+  surface = "flyout",
 }: {
   defaultOpen?: boolean;
+  surface?: "page" | "flyout";
 }) {
+  const panel = usePriorityPanel();
   const crm = useCrm();
   const quality = useQuality();
   const connect = useConnect();
   const migration = useMigration();
   const [open, setOpen] = useState(defaultOpen);
+  const [leaving, setLeaving] = useState(false);
+  const [pulsing, setPulsing] = useState(false);
+  const [entering] = useState(() => surface === "page" && consumeArrival());
   const [draft, setDraft] = useState("");
   const [bouncing, setBouncing] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -238,10 +286,48 @@ export function TopPriorities({
     };
   }, [total]);
 
+  useEffect(() => {
+    if (!panel.pulse || surface !== "page") return;
+    setPulsing(true);
+  }, [panel.pulse, surface]);
+
+  function onPin() {
+    if (!panel.pinned) {
+      pinPriorities();
+      return;
+    }
+    if (surface === "flyout" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      unpinPriorities();
+      return;
+    }
+    setPulsing(false);
+    setBouncing(false);
+    setLeaving(true);
+  }
+
+  useEffect(() => {
+    if (!leaving) return;
+    const timer = window.setTimeout(() => {
+      setLeaving(false);
+      unpinPriorities();
+    }, 360);
+    return () => window.clearTimeout(timer);
+  }, [leaving]);
+
   return (
     <section
-      className={`client-card top-priorities${open ? " is-open" : ""}${bouncing ? " is-bouncing" : ""}`}
-      onAnimationEnd={() => setBouncing(false)}
+      className={`client-card top-priorities${open ? " is-open" : ""}${bouncing ? " is-bouncing" : ""}${leaving ? " is-unpinning" : ""}${pulsing ? " is-bell-pulse" : ""}${entering ? " is-pinning" : ""}`}
+      data-priorities-slot={surface === "page" ? "" : undefined}
+      onAnimationEnd={(event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.animationName === "priority-unpin") {
+          setLeaving(false);
+          unpinPriorities();
+          return;
+        }
+        setBouncing(false);
+        setPulsing(false);
+      }}
     >
       <div className="top-priorities-bar">
         {open ? (
@@ -262,6 +348,7 @@ export function TopPriorities({
               <path d="M12 5v14M5 12h14" />
             </svg>
           </button>
+          <PinButton pinned={panel.pinned} onPin={onPin} />
         </div>
       </div>
       {menuOpen ? (
@@ -314,8 +401,8 @@ export function TopPriorities({
               setDraft("");
             }}
           >
-            <label className="sr-only" htmlFor="priority-note">Add a note</label>
-            <input id="priority-note" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Remind me to do something" aria-label="Add a note" />
+            <label className="sr-only" htmlFor={`priority-note-${surface}`}>Add a note</label>
+            <input id={`priority-note-${surface}`} value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Remind me to do something" aria-label="Add a note" />
             <button type="submit" aria-label="Add note">↑</button>
           </form>
           {notes.length ? (

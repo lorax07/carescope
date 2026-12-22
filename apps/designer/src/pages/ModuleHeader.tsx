@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { PriorityHeaderSlot } from "./crm/TopPriorities";
 import { ScreenTitle } from "./ScreenTitle";
 
 export function ModuleHeader({
@@ -25,6 +26,7 @@ export function ModuleHeader({
           </ScreenTitle>
           {subtitle ? <small>{subtitle}</small> : null}
         </div>
+        <PriorityHeaderSlot />
       </div>
       <div className="client-hero-sheet">
         {sheet}

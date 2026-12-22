@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { completeTask, crmCanWrite, setTaskStatus, useCrm, type TaskPriority, type TaskStatus } from "../../crm";
 import { ClientAvatar, shortDate } from "./clientStudio";
 import { CrmAccountLink } from "./CrmRecordStrip";
 import { Filter01 } from "../../components/Filter01";
 import { filter01Match } from "../../filter01";
+import { CrmCasesTabs } from "./CrmCasesTabs";
 import { CrmEmpty, CrmModuleTitle, CrmShell } from "./CrmShell";
 
 const SCOPES = [
@@ -64,15 +65,10 @@ export function CrmTasksPage() {
   return (
     <CrmShell studio title="Cases" lede="What someone owes an account today.">
       <div className="client-overview-head">
-        <CrmModuleTitle title="Cases" subtitle="What someone owes an account today." />
+        <CrmModuleTitle title="Cases" subtitle="What someone owes an account today." sheet={<CrmCasesTabs current="cases" />} />
       </div>
       <div className="client-home">
         <div className="client-home-main">
-          <div className="client-board-links">
-            <Link to="/app/connectivity/inbox">Inbox</Link>
-            <Link to="/app/connectivity/activities">Activity</Link>
-            <Link to="/app/connectivity/issues">Issues</Link>
-          </div>
           <div className="client-kpis">
             <button type="button" className={`client-kpi${mine === "open" ? " is-on" : ""}`} onClick={() => setScope("open")}>
               <header>
