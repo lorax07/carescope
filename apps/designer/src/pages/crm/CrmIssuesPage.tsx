@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from "react-router-dom";
 import { crmCanWrite, ISSUE_CATEGORY_LABEL, resolveIssue, setIssueStatus, useCrm } from "../../crm";
 import { accountById, accountByName } from "../../crmAccounts";
+import { CrmCasesTabs } from "./CrmCasesTabs";
 import { CrmEmpty, CrmShell } from "./CrmShell";
 import { CrmAccountLink } from "./CrmRecordStrip";
 
@@ -17,7 +18,7 @@ export function CrmIssuesPage() {
     .filter((item) => item.client);
 
   return (
-    <CrmShell title="Service issues" lede="Account problems that need a person. Quality deviations stay in Sequence Compliance; they appear here by accession so the account record is complete.">
+    <CrmShell title="Service issues" lede="Account problems that need a person. Quality deviations stay in Sequence Compliance; they appear here by accession so the account record is complete." sheet={<CrmCasesTabs current="issues" />}>
       <section className="lims-panel billing-panel">
         <div className="lims-panel-head">
           <h2>CRM issues</h2>
