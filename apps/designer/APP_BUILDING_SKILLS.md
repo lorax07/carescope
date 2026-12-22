@@ -16,7 +16,7 @@ Filtering uses one bar. The left side is a search. The right side has a dropdown
 
 ## Tab01
 
-The module tabs, such as Integrations and Attention. They sit on the page surface with no box and no line under the row. Unselected labels are gray. The selected label is dark, and a red bar sits under that label. Add the class `tab01` to the tablist. Mark the selected control with `is-on`. A tab that can be closed, such as a new channel, is a `span` holding the label and an × button on the right of that label. Put `is-on` on the span, and give the button an accessible name that starts with Close.
+The module tabs, such as Integrations and Attention. Each tab is a pill. At rest the pill is white with a gray border and a muted label. On hover, and when it is selected, the label turns purple, the fill turns soft purple, and the border picks up a blue tint. Add the class `tab01` to the tablist. Mark the selected control with `is-on`. A tab that can be closed, such as a new channel, is a `span` holding the label and an × button on the right of that label. Put `is-on` on the span, and give the button an accessible name that starts with Close.
 
 ## subtab01
 
