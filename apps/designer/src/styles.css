@@ -8848,8 +8848,8 @@ button.top-priorities-toggle {
 .crm-view-tabs {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 0.15rem 1.15rem;
+  align-items: center;
+  gap: 0.4rem;
 }
 
 .client-board-head:has(.crm-view-tabs) {
@@ -8865,60 +8865,38 @@ button.top-priorities-toggle {
 .crm-view-tabs > span {
   position: relative;
   margin: 0;
-  padding: 0.35rem 0.05rem 0.55rem;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: #98a2b3;
+  padding: 0.42rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--text-muted);
   font-family: inherit;
-  font-size: 1rem;
+  font-size: 0.92rem;
   font-weight: 650;
   letter-spacing: -0.02em;
   line-height: 1.15;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
 
+.tab01 > a:hover,
+.tab01 > button:hover,
+.tab01 > span:hover,
+.crm-view-tabs > a:hover,
+.crm-view-tabs > button:hover,
+.crm-view-tabs > span:hover,
 .tab01 > a.is-on,
 .tab01 > button.is-on,
 .tab01 > span.is-on,
 .crm-view-tabs > a.is-on,
 .crm-view-tabs > button.is-on,
 .crm-view-tabs > span.is-on {
-  background: transparent;
-  color: #1d2433;
+  border-color: rgba(27, 110, 243, 0.35);
+  background: var(--accent-soft);
+  color: var(--accent);
   font-weight: 750;
-}
-
-.tab01 > a.is-on::after,
-.tab01 > button.is-on::after,
-.tab01 > span.is-on::after,
-.crm-view-tabs > a.is-on::after,
-.crm-view-tabs > button.is-on::after,
-.crm-view-tabs > span.is-on::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 3px;
-  border-radius: 2px;
-  background: #ef4444;
-}
-
-.tab01 > a:hover,
-.tab01 > button:hover,
-.crm-view-tabs > a:hover,
-.crm-view-tabs > button:hover {
-  color: #667085;
-}
-
-.tab01 > a.is-on:hover,
-.tab01 > button.is-on:hover,
-.crm-view-tabs > a.is-on:hover,
-.crm-view-tabs > button.is-on:hover {
-  color: #1d2433;
 }
 
 .tab01 > span,
@@ -8953,9 +8931,11 @@ button.top-priorities-toggle {
   cursor: pointer;
 }
 
+.tab01 > span:hover > button:not([role="tab"]),
 .tab01 > span.is-on > button:not([role="tab"]),
+.crm-view-tabs > span:hover > button:not([role="tab"]),
 .crm-view-tabs > span.is-on > button:not([role="tab"]) {
-  color: #1d2433;
+  color: var(--accent);
 }
 
 .client-add-actions {
@@ -10833,7 +10813,7 @@ button.client-kpi.is-on {
   position: relative;
   z-index: 1;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
   margin-top: -8px;
@@ -10845,6 +10825,7 @@ button.client-kpi.is-on {
 .client-hero-sheet .tab01 {
   min-width: min(100%, 18rem);
   margin-top: 0.35rem;
+  padding-bottom: 0.55rem;
 }
 
 .client-hero-action {
