@@ -7683,7 +7683,8 @@ button.palette-category-title {
 .filter01-export-menu button {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  justify-content: flex-start;
+  gap: 0.4rem;
   width: 100%;
   padding: 0.48rem 0.45rem;
   border-radius: 8px;
@@ -7691,9 +7692,10 @@ button.palette-category-title {
   text-align: left;
 }
 
-.filter01-menu li button span {
+.filter01-menu li button > span:not(.filter01-option-icon) {
   flex: 1;
   min-width: 0;
+  text-align: left;
 }
 
 .filter01-option-icon {
@@ -7703,6 +7705,11 @@ button.palette-category-title {
   flex: none;
   width: 14px;
   height: 14px;
+}
+
+.filter01-menu li button > .filter01-option-icon {
+  flex: none;
+  width: 14px;
 }
 
 .filter01-option-icon svg {
