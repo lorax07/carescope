@@ -14,6 +14,7 @@ import { sampleColumnClass, sampleTableCell } from "../components/sampleTableCel
 import { StartTestingWorkflow } from "../components/StartTestingWorkflow";
 import { CURRENT_RUNS } from "../testingRuns";
 import { Filter01 } from "../components/Filter01";
+import { conditionFilterIcon, priorityFilterIcon, stageFilterIcon } from "../components/sampleFilterIcons";
 import { filter01Match } from "../filter01";
 import { priorityRank, useLabOperations, type LabMenuView, type SampleColumnId } from "../labOperations";
 import { useProfileColumns } from "../profileColumns";
@@ -293,8 +294,17 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
                 { id: "review:individual", label: "Individual", category: "Review" },
                 { id: "review:batch", label: "Batch", category: "Review" },
               ]
-            : quickFilters.filter((item) => item.id !== "all").map((item) => ({ id: `status:${item.id}`, label: item.label, category: "Status" }))),
-          ...CONDITION_OPTIONS.map(([id, name]) => ({ id: `condition:${id}`, label: name, category: "Condition" })),
+            : quickFilters.filter((item) => item.id !== "all").map((item) => {
+                const stage = item.id.startsWith("stage:") ? stages.find((entry) => entry.id === item.id.slice(6)) : undefined;
+                const priority = item.id.startsWith("priority:") ? item.id.slice(9) : undefined;
+                return {
+                  id: `status:${item.id}`,
+                  label: item.label,
+                  category: "Status",
+                  icon: stage ? stageFilterIcon(stage) : priority ? priorityFilterIcon(priority) : undefined,
+                };
+              })),
+          ...CONDITION_OPTIONS.map(([id, name]) => ({ id: `condition:${id}`, label: name, category: "Condition", icon: conditionFilterIcon(id) })),
           ...locationOptions.map((name) => ({ id: `location:${name}`, label: name, category: "Locations" })),
         ]}
         selected={[
