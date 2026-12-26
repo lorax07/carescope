@@ -243,7 +243,7 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
                         </button>
                       </b>
                       <small>
-                        <AccountLink name={sample.client} /> · {sample.tests}
+                        <AccountLink name={sample.client} dialog /> · {sample.tests}
                       </small>
                     </div>
                     {resultButton(sample)}

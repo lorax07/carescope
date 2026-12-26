@@ -5,7 +5,7 @@ import { buttonFormat1 } from "./buttonFormat1";
 export type PinnedTab = {
   id: string;
   title: string;
-  kind: "sample" | "instrument" | "instrument-catalog" | "instrument-connection" | "run" | "testing" | "migration-run" | "report-design";
+  kind: "sample" | "instrument" | "instrument-catalog" | "instrument-connection" | "run" | "testing" | "migration-run" | "report-design" | "account";
   recordId: string;
 };
 
@@ -162,6 +162,14 @@ function TabGlyph({ name }: { name: "main" | PinnedTab["kind"] }) {
     return (
       <svg {...common}>
         <path d="M3 4h7M8 2l2 2-2 2M13 12H6M8 10l-2 2 2 2" />
+      </svg>
+    );
+  }
+  if (name === "account") {
+    return (
+      <svg {...common}>
+        <circle cx="8" cy="5.4" r="2.2" />
+        <path d="M3.4 13.2c.6-2.6 2.3-4 4.6-4s4 1.4 4.6 4" />
       </svg>
     );
   }

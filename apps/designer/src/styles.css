@@ -4393,6 +4393,15 @@ button.crm-record-link {
   height: min(78vh, 760px);
 }
 
+.client-account-dialog {
+  width: min(1100px, calc(100vw - 3rem));
+  height: min(86vh, 860px);
+}
+
+.client-account-dialog .account-page {
+  padding: 0.85rem 1rem 1rem;
+}
+
 .lims-modal {
   display: flex;
   flex-direction: column;

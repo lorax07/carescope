@@ -4,20 +4,27 @@ import { CRM_ACCOUNTS, accountByName, type AccountHealth, type CrmAccount } from
 import { openCrmRecordTab, recordPath } from "../crmRecordTabs";
 import { accountRevenueLabel, useRevenue } from "../revenueCycle";
 import { useSamples } from "../samples";
+import { useClientAccountDialog } from "./ClientAccountDialog";
 
 export function accountPath(accountId: string): string {
   return `/app/connectivity/clients/${accountId}`;
 }
 
-export function AccountLink({ name }: { name: string }) {
+export function AccountLink({ name, dialog = false }: { name: string; dialog?: boolean }) {
   const navigate = useNavigate();
+  const clientDialog = useClientAccountDialog();
   const account = accountByName(name);
   if (!account) return <>{name}</>;
   return (
     <button
       type="button"
       className="lims-linkish"
-      onClick={() => {
+      onClick={(event) => {
+        event.stopPropagation();
+        if (dialog && clientDialog) {
+          clientDialog.openClientAccount(account.name);
+          return;
+        }
         const tab = { key: `account:${account.id}`, kind: "account" as const, accountId: account.id, title: account.name };
         openCrmRecordTab(tab);
         navigate(recordPath(tab));

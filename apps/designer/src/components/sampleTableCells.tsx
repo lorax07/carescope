@@ -67,7 +67,7 @@ export function sampleTableCell(
           : sample.received;
     return <span className="lims-mono muted">{time}</span>;
   }
-  if (id === "client") return <AccountLink name={sample.client} />;
+  if (id === "client") return <AccountLink name={sample.client} dialog />;
   if (id === "matrix") return sample.matrix;
   if (id === "tests") return sample.tests;
   if (id === "priority") {

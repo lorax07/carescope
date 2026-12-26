@@ -25,7 +25,7 @@ import { useWorkflowStages, type WorkflowStage } from "../workflowStages";
 import { nextChartZoom } from "./crm/clientStudio";
 import { ModuleHeader } from "./ModuleHeader";
 import { SampleDetailBody } from "./SampleDetailPage";
-import { useSectionTabs } from "../sectionTabs";
+import { SectionTabStrip, useSectionTabs } from "../sectionTabs";
 
 const CONDITION_OPTIONS = Object.entries(CONDITION_LABEL) as [SampleCondition, string][];
 
@@ -176,6 +176,7 @@ export function OpsOverviewPage() {
           subtitle="Shift view of the queue, turnaround, and what is stuck. Sample work stays on Home."
         />
       </div>
+      <SectionTabStrip mainLabel={title} />
       <div className="client-home">
         <div className="client-home-main">
           <section className="client-card client-analytics queue-activity">

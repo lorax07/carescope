@@ -37,6 +37,18 @@ function monthLabel(value: string): string {
 export function CrmClientDetailPage() {
   const { accountId = "" } = useParams();
   const [params] = useSearchParams();
+  return <CrmClientAccountScreen accountId={accountId} contactId={params.get("contact") || ""} />;
+}
+
+export function CrmClientAccountScreen({
+  accountId,
+  contactId = "",
+  embedded = false,
+}: {
+  accountId: string;
+  contactId?: string;
+  embedded?: boolean;
+}) {
   const navigate = useNavigate();
   const crm = useCrm();
   const stages = useWorkflowStages();
@@ -49,14 +61,19 @@ export function CrmClientDetailPage() {
   const [draft, setDraft] = useState({ name: "", contact: "", role: "", industry: "" });
   const [contactDraft, setContactDraft] = useState({ accountId: "", name: "", role: "", email: "", phone: "" });
   const [reach, setReach] = useState<string | null>(null);
+  const [focusId, setFocusId] = useState(contactId);
   const canWrite = crmCanWrite();
-  const contactKey = params.get("contact") || "";
+  const contactKey = embedded ? focusId : contactId;
   const directory = useMemo(() => directoryContacts(crm.overlay), [crm.overlay]);
   const people = directory.filter((contact) => contact.accountIds.includes(accountId));
   const focus = people.find((contact) => contact.id === contactKey);
 
   useEffect(() => {
-    if (!card) return;
+    setFocusId(contactId);
+  }, [accountId, contactId]);
+
+  useEffect(() => {
+    if (embedded || !card) return;
     if (focus) {
       openCrmRecordTab({ key: `contact:${focus.id}`, kind: "contact", accountId, contactId: focus.id, title: focus.name });
       rememberCrmHome("contacts");
@@ -66,7 +83,7 @@ export function CrmClientDetailPage() {
       rememberCrmHome("accounts");
       rememberCrmSubtab("accounts", `account:${accountId}`);
     }
-  }, [accountId, card, focus]);
+  }, [accountId, card, embedded, focus]);
 
   useEffect(() => {
     if (!reach) return;
@@ -84,6 +101,7 @@ export function CrmClientDetailPage() {
   }
 
   if (!card) {
+    if (embedded) return <CrmEmpty title="Account not found." detail="It may belong to another laboratory database." />;
     return (
       <CrmShell studio title="Account" lede="This account is not in the current tenant.">
         <div className="client-overview-head">
@@ -132,31 +150,27 @@ export function CrmClientDetailPage() {
   const activeKey = focus ? `contact:${focus.id}` : `account:${account.id}`;
 
   function openAccountRecord() {
+    if (embedded) {
+      setFocusId("");
+      return;
+    }
     const tab = { key: `account:${account.id}`, kind: "account" as const, accountId: account.id, title: account.name };
     openCrmRecordTab(tab);
     navigate(recordPath(tab));
   }
 
-  function openContact(contactId: string, title: string) {
-    openCrmRecordTab({ key: `contact:${contactId}`, kind: "contact", accountId: account.id, contactId, title });
-    navigate(`/app/connectivity/clients/${account.id}?contact=${encodeURIComponent(contactId)}`);
+  function openContact(nextContactId: string, title: string) {
+    if (embedded) {
+      setFocusId(nextContactId);
+      return;
+    }
+    openCrmRecordTab({ key: `contact:${nextContactId}`, kind: "contact", accountId: account.id, contactId: nextContactId, title });
+    navigate(`/app/connectivity/clients/${account.id}?contact=${encodeURIComponent(nextContactId)}`);
   }
 
-  return (
-    <CrmShell studio title={focus ? focus.name : account.name} lede={focus ? focus.role : `${account.number} · ${account.owner}`}>
-      <div className="client-overview-head">
-        <CrmDirectoryHeader
-            panel={focus ? "contacts" : "accounts"}
-            onPanel={chooseHome}
-            action={canWrite ? (
-              <button type="button" className="client-add" onClick={() => { setImporting(false); setAdding(focus ? "contact" : "account"); }}>
-                {focus ? "Add new Contact" : "Add new Account"}
-              </button>
-            ) : null}
-          />
-        </div>
+  const record = (
         <div className="account-page">
-        <CrmRecordStrip activeKey={activeKey} panel={focus ? "contacts" : "accounts"} />
+        {embedded ? null : <CrmRecordStrip activeKey={activeKey} panel={focus ? "contacts" : "accounts"} />}
 
         {focus ? (
           <section className="client-card account-hero contact-record">
@@ -292,6 +306,26 @@ export function CrmClientDetailPage() {
           ) : null}
         </section>}
         </div>
+  );
+
+  return (
+    <>
+      {embedded ? record : (
+        <CrmShell studio title={focus ? focus.name : account.name} lede={focus ? focus.role : `${account.number} · ${account.owner}`}>
+          <div className="client-overview-head">
+            <CrmDirectoryHeader
+              panel={focus ? "contacts" : "accounts"}
+              onPanel={chooseHome}
+              action={canWrite ? (
+                <button type="button" className="client-add" onClick={() => { setImporting(false); setAdding(focus ? "contact" : "account"); }}>
+                  {focus ? "Add new Contact" : "Add new Account"}
+                </button>
+              ) : null}
+            />
+          </div>
+          {record}
+        </CrmShell>
+      )}
       {editing ? (
         <AccountEditDialog
           account={{ id: account.id, name: account.name, industry: account.industry, owner: account.owner, relationship: account.relationship, status: account.status, billTo: account.billTo, payer: account.payer, pricing: account.pricing }}
@@ -366,6 +400,6 @@ export function CrmClientDetailPage() {
           </form>
         </div>
       ) : null}
-    </CrmShell>
+    </>
   );
 }
