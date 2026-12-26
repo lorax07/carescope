@@ -18,7 +18,7 @@ import { conditionFilterIcon, priorityFilterIcon, stageFilterIcon } from "../com
 import { filter01Match } from "../filter01";
 import { priorityRank, useLabOperations, type LabMenuView, type SampleColumnId } from "../labOperations";
 import { useProfileColumns } from "../profileColumns";
-import { isSampleFlagged, reasonsForSample, useResultFlags } from "../resultFlags";
+import { isSampleFlagged, useResultFlags } from "../resultFlags";
 import {
   approveSamples,
   CONDITION_LABEL,
@@ -366,7 +366,6 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
                         : column.label}
                   </th>
                 ))}
-                {view === "review" ? <th>Flag</th> : null}
                 <th>Result</th>
                 <th className="sample-row-menu-head"><span className="sr-only">Row actions</span></th>
               </tr>
@@ -376,7 +375,7 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
                 ? batches.length === 0
                   ? (
                     <tr>
-                      <td className="lims-empty" colSpan={(visible.length || 1) + 5}>
+                      <td className="lims-empty" colSpan={(visible.length || 1) + 4}>
                         No batches are ready for review.
                       </td>
                     </tr>
@@ -420,7 +419,6 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
                                 {sampleTableCell(sample, column.id, reviewStatus(sample, approved), setOpenSample, setReceiptSample, view, stages)}
                               </td>
                             ))}
-                            <td>{reasonsForSample(sample.accessionId, planted).join(", ")}</td>
                             <td>{resultButton(sample)}</td>
                             <td>
                               <SampleRowMenu sample={sample} onOpen={setOpenSample} onReceipt={setReceiptSample} onResults={(item) => setResultWindow({ samples: [item], authorize: true })} />
@@ -431,7 +429,7 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
                 : (view === "review" ? reviewRows : rows).length === 0
                   ? (
                     <tr>
-                      <td className="lims-empty" colSpan={(visible.length || 1) + (view === "review" ? 5 : 3)}>
+                      <td className="lims-empty" colSpan={(visible.length || 1) + (view === "review" ? 4 : 3)}>
                         {view === "review" ? "No completed samples are ready for review." : "No samples match this filter."}
                       </td>
                     </tr>
@@ -463,9 +461,6 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
                             {sampleTableCell(sample, column.id, reviewStatus(sample, approved), setOpenSample, setReceiptSample, view, stages)}
                           </td>
                         ))}
-                        {view === "review" ? (
-                          <td>{reasonsForSample(sample.accessionId, planted).join(", ")}</td>
-                        ) : null}
                         <td>{resultButton(sample)}</td>
                         <td>
                           <SampleRowMenu sample={sample} onOpen={setOpenSample} onReceipt={setReceiptSample} onResults={(item) => setResultWindow({ samples: [item], authorize: true })} />
