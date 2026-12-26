@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Filter01 } from "../components/Filter01";
+import { conditionFilterIcon, stageFilterIcon } from "../components/sampleFilterIcons";
 import { ReceiptFormDialog } from "../components/ReceiptFormDialog";
 import { ResultWindow } from "../components/ResultWindow";
 import { SampleResultButton } from "../components/SampleResultButton";
@@ -262,8 +263,8 @@ export function StorageManagerPage() {
           options={[
             ...testOptions.map((name) => ({ id: `test:${name}`, label: name, category: "Tests" })),
             ...clientOptions.map((name) => ({ id: `client:${name}`, label: name, category: "Clients" })),
-            ...stages.map((stage) => ({ id: `status:stage:${stage.id}`, label: stage.label, category: "Status" })),
-            ...CONDITION_OPTIONS.map(([id, name]) => ({ id: `condition:${id}`, label: name, category: "Condition" })),
+            ...stages.map((stage) => ({ id: `status:stage:${stage.id}`, label: stage.label, category: "Status", icon: stageFilterIcon(stage) })),
+            ...CONDITION_OPTIONS.map(([id, name]) => ({ id: `condition:${id}`, label: name, category: "Condition", icon: conditionFilterIcon(id) })),
             ...locationOptions.map((name) => ({ id: `location:${name}`, label: name, category: "Locations" })),
           ]}
           selected={[

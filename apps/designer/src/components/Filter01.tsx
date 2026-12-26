@@ -1,10 +1,11 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { filter01Match } from "../filter01";
 
 export type Filter01Option = {
   id: string;
   label: string;
   category: string;
+  icon?: ReactNode;
 };
 
 function csvCell(value: string): string {
@@ -149,6 +150,7 @@ export function Filter01({
                   setOpen((current) => (current === category ? null : category));
                 }}
               >
+                {chosen.length === 1 && chosen[0]?.icon ? <span className="filter01-option-icon">{chosen[0].icon}</span> : null}
                 <span>{categoryButtonLabel(category, chosen)}</span>
                 <svg viewBox="0 0 16 16" aria-hidden="true">
                   <path d="m4 6 4 4 4-4" />
@@ -237,6 +239,7 @@ export function Filter01({
                 return (
                   <li key={item.id}>
                     <button type="button" role="option" aria-selected={on} onClick={() => toggle(item.id)}>
+                      {item.icon ? <span className="filter01-option-icon">{item.icon}</span> : null}
                       <span>{open === "all" ? `${item.category}: ${item.label}` : item.label}</span>
                       {on ? (
                         <svg viewBox="0 0 16 16" aria-hidden="true">

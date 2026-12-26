@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Filter01 } from "../components/Filter01";
 import { ReceiptFormDialog } from "../components/ReceiptFormDialog";
 import { StageGlyph } from "../components/StageConditionCell";
+import { conditionFilterIcon, stageFilterIcon } from "../components/sampleFilterIcons";
 import { filter01Match } from "../filter01";
 import { priorityRank, useLabOperations, type SampleColumnId } from "../labOperations";
 import { useProfileColumns } from "../profileColumns";
@@ -207,8 +208,8 @@ export function OpsOverviewPage() {
               options={[
                 ...testOptions.map((name) => ({ id: `test:${name}`, label: name, category: "Tests" })),
                 ...clientOptions.map((name) => ({ id: `client:${name}`, label: name, category: "Clients" })),
-                ...stages.map((stage) => ({ id: `status:stage:${stage.id}`, label: stage.label, category: "Status" })),
-                ...CONDITION_OPTIONS.map(([id, name]) => ({ id: `condition:${id}`, label: name, category: "Condition" })),
+                ...stages.map((stage) => ({ id: `status:stage:${stage.id}`, label: stage.label, category: "Status", icon: stageFilterIcon(stage) })),
+                ...CONDITION_OPTIONS.map(([id, name]) => ({ id: `condition:${id}`, label: name, category: "Condition", icon: conditionFilterIcon(id) })),
                 ...locationOptions.map((name) => ({ id: `location:${name}`, label: name, category: "Locations" })),
               ]}
               selected={[

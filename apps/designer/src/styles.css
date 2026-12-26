@@ -7591,6 +7591,32 @@ button.palette-category-title {
   min-width: 0;
 }
 
+.filter01-option-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.filter01-option-icon svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+.filter01-option-icon i {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+}
+
+.filter01-drop .filter01-option-icon {
+  margin-right: -0.1rem;
+}
+
 .filter01-menu li button:hover,
 .filter01-export-menu button:hover,
 .filter01-menu li button[aria-selected="true"] {
