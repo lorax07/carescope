@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { readLimsSession } from "./limsSession";
+import { sampleLocationPath } from "./sampleLocation";
 import { currentInstanceId, labIdFromSite, moduleStorageKey, readJson, writeJson } from "./storageScope";
 
 export type SampleStage = "received" | "accessioning" | "processing" | "testing" | "review" | "released";
@@ -313,8 +315,44 @@ function seedFor(instanceId: string): SampleRecord[] {
 
 const sampleCache = new Map<string, SampleRecord[]>();
 
+export type CustodyMove = {
+  accessionId: string;
+  from: string;
+  to: string;
+  actor: string;
+  at: string;
+};
+
 function custodyKey(instanceId = currentInstanceId()): string {
   return moduleStorageKey("lab_operations", "custody", instanceId);
+}
+
+function custodyMovesKey(instanceId = currentInstanceId()): string {
+  return moduleStorageKey("lab_operations", "custody-moves", instanceId);
+}
+
+function readCustodyMoves(instanceId = currentInstanceId()): CustodyMove[] {
+  const parsed = readJson<CustodyMove[]>(custodyMovesKey(instanceId));
+  return Array.isArray(parsed) ? parsed : [];
+}
+
+export function custodyMovesFor(accessionId: string, instanceId = currentInstanceId()): CustodyMove[] {
+  return readCustodyMoves(instanceId).filter((move) => move.accessionId === accessionId);
+}
+
+function movedAt(): string {
+  const now = new Date();
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+}
+
+function moveActor(): string {
+  try {
+    const session = readLimsSession();
+    return session?.displayName || session?.username || "M. Chen";
+  } catch {
+    return "M. Chen";
+  }
 }
 
 function readCustodyOverrides(instanceId = currentInstanceId()): Record<string, string> {
@@ -343,12 +381,25 @@ export function moveSampleCustody(accessionId: string, custody: string): SampleR
   const current = rows.find((sample) => sample.accessionId === accessionId);
   if (!current || !custody.trim()) return null;
   const nextCustody = custody.trim();
-  const next = rows.map((sample) => (sample.accessionId === accessionId ? { ...sample, custody: nextCustody } : sample));
+  const moved = { ...current, custody: nextCustody };
+  const next = rows.map((sample) => (sample.accessionId === accessionId ? moved : sample));
   sampleCache.set(instanceId, next);
   samples = next;
   const overrides = readCustodyOverrides(instanceId);
   overrides[accessionId] = nextCustody;
   writeJson(custodyKey(instanceId), overrides);
+  if (current.custody !== nextCustody) {
+    writeJson(custodyMovesKey(instanceId), [
+      ...readCustodyMoves(instanceId),
+      {
+        accessionId,
+        from: sampleLocationPath(current).path,
+        to: sampleLocationPath(moved).path,
+        actor: moveActor(),
+        at: movedAt(),
+      },
+    ]);
+  }
   persistLogged(instanceId, next);
   notifySamples();
   return next.find((sample) => sample.accessionId === accessionId) ?? null;

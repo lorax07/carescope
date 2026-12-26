@@ -6,11 +6,13 @@ export function SampleRowMenu({
   sample,
   onOpen,
   onReceipt,
+  onLocation,
   onResults,
 }: {
   sample: SampleRecord;
   onOpen?: (sample: SampleRecord) => void;
   onReceipt?: (sample: SampleRecord) => void;
+  onLocation?: (sample: SampleRecord) => void;
   onResults?: (sample: SampleRecord) => void;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -83,6 +85,11 @@ export function SampleRowMenu({
               {onReceipt ? (
                 <button type="button" role="menuitem" onClick={() => { setOpen(false); onReceipt(sample); }}>
                   Scanned paperwork
+                </button>
+              ) : null}
+              {onLocation ? (
+                <button type="button" role="menuitem" onClick={() => { setOpen(false); onLocation(sample); }}>
+                  View location
                 </button>
               ) : null}
               {onResults && isResulted(sample) ? (

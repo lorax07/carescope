@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AccountLink, AccountTable } from "../components/AccountTable";
 import { StageConditionCell } from "../components/StageConditionCell";
 import { SampleTatCell } from "../components/SampleTatCell";
+import { SampleLocationDialog } from "../components/SampleLocationDialog";
 import { SampleRowMenu } from "../components/SampleRowMenu";
 import { accountById, accountByName, CRM_ACCOUNTS } from "../crmAccounts";
 import {
@@ -132,6 +133,7 @@ export function BillingPage() {
   const [params, setParams] = useSearchParams();
   const [selected, setSelected] = useState<Selection | null>(null);
   const [resultSample, setResultSample] = useState<SampleRecord | null>(null);
+  const [locationSample, setLocationSample] = useState<SampleRecord | null>(null);
   const [notice, setNotice] = useState("");
   const requestedAccount = params.get("account");
   const accountFilter = requestedAccount && CRM_ACCOUNTS.some((account) => account.id === requestedAccount) ? requestedAccount : "all";
@@ -233,7 +235,7 @@ export function BillingPage() {
               ))}
             </select>
           </div>
-          <WorkTable rows={rows} stage={stage} selected={current ? { kind: current.kind, id: current.id } : null} onSelect={setSelected} onViewResults={setResultSample} />
+          <WorkTable rows={rows} stage={stage} selected={current ? { kind: current.kind, id: current.id } : null} onSelect={setSelected} onViewResults={setResultSample} onViewLocation={setLocationSample} />
         </section>
         <section className="lims-panel">
           {selectedSample ? (
@@ -253,6 +255,7 @@ export function BillingPage() {
       {resultSample ? (
         <ResultWindow samples={[resultSample]} authorize={false} onAuthorize={() => setResultSample(null)} onClose={() => setResultSample(null)} />
       ) : null}
+      {locationSample ? <SampleLocationDialog sample={locationSample} onClose={() => setLocationSample(null)} /> : null}
 
       <section className="lims-panel billing-panel">
         <div className="lims-panel-head">
@@ -434,12 +437,14 @@ function WorkTable({
   selected,
   onSelect,
   onViewResults,
+  onViewLocation,
 }: {
   rows: WorkRow[];
   stage: WorkStage;
   selected: Selection | null;
   onSelect: (selection: Selection) => void;
   onViewResults: (sample: SampleRecord) => void;
+  onViewLocation: (sample: SampleRecord) => void;
 }) {
   const chargeRows = rows.filter((row): row is Extract<WorkRow, { kind: "charge" }> => row.kind === "charge");
   const sampleRows = rows.filter((row): row is Extract<WorkRow, { kind: "sample" }> => row.kind === "sample");
@@ -490,6 +495,7 @@ function WorkTable({
                     <SampleRowMenu
                       sample={row.sample}
                       onOpen={(item) => navigate(`/app/samples/${item.accessionId}`)}
+                      onLocation={onViewLocation}
                       onResults={onViewResults}
                     />
                   </td>

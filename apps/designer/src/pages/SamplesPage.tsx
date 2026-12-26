@@ -6,6 +6,7 @@ import { SectionTabStrip, useSectionTabs } from "../sectionTabs";
 import { AccountLink } from "../components/AccountTable";
 import { ElectronicOrdersDialog } from "../components/ElectronicOrdersDialog";
 import { ReceiptFormDialog } from "../components/ReceiptFormDialog";
+import { SampleLocationDialog } from "../components/SampleLocationDialog";
 import { LogSampleDialog } from "../components/ReceiveSampleDialog";
 import { ResultWindow } from "../components/ResultWindow";
 import { SampleResultButton } from "../components/SampleResultButton";
@@ -78,6 +79,7 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
   const samples = useSamples();
   const [openSample, setOpenSample] = useState<SampleRecord | null>(null);
   const [receiptSample, setReceiptSample] = useState<SampleRecord | null>(null);
+  const [locationSample, setLocationSample] = useState<SampleRecord | null>(null);
   const [receiveOpen, setReceiveOpen] = useState(false);
   const [logOpen, setLogOpen] = useState(false);
   const [statusFilters, setStatusFilters] = useState<QuickFilter[]>([]);
@@ -421,7 +423,7 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
                             ))}
                             <td>{resultButton(sample)}</td>
                             <td>
-                              <SampleRowMenu sample={sample} onOpen={setOpenSample} onReceipt={setReceiptSample} onResults={(item) => setResultWindow({ samples: [item], authorize: true })} />
+                              <SampleRowMenu sample={sample} onOpen={setOpenSample} onReceipt={setReceiptSample} onLocation={setLocationSample} onResults={(item) => setResultWindow({ samples: [item], authorize: true })} />
                             </td>
                           </tr>
                         ))
@@ -463,7 +465,7 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
                         ))}
                         <td>{resultButton(sample)}</td>
                         <td>
-                          <SampleRowMenu sample={sample} onOpen={setOpenSample} onReceipt={setReceiptSample} onResults={(item) => setResultWindow({ samples: [item], authorize: true })} />
+                          <SampleRowMenu sample={sample} onOpen={setOpenSample} onReceipt={setReceiptSample} onLocation={setLocationSample} onResults={(item) => setResultWindow({ samples: [item], authorize: true })} />
                         </td>
                       </tr>
                     ))}
@@ -493,6 +495,7 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
       ) : null}
 
       {receiptSample ? <ReceiptFormDialog sample={receiptSample} onClose={() => setReceiptSample(null)} /> : null}
+      {locationSample ? <SampleLocationDialog sample={locationSample} onClose={() => setLocationSample(null)} /> : null}
 
       {openSample ? (
         <div className="lims-modal-backdrop" role="presentation" onClick={() => setOpenSample(null)}>

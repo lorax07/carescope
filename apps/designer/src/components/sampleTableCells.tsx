@@ -2,6 +2,7 @@ import { AccountLink } from "./AccountTable";
 import { StageConditionCell } from "./StageConditionCell";
 import { SampleTatCell } from "./SampleTatCell";
 import type { SampleColumnId } from "../labOperations";
+import { locationColumnLabel } from "../sampleLocation";
 import type { SampleRecord } from "../samples";
 import type { WorkflowStage } from "../workflowStages";
 
@@ -84,7 +85,7 @@ export function sampleTableCell(
     return <StageConditionCell status={status} condition={sample.condition} stages={stages} />;
   }
   if (id === "tat") return <SampleTatCell sample={sample} />;
-  if (id === "custody") return sample.custody;
+  if (id === "custody") return locationColumnLabel(sample);
   return sample.site;
 }
 

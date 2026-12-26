@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Filter01 } from "../components/Filter01";
 import { ReceiptFormDialog } from "../components/ReceiptFormDialog";
+import { SampleLocationDialog } from "../components/SampleLocationDialog";
 import { StageGlyph } from "../components/StageConditionCell";
 import { conditionFilterIcon, stageFilterIcon } from "../components/sampleFilterIcons";
 import { filter01Match } from "../filter01";
@@ -106,6 +107,7 @@ export function OpsOverviewPage() {
   const [pick, setPick] = useState<ChartPick>({});
   const [openSample, setOpenSample] = useState<SampleRecord | null>(null);
   const [receiptSample, setReceiptSample] = useState<SampleRecord | null>(null);
+  const [locationSample, setLocationSample] = useState<SampleRecord | null>(null);
   const [resultSample, setResultSample] = useState<SampleRecord | null>(null);
   const viewResultsButton = buttons.find((button) => button.id === "viewResults");
   const open = samples.filter((sample) => sample.status !== "released");
@@ -302,6 +304,7 @@ export function OpsOverviewPage() {
                             sample={sample}
                             onOpen={setOpenSample}
                             onReceipt={setReceiptSample}
+                            onLocation={setLocationSample}
                             onResults={setResultSample}
                           />
                         </td>
@@ -313,6 +316,7 @@ export function OpsOverviewPage() {
             </div>
           </section>
           {receiptSample ? <ReceiptFormDialog sample={receiptSample} onClose={() => setReceiptSample(null)} /> : null}
+          {locationSample ? <SampleLocationDialog sample={locationSample} onClose={() => setLocationSample(null)} /> : null}
           {openSample ? (
             <div className="lims-modal-backdrop" role="presentation" onClick={() => setOpenSample(null)}>
               <div className="lims-modal lims-modal-wide" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>

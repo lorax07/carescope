@@ -1,3 +1,4 @@
+import { sampleLocationPath } from "./sampleLocation";
 import type { SampleRecord } from "./samples";
 
 function pdfText(value: string): string {
@@ -16,7 +17,7 @@ export function receiptPdfDocument(sample: SampleRecord): string {
     ["Tests", sample.tests],
     ["Priority", sample.priority],
     ["Site", sample.site],
-    ["Location", sample.custody],
+    ["Location", sampleLocationPath(sample).path],
   ];
   const draw = [
     "0.96 0.94 0.90 rg",
