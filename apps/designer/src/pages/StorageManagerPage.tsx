@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Filter01 } from "../components/Filter01";
 import { conditionFilterIcon, stageFilterIcon } from "../components/sampleFilterIcons";
 import { ReceiptFormDialog } from "../components/ReceiptFormDialog";
+import { SampleLocationDialog } from "../components/SampleLocationDialog";
 import { ResultWindow } from "../components/ResultWindow";
 import { SampleResultButton } from "../components/SampleResultButton";
 import { SampleRowMenu } from "../components/SampleRowMenu";
@@ -89,6 +90,7 @@ export function StorageManagerPage() {
   const [checked, setChecked] = useState<Set<string>>(() => new Set());
   const [openSample, setOpenSample] = useState<SampleRecord | null>(null);
   const [receiptSample, setReceiptSample] = useState<SampleRecord | null>(null);
+  const [locationSample, setLocationSample] = useState<SampleRecord | null>(null);
   const [resultSample, setResultSample] = useState<SampleRecord | null>(null);
   const [moveOpen, setMoveOpen] = useState(false);
   const [destinationId, setDestinationId] = useState("");
@@ -351,6 +353,7 @@ export function StorageManagerPage() {
                         sample={sample}
                         onOpen={setOpenSample}
                         onReceipt={setReceiptSample}
+                        onLocation={setLocationSample}
                         onResults={setResultSample}
                       />
                     </td>
@@ -395,6 +398,7 @@ export function StorageManagerPage() {
       ) : null}
 
       {receiptSample ? <ReceiptFormDialog sample={receiptSample} onClose={() => setReceiptSample(null)} /> : null}
+      {locationSample ? <SampleLocationDialog sample={locationSample} onClose={() => setLocationSample(null)} /> : null}
       {openSample ? (
         <div className="lims-modal-backdrop" role="presentation" onClick={() => setOpenSample(null)}>
           <div className="lims-modal lims-modal-wide" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>

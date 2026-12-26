@@ -4,90 +4,9 @@ import { ModuleHeader } from "./ModuleHeader";
 import { AccountLink } from "../components/AccountTable";
 import { ReceiptFormDialog } from "../components/ReceiptFormDialog";
 import { receiptPdfName } from "../receiptPdf";
-import { findSample, CONDITION_LABEL, STATUS_LABEL, isOnHold, type SampleRecord } from "../samples";
-
-type CustodyEvent = {
-  title: string;
-  detail: string;
-  actor: string;
-  minutes: number;
-};
-
-function eventTime(received: string, minutes: number): string {
-  const parsed = new Date(received.replace(" ", "T"));
-  if (Number.isNaN(parsed.getTime())) return received;
-  parsed.setMinutes(parsed.getMinutes() + minutes);
-  const pad = (value: number) => String(value).padStart(2, "0");
-  return `${parsed.getFullYear()}-${pad(parsed.getMonth() + 1)}-${pad(parsed.getDate())} ${pad(parsed.getHours())}:${pad(parsed.getMinutes())}`;
-}
-
-function custodyEvents(sample: SampleRecord): CustodyEvent[] {
-  const rank = { received: 0, accessioning: 0, processing: 0, testing: 1, review: 2, released: 4 }[sample.status] ?? 0;
-  const events: CustodyEvent[] = [
-    {
-      title: "Sample logged",
-      detail: `Electronic or manual order verified at ${sample.site}`,
-      actor: "M. Chen",
-      minutes: 0,
-    },
-  ];
-  if (rank >= 1) {
-    events.push({
-      title: "Testing started",
-      detail: `Sample assigned for ${sample.tests}`,
-      actor: "J. Patel",
-      minutes: 40,
-    });
-  }
-  if (rank >= 2) {
-    events.push(
-      {
-        title: "Testing complete",
-        detail: "Results and instrument records attached",
-        actor: "J. Patel",
-        minutes: 120,
-      },
-      {
-        title: "Review started",
-        detail: "Results routed for peer review",
-        actor: "A. Rivera",
-        minutes: 135,
-      },
-    );
-  }
-  if (rank >= 4) {
-    events.push({
-      title: "Review complete",
-      detail: "Peer review completed and routed to QA",
-      actor: "A. Rivera",
-      minutes: 210,
-    });
-  }
-  if (rank >= 4) {
-    events.push({
-      title: "Sample released",
-      detail: "Final result and certificate released",
-      actor: "M. Chen",
-      minutes: 260,
-    });
-  }
-  if (isOnHold(sample)) {
-    events.push({
-      title: "Sample placed on hold",
-      detail: sample.custody,
-      actor: "R. Alvarez",
-      minutes: 25,
-    });
-  }
-  const movementMinute = rank >= 4 ? 270 : rank >= 3 ? 200 : rank >= 2 ? 125 : rank >= 1 ? 30 : 15;
-  events.push({
-    title: "Location updated",
-    detail: `${sample.site} · ${sample.custody}`,
-    actor: rank >= 2 ? "A. Rivera" : "R. Alvarez",
-    minutes: movementMinute,
-  });
-  return events.sort((a, b) => a.minutes - b.minutes);
-}
+import { custodyEventTime, custodyEvents } from "../sampleCustody";
+import { sampleLocationPath } from "../sampleLocation";
+import { findSample, CONDITION_LABEL, STATUS_LABEL, type SampleRecord } from "../samples";
 
 export function SampleDetailBody({
   sample,
@@ -167,7 +86,7 @@ export function SampleDetailBody({
             </div>
             <div>
               <dt>Location</dt>
-              <dd>{sample.custody}</dd>
+              <dd>{sampleLocationPath(sample).path}</dd>
             </div>
             <div>
               <dt>Site</dt>
@@ -209,14 +128,14 @@ export function SampleDetailBody({
           </div>
           <ol className="custody-timeline">
             {events.map((event) => (
-              <li key={`${event.title}-${event.minutes}`}>
+              <li key={`${event.title}-${event.at ?? event.minutes}-${event.detail}`}>
                 <span className="custody-marker" aria-hidden="true" />
                 <div>
                   <b>{event.title}</b>
                   <p>{event.detail}</p>
                 </div>
                 <div className="custody-event-meta">
-                  <time>{eventTime(sample.received, event.minutes)}</time>
+                  <time>{custodyEventTime(sample, event)}</time>
                   <span>{event.actor}</span>
                 </div>
               </li>
