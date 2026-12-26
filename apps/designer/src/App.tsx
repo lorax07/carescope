@@ -14,6 +14,8 @@ import { InstrumentCatalogScreen, InstrumentConnectionScreen } from "./pages/con
 import { MigrationRun } from "./pages/migration/MigrationEngine";
 import { ReportDesignScreen } from "./pages/reports/ReportDesignScreen";
 import { SampleDetailBody } from "./pages/SampleDetailPage";
+import { CrmClientAccountScreen } from "./pages/crm/CrmClientDetailPage";
+import { ClientAccountDialogProvider } from "./components/ClientAccountDialog";
 import { findSample, getSamples } from "./samples";
 import { SectionTabStrip, SectionTabsProvider, sectionFromPath, useSectionTabs, type PinnedTab } from "./sectionTabs";
 import { CLIENT_CHAPTERS, COMPLIANCE_CHAPTERS, CONNECT_CHAPTERS, MIGRATION_CHAPTERS, REPORT_CHAPTERS, REVENUE_CHAPTERS, WORKFLOW_CHAPTERS, chapterForPath, type ModuleChapter } from "./pages/moduleChapters";
@@ -368,6 +370,13 @@ function PinnedScreen({ tab }: { tab: PinnedTab }) {
   if (tab.kind === "report-design") {
     return <div className="lims-page"><ReportDesignScreen designId={tab.recordId} /></div>;
   }
+  if (tab.kind === "account") {
+    return (
+      <div className="lims-page">
+        <CrmClientAccountScreen accountId={tab.recordId} embedded />
+      </div>
+    );
+  }
   const instrument = findInstrument(tab.recordId);
   if (!instrument) return null;
   return (
@@ -383,7 +392,9 @@ function PinnedScreen({ tab }: { tab: PinnedTab }) {
 export function AppShell() {
   return (
     <SectionTabsProvider>
-      <AppFrame />
+      <ClientAccountDialogProvider>
+        <AppFrame />
+      </ClientAccountDialogProvider>
     </SectionTabsProvider>
   );
 }

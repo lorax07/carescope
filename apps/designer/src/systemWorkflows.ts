@@ -95,7 +95,7 @@ export const SYSTEM_WORKFLOWS: SystemWorkflowDefinition[] = [
       { id: "receipt-folder", label: "Receipt folder button", description: "Open the scanned paperwork and receipt record.", type: "document_generation", screen: screen("Receipt paperwork", "Scanned receipt paperwork", "Review or update the paperwork associated with the order.", "Order ID\nReceived document\nReceipt metadata\nNotes", "Save receipt") },
       { id: "location", label: "View location button", description: "Open the sample location from the row actions.", screen: screen("View location", "Sample location", "See the box or tray, the highlighted sample, and who moved it.", "Location path\nBox or tray\nChain of custody\nMoved by", "Close") },
       { id: "results", label: "View Results button", description: "Open available analyte results for the selected sample.", type: "review", screen: screen("View Results", "Sample results", "Review analytes, values, units, reference ranges, and flags.", "Analyte results\nReference ranges\nFlags\nReviewer notes", "Close results") },
-      { id: "account", label: "Client account link", description: "Open the linked client account and connectivity record.", screen: screen("Client account", "Client account", "View the account, laboratories, contacts, and connected samples.", "Account\nLaboratories\nContacts\nSamples", "Open account") },
+      { id: "account", label: "Client account link", description: "Open the linked client account in a dialog, then use Full view for the tabbed full screen.", screen: screen("Client account", "Client account", "View the account, laboratories, contacts, and connected samples in a dialog.", "Account\nLaboratories\nContacts\nSamples\nFull view", "Full view") },
       { id: "automations", label: "Configure automations link", description: "Open the workflow library from Home.", type: "workflow_trigger", screen: screen("Workflow library", "Laboratory workflows", "View system workflows, templates, and user workflows.", "System workflows\nYour workflows\nTemplates\nTraining", "View workflows") },
     ],
     edges: [
@@ -137,7 +137,7 @@ export const SYSTEM_WORKFLOWS: SystemWorkflowDefinition[] = [
       { id: "review", label: "Review run setup", description: "Review samples and instrument setup before execution.", type: "review", screen: screen("Review run", "Review testing setup", "Confirm the sequence, instrument, method, and solutions.", "Selected samples\nInstrument\nMethod\nSolutions\nRun parameters", "Start testing") },
       { id: "tab", label: "Tab workflow button", description: "Pin the Start Testing workflow in the workspace.", screen: screen("Tabbed testing workflow", "Start Testing workspace tab", "Continue the same testing setup as a persistent workspace tab.", "Workflow stage\nCurrent values\nRun summary", "Return to workflow") },
       { id: "filters", label: "Testing filter bar", description: "Search testing samples or choose Tests, Status, and Locations.", type: "condition", screen: screen("Testing filters", "Filter samples in testing", "Use the search, All Tests, All Status, All Locations, and Export.", "Search\nAll Tests\nAll Status\nAll Locations\nExport", "Apply filters") },
-      { id: "sample", label: "Testing table buttons", description: "Open Sample Details, receipt paperwork, View location, client account, or View Results.", screen: screen("Testing sample actions", "Testing sample record", "Choose the sample action from the testing table.", "Sample Details\nReceipt paperwork\nView location\nClient account\nView Results", "Open selected action") },
+      { id: "sample", label: "Testing table buttons", description: "Open Sample Details, receipt paperwork, View location, client account dialog, or View Results.", screen: screen("Testing sample actions", "Testing sample record", "Choose the sample action from the testing table. Client name opens the client screen in a dialog with Full view.", "Sample Details\nReceipt paperwork\nView location\nClient account\nFull view\nView Results", "Open selected action") },
     ],
     edges: [
       { source: "testing", target: "run", label: "Click run sequence" },
@@ -181,7 +181,7 @@ export const SYSTEM_WORKFLOWS: SystemWorkflowDefinition[] = [
       { id: "flag", label: "Flag result button", description: "Choose a reason and confirm a result flag with reviewer PIN.", type: "condition", screen: screen("Flag result", "Flag a result", "Document the reason and reviewer identity before flagging.", "Flag reasons\nReview notes\nReviewer PIN", "Confirm flag") },
       { id: "clear", label: "Clear flag button", description: "Remove the selected result flag.", screen: screen("Clear flag", "Clear result flag", "Confirm that the current result flag should be removed.", "Analyte\nCurrent reason\nReviewer", "Clear flag") },
       { id: "authorize", label: "Authorize button", description: "Authorize unflagged results and advance them to QA approval.", type: "electronic_signature", screen: screen("Authorization", "Authorize results", "Apply controlled authorization to eligible results.", "Eligible samples\nExcluded flagged results\nReviewer PIN\nDecision", "Authorize") },
-      { id: "sample", label: "Review table buttons", description: "Open Sample Details, Tab screen, receipt paperwork, View location, or client account.", screen: screen("Review sample actions", "Review sample record", "Choose the action required for the selected review record.", "Sample Details\nTab screen\nReceipt paperwork\nView location\nClient account", "Open selected action") },
+      { id: "sample", label: "Review table buttons", description: "Open Sample Details, Tab screen, receipt paperwork, View location, or the client account dialog.", screen: screen("Review sample actions", "Review sample record", "Choose the action required for the selected review record. Client name opens the client screen in a dialog with Full view.", "Sample Details\nTab screen\nReceipt paperwork\nView location\nClient account\nFull view", "Open selected action") },
     ],
     edges: [
       { source: "review-home", target: "receive", label: "Click Receive sample" },
@@ -227,7 +227,7 @@ export const SYSTEM_WORKFLOWS: SystemWorkflowDefinition[] = [
       { id: "receipt-folder", label: "Receipt folder button", description: "Open scanned receipt paperwork.", type: "document_generation", screen: screen("Receipt paperwork", "Scanned receipt paperwork", "Review the order receipt document and metadata.", "Order ID\nReceipt document\nNotes", "Save receipt") },
       { id: "location", label: "View location button", description: "Open the sample location from the row actions.", screen: screen("View location", "Sample location", "See the box or tray, the highlighted sample, and who moved it.", "Location path\nBox or tray\nChain of custody\nMoved by", "Close") },
       { id: "results", label: "View Results button", description: "Open released analyte results.", type: "review", screen: screen("View Results", "Released sample results", "Review the authorized results associated with this release record.", "Analytes\nResults\nUnits\nFlags\nAuthorization", "Close results") },
-      { id: "account", label: "Client account link", description: "Open the linked client account.", screen: screen("Client account", "Client account", "View the account, laboratories, contacts, and samples.", "Account\nLaboratories\nContacts\nSamples", "Open account") },
+      { id: "account", label: "Client account link", description: "Open the linked client account in a dialog, then use Full view for the tabbed full screen.", screen: screen("Client account", "Client account", "View the account, laboratories, contacts, and samples in a dialog.", "Account\nLaboratories\nContacts\nSamples\nFull view", "Full view") },
     ],
     edges: [
       { source: "release", target: "receive", label: "Click Receive sample" },
@@ -255,6 +255,7 @@ export const SYSTEM_WORKFLOWS: SystemWorkflowDefinition[] = [
       { id: "move", label: "Move sample button", description: "Move the selected samples to another storage place.", screen: screen("Move sample", "Move sample", "Choose the samples and the place they should move to.", "Selected samples\nDestination\nOpen places", "Move samples") },
       { id: "sample", label: "Accession ID button", description: "Open Sample Details and the current location.", screen: screen("Sample Details", "Sample Details", "Review the sample and the place it now sits.", "Sample metadata\nLocation\nSite\nChain of custody", "Close") },
       { id: "location", label: "View location button", description: "Open the sample location from the row actions.", screen: screen("View location", "Sample location", "See the box or tray, the highlighted sample, and who moved it.", "Location path\nBox or tray\nChain of custody\nMoved by", "Close") },
+      { id: "account", label: "Client account link", description: "Open the linked client account in a dialog, then use Full view for the tabbed full screen.", screen: screen("Client account", "Client account", "View the account, laboratories, contacts, and samples in a dialog.", "Account\nLaboratories\nContacts\nSamples\nFull view", "Full view") },
     ],
     edges: [
       { source: "storage", target: "place", label: "Click a storage place" },
@@ -263,6 +264,7 @@ export const SYSTEM_WORKFLOWS: SystemWorkflowDefinition[] = [
       { source: "move", target: "storage", label: "Move samples" },
       { source: "storage", target: "sample", label: "Click Accession ID" },
       { source: "storage", target: "location", label: "Click View location" },
+      { source: "storage", target: "account", label: "Click client name" },
     ],
   },
   pathWorkflow("instruments-registry", "Sequence Instruments", "Registry", "Add an instrument", "Name, model, interface, and place for an instrument that is ready to run.", ["Name the instrument", "Qualify the interface", "Mark it ready"]),
