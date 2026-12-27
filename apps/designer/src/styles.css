@@ -13371,7 +13371,7 @@ button.client-kpi.is-on {
 
 .storage-board {
   display: grid;
-  grid-template-columns: minmax(16rem, 19.5rem) minmax(0, 1fr);
+  grid-template-columns: minmax(15rem, 17.25rem) minmax(0, 1fr);
   gap: 0.85rem;
   align-items: start;
 }
@@ -13518,8 +13518,24 @@ button.client-kpi.is-on {
 .storage-capacity-bar b {
   display: block;
   height: 100%;
+  min-width: 0;
   border-radius: inherit;
   background: #6d5bd0;
+}
+
+.storage-list-focus {
+  margin: 0.7rem 1rem 0;
+  color: #5646e0;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.storage-contents .lims-table {
+  min-width: 72rem;
+}
+
+.storage-contents .lims-table-wrap {
+  overflow-x: auto;
 }
 
 .storage-capacity-bar span {
@@ -13621,6 +13637,15 @@ button.client-kpi.is-on {
   .storage-board,
   .storage-capacity-grid {
     grid-template-columns: 1fr;
+  }
+
+  .storage-detail-head {
+    flex-direction: column;
+  }
+
+  .storage-page .lims-page-actions,
+  .storage-quick-actions {
+    flex-wrap: wrap;
   }
 }
 

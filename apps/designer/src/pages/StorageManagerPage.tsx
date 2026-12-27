@@ -225,6 +225,7 @@ export function StorageManagerPage() {
     setSelectedPlace(id);
     setDetailTab("Contents");
     setListFocus("all");
+    setQuery("");
   }
 
   function openMove() {
@@ -265,7 +266,6 @@ export function StorageManagerPage() {
     }
     const place = locationForSample(sample);
     if (place) choosePlace(place.id);
-    setQuery(sample.accessionId);
     setScanOpen(false);
     setScanValue("");
     setScanError("");
@@ -299,7 +299,7 @@ export function StorageManagerPage() {
       <SectionTabStrip mainLabel="Storage locations" />
 
       <div className="lims-kpi-row storage-kpis">
-        <button type="button" className={`lims-kpi storage-kpi${listFocus === "all" ? " is-on" : ""}`} onClick={() => { setListFocus("all"); setDetailTab("Contents"); }}>
+        <button type="button" className={`lims-kpi storage-kpi${listFocus === "all" ? " is-on" : ""}`} onClick={() => { setListFocus("all"); setDetailTab("Contents"); setQuery(""); }}>
           <span>Stored samples</span>
           <strong>{samples.length}</strong>
           <small>Samples sitting in a storage place</small>
@@ -314,6 +314,7 @@ export function StorageManagerPage() {
           if (intake) setSelectedPlace(intake.id);
           setListFocus("awaiting");
           setDetailTab("Contents");
+          setQuery("");
         }}>
           <span>Awaiting storage</span>
           <strong>{awaiting.length}</strong>
@@ -322,6 +323,7 @@ export function StorageManagerPage() {
         <button type="button" className={`lims-kpi storage-kpi accent${listFocus === "exceptions" ? " is-on" : ""}`} onClick={() => {
           setListFocus("exceptions");
           setDetailTab("Contents");
+          setQuery("");
         }}>
           <span>Location exceptions</span>
           <strong>{exceptions.length}</strong>
@@ -495,6 +497,11 @@ export function StorageManagerPage() {
 
               {detailTab === "Contents" || detailTab === "Related Samples" ? (
                 <div className="storage-contents">
+                  {listFocus !== "all" ? (
+                    <p className="storage-list-focus">
+                      {listFocus === "awaiting" ? "Awaiting storage" : "Location exceptions"}
+                    </p>
+                  ) : null}
                   <Filter01
                     label="Samples"
                     placeholder="Search by sample ID, test, or patient..."
@@ -563,7 +570,13 @@ export function StorageManagerPage() {
                         {rows.length === 0 ? (
                           <tr>
                             <td className="lims-empty" colSpan={(visible.length || 1) + 3}>
-                              {detailTab === "Related Samples" ? "No related samples sit outside this place." : "No samples sit in this place."}
+                              {listFocus === "awaiting"
+                                ? "No samples are awaiting storage."
+                                : listFocus === "exceptions"
+                                  ? "No location exceptions on this lab."
+                                  : detailTab === "Related Samples"
+                                    ? "No related samples sit outside this place."
+                                    : "No samples sit in this place."}
                             </td>
                           </tr>
                         ) : (
