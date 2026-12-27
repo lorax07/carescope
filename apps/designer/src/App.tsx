@@ -405,6 +405,7 @@ function AppFrame() {
   const [searchParams, setSearchParams] = useSearchParams();
   const workspaceRef = useRef<HTMLDivElement>(null);
   const [dockWidth, setDockWidth] = useState(440);
+  const [dockOffset, setDockOffset] = useState(0);
   const [resizingDock, setResizingDock] = useState(false);
   const [signupOpen, setSignupOpen] = useState(
     () => searchParams.get("signup") === "1"
@@ -426,6 +427,37 @@ function AppFrame() {
   }, []);
   const labOps = useLabOperations();
   const sectionTabs = useSectionTabs();
+  useLayoutEffect(() => {
+    const workspace = workspaceRef.current;
+    if (!workspace || sectionTabs.presentation !== "tab" || !sectionTabs.activeId) {
+      setDockOffset(0);
+      return;
+    }
+    const measure = () => {
+      const content = workspace.querySelector<HTMLElement>(".lims-content");
+      if (!content) {
+        setDockOffset(0);
+        return;
+      }
+      const strip = content.querySelector<HTMLElement>(".lims-screen-tabs-row");
+      const after = strip ? strip.getBoundingClientRect().bottom : content.getBoundingClientRect().top;
+      const anchor = [...content.querySelectorAll<HTMLElement>(".tab01, .client-card, .lims-panel, .sample-work-grid")]
+        .filter((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.height > 8 && rect.top >= after - 2;
+        })
+        .sort((left, right) => left.getBoundingClientRect().top - right.getBoundingClientRect().top)[0];
+      const next = anchor ? Math.max(0, Math.round(anchor.getBoundingClientRect().top - workspace.getBoundingClientRect().top)) : 0;
+      setDockOffset((current) => (current === next ? current : next));
+    };
+    measure();
+    const frame = window.requestAnimationFrame(measure);
+    window.addEventListener("resize", measure);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("resize", measure);
+    };
+  }, [sectionTabs.presentation, sectionTabs.activeId, location.pathname]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const priorityPanel = usePriorityPanel();
   const [navOpen] = useState(false);
@@ -749,7 +781,7 @@ function AppFrame() {
         <div
           ref={workspaceRef}
           className={`lims-workspace${sectionTabs.presentation === "tab" && sectionTabs.activeId ? " has-dock" : ""}${sectionTabs.presentation === "screen" && sectionTabs.activeId ? " is-screen" : ""}${resizingDock ? " is-resizing" : ""}`}
-          style={{ "--screen-dock-width": `${dockWidth}px` } as CSSProperties}
+          style={{ "--screen-dock-width": `${dockWidth}px`, "--dock-offset": `${dockOffset}px` } as CSSProperties}
         >
           {sectionTabs.presentation === "screen" && sectionTabs.activeId ? (
             <div className="lims-content">
