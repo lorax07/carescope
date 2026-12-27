@@ -331,13 +331,6 @@ export function StorageManagerPage() {
         title={title}
         name="storage"
         subtitle="Find, manage, and move samples across storage locations."
-        sheet={
-          <div className="tab01" role="tablist" aria-label="Storage">
-            <button type="button" role="tab" aria-selected className="is-on">
-              Storage locations
-            </button>
-          </div>
-        }
         action={
           <div className="lims-page-actions">
             <button type="button" className="btn" onClick={() => { setScanError(""); setScanOpen(true); }}>
@@ -349,7 +342,7 @@ export function StorageManagerPage() {
           </div>
         }
       />
-      <SectionTabStrip mainLabel="Storage locations" />
+      <SectionTabStrip mainLabel={title} />
 
       <div className="lims-kpi-row storage-kpis">
         <button type="button" className={`lims-kpi storage-kpi is-stored${listFocus === "all" ? " is-on" : ""}`} onClick={() => { setListFocus("all"); setDetailTab("Contents"); setQuery(""); }}>
