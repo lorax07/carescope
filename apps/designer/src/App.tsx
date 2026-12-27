@@ -329,7 +329,7 @@ function ShellNav({
 function workspaceTabLabel(section: string, menu: { view: string; label: string }[]): string {
   if (section === "ops-instruments") return "Connected instruments";
   if (section === "instruments") return "Instruments";
-  if (section === "ops-storage") return "Storage Manager";
+  if (section === "ops-storage") return "Storage locations";
   return (
     menu.find((item) => item.view === section)?.label ??
     {

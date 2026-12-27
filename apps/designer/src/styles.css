@@ -13353,12 +13353,275 @@ button.client-kpi.is-on {
   }
 }
 
-.storage-places .lims-table-wrap {
-  max-height: 22rem;
+.storage-kpis {
+  margin-bottom: 0;
 }
 
-.storage-places .lims-table tbody tr {
+.storage-kpi {
+  width: 100%;
+  border: 1px solid var(--border-subtle);
+  text-align: left;
   cursor: pointer;
+}
+
+.storage-kpi.is-on {
+  border-color: rgba(109, 94, 252, 0.35);
+  background: #f6f4ff;
+}
+
+.storage-board {
+  display: grid;
+  grid-template-columns: minmax(16rem, 19.5rem) minmax(0, 1fr);
+  gap: 0.85rem;
+  align-items: start;
+}
+
+.storage-tree-panel,
+.storage-detail-panel {
+  min-height: 28rem;
+}
+
+.storage-text-btn {
+  border: 0;
+  background: transparent;
+  color: #6d5efc;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.storage-tree-search {
+  display: block;
+  padding: 0.75rem 0.9rem 0.35rem;
+}
+
+.storage-tree-search input,
+.storage-move-field input {
+  width: 100%;
+  border: 1px solid #e6eaf2;
+  border-radius: 999px;
+  background: #f7f8fc;
+  padding: 0.45rem 0.75rem;
+  font: inherit;
+  color: var(--text);
+}
+
+.storage-tree {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.35rem 0.55rem 0.85rem;
+}
+
+.storage-tree-node {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  padding: 0.38rem 0.5rem;
+  color: #1d2433;
+  font: inherit;
+  font-size: 0.86rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.storage-tree-node small {
+  margin-left: auto;
+  color: #6d5efc;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.storage-tree-node.is-site {
+  font-weight: 700;
+}
+
+.storage-tree-node.is-group {
+  padding-left: 1.15rem;
+  color: #3d4658;
+  font-weight: 650;
+}
+
+.storage-tree-node.is-place {
+  padding-left: 2.15rem;
+}
+
+.storage-tree-node.is-on {
+  background: #f3f0ff;
+  color: #5646e0;
+  font-weight: 700;
+}
+
+.storage-tree-caret {
+  width: 0.8rem;
+  color: #8b93a7;
+  font-size: 0.75rem;
+}
+
+.storage-tree-empty {
+  margin: 0.75rem 0.9rem;
+  color: #667085;
+  font-size: 0.86rem;
+}
+
+.storage-detail-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.85rem;
+  align-items: flex-start;
+  padding: 0.95rem 1rem 0.35rem;
+}
+
+.storage-detail-path {
+  margin: 0;
+  color: #1d2433;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.storage-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.7rem;
+  align-items: center;
+  margin: 0.4rem 0 0;
+  color: #667085;
+  font-size: 0.82rem;
+}
+
+.storage-detail-tabs {
+  margin: 0.35rem 1rem 0;
+}
+
+.storage-capacity-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.75rem 1rem 0.2rem;
+}
+
+.storage-capacity-bar i {
+  display: block;
+  flex: 1;
+  height: 0.45rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #ece8f8;
+}
+
+.storage-capacity-bar b {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #6d5bd0;
+}
+
+.storage-capacity-bar span {
+  color: #5646e0;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.storage-capacity-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding: 0.9rem 1rem 1.1rem;
+}
+
+.storage-capacity-grid span {
+  display: block;
+  color: #8b93a7;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.storage-capacity-grid strong {
+  display: block;
+  margin-top: 0.2rem;
+  color: #1d2433;
+  font-size: 0.95rem;
+}
+
+.storage-history {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0.85rem 1rem 1.1rem;
+  list-style: none;
+}
+
+.storage-history li {
+  display: grid;
+  gap: 0.15rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid #f1f3f8;
+}
+
+.storage-history b {
+  color: #6d5efc;
+}
+
+.storage-history p,
+.storage-history small {
+  margin: 0;
+  color: #667085;
+}
+
+.storage-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.85rem 1rem;
+}
+
+.storage-quick-actions h2 {
+  margin: 0 auto 0 0;
+  color: #1d2433;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.storage-barcode {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  padding: 1.1rem 1.2rem 1.3rem;
+  text-align: center;
+}
+
+.storage-barcode-bars {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  height: 3.4rem;
+}
+
+.storage-barcode-bars i {
+  display: block;
+  background: #1d2433;
+}
+
+.storage-barcode span {
+  color: #667085;
+  font-size: 0.82rem;
+}
+
+@media (max-width: 980px) {
+  .storage-board,
+  .storage-capacity-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .storage-capacity {
