@@ -2015,7 +2015,26 @@ a {
 }
 
 .lims-page {
+  display: flex;
+  flex-direction: column;
   padding: 1.35rem 1.35rem 2.5rem;
+}
+
+.lims-page > *,
+.page > * {
+  order: 2;
+}
+
+.lims-page > .client-hero,
+.page > .client-hero,
+.lims-page > .client-overview-head,
+.page > .client-overview-head {
+  order: 0;
+}
+
+.lims-page > .lims-screen-tabs-row,
+.page > .lims-screen-tabs-row {
+  order: 1;
 }
 
 .lims-shell.is-left .lims-page {
@@ -3105,7 +3124,8 @@ a {
 }
 
 .lims-workspace.has-dock .lims-content .client-hero,
-.lims-workspace.has-dock .lims-content .lims-screen-tabs-row {
+.lims-workspace.has-dock .lims-content .lims-screen-tabs-row,
+.lims-workspace.has-dock .lims-content .page-action-row {
   width: calc(100% + var(--screen-dock-width, 440px));
   max-width: none;
   box-sizing: border-box;
@@ -3278,7 +3298,38 @@ a {
   padding-bottom: 0;
 }
 
-.lims-workspace.is-screen .lims-content > .lims-page > :not(.client-hero):not(.client-overview-head),
+.lims-workspace.is-screen .lims-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.lims-workspace.is-screen .lims-content > .lims-page,
+.lims-workspace.is-screen .screen-view-page {
+  display: contents;
+}
+
+.lims-workspace.is-screen .lims-content .client-hero,
+.lims-workspace.is-screen .lims-content .client-overview-head {
+  order: 0;
+}
+
+.lims-workspace.is-screen .lims-content .lims-screen-tabs-row {
+  order: 1;
+  padding: 0 1.35rem;
+}
+
+.lims-workspace.is-screen .lims-content .page-action-row {
+  order: 2;
+  display: flex;
+  padding: 0 1.35rem;
+}
+
+.lims-workspace.is-screen .lims-content .screen-view-body {
+  order: 3;
+  padding: 0 1.35rem 2.5rem;
+}
+
+.lims-workspace.is-screen .lims-content > .lims-page > :not(.client-hero):not(.client-overview-head):not(.page-action-row),
 .lims-workspace.is-screen .lims-content > :not(.lims-page):not(.screen-view-page):not(.priority-page-fallback) {
   display: none;
 }
@@ -3288,6 +3339,12 @@ a {
 }
 
 .lims-shell.is-left .lims-workspace.is-screen .screen-view-page {
+  padding-left: 0.68rem;
+}
+
+.lims-shell.is-left .lims-workspace.is-screen .lims-content .lims-screen-tabs-row,
+.lims-shell.is-left .lims-workspace.is-screen .lims-content .page-action-row,
+.lims-shell.is-left .lims-workspace.is-screen .lims-content .screen-view-body {
   padding-left: 0.68rem;
 }
 
@@ -4622,6 +4679,8 @@ button.crm-record-link {
 }
 
 .page {
+  display: flex;
+  flex-direction: column;
   overflow: auto;
   padding: 1.35rem 1.35rem 2.5rem;
 }
@@ -11054,11 +11113,21 @@ button.client-kpi.is-on {
 .client-hero-action {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 0.45rem;
   margin-left: auto;
 }
 
-.client-hero-sheet:not(:has(.tab01)):not(:has(.client-hero-action)) {
+.page-action-row {
+  margin: 1.15rem 0 0.85rem;
+}
+
+.lims-page:has(> .lims-screen-tabs-row) > .page-action-row,
+.page:has(> .lims-screen-tabs-row) > .page-action-row {
+  margin-top: 0.15rem;
+}
+
+.client-hero-sheet:not(:has(.tab01)) {
   min-height: 0.75rem;
 }
 
