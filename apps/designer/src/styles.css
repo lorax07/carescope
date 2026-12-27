@@ -10840,6 +10840,16 @@ button.client-kpi.is-on {
   padding-top: calc(var(--header-h, 4.2rem) + 0.6rem);
 }
 
+.lims-shell.is-app-rail .screen-view-body > .lims-page,
+.lims-shell.is-app-rail .lims-screen-dock .lims-page {
+  padding-top: 0;
+}
+
+.screen-view-body .account-page > .client-card:first-child,
+.lims-screen-dock .account-page > .client-card:first-child {
+  margin-top: 0;
+}
+
 .lims-shell.is-app-rail .lims-page,
 .lims-shell.is-app-rail .page,
 .lims-shell.is-app-rail .client-studio,
