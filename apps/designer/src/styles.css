@@ -1646,6 +1646,21 @@ a {
   height: 100vh;
   padding-top: var(--header-h, 3.85rem);
   overflow: auto;
+  scrollbar-width: auto;
+  scrollbar-color: #b7bcc6 transparent;
+}
+
+.lims-main::-webkit-scrollbar {
+  width: 12px;
+}
+
+.lims-main::-webkit-scrollbar-thumb {
+  background: #b7bcc6;
+  border-radius: 999px;
+}
+
+.lims-main::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 .lims-shell.is-left .lims-main {
@@ -3084,6 +3099,18 @@ a {
   min-width: 0;
 }
 
+.lims-workspace.has-dock > .lims-content,
+.lims-workspace.has-dock .lims-page {
+  overflow: visible;
+}
+
+.lims-workspace.has-dock .lims-content .client-hero,
+.lims-workspace.has-dock .lims-content .lims-screen-tabs-row {
+  width: calc(100% + var(--screen-dock-width, 440px));
+  max-width: none;
+  box-sizing: border-box;
+}
+
 .lims-screen-dock-wrap {
   position: sticky;
   top: var(--dock-offset, 0px);
@@ -3109,15 +3136,13 @@ a {
 .lims-screen-resizer span {
   position: absolute;
   inset: 0 4px;
-  background: var(--border);
-  transition: inset 120ms ease, background 120ms ease;
+  background: transparent;
 }
 
 .lims-screen-resizer:hover span,
 .lims-screen-resizer:focus-visible span,
 .lims-workspace.is-resizing .lims-screen-resizer span {
-  inset: 0 2px;
-  background: var(--accent);
+  background: transparent;
 }
 
 .lims-screen-resizer:focus-visible {
@@ -3141,6 +3166,21 @@ a {
   background: #fff;
   border-radius: 18px 18px 0 0;
   box-shadow: -12px 0 32px rgba(15, 23, 36, 0.06);
+  scrollbar-width: thin;
+  scrollbar-color: #c5c9d1 transparent;
+}
+
+.lims-screen-dock::-webkit-scrollbar {
+  width: 6px;
+}
+
+.lims-screen-dock::-webkit-scrollbar-thumb {
+  background: #c5c9d1;
+  border-radius: 999px;
+}
+
+.lims-screen-dock::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 .lims-screen-dock .lims-page {
