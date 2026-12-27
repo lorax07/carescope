@@ -3232,6 +3232,23 @@ a {
   padding: 0;
 }
 
+.lims-workspace.is-screen .lims-content > .lims-page {
+  padding-bottom: 0;
+}
+
+.lims-workspace.is-screen .lims-content > .lims-page > :not(.client-hero):not(.client-overview-head),
+.lims-workspace.is-screen .lims-content > :not(.lims-page):not(.screen-view-page):not(.priority-page-fallback) {
+  display: none;
+}
+
+.lims-workspace.is-screen .screen-view-page {
+  padding: 0 1.35rem 2.5rem;
+}
+
+.lims-shell.is-left .lims-workspace.is-screen .screen-view-page {
+  padding-left: 0.68rem;
+}
+
 .lims-screen-tabs > button[role="tab"],
 .lims-screen-tab {
   display: inline-flex;
