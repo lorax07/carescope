@@ -3131,6 +3131,11 @@ a {
   box-sizing: border-box;
 }
 
+.lims-screen-dock-wrap.sidetab01,
+.lims-screen-dock.sidetab01 {
+  min-width: 0;
+}
+
 .lims-screen-dock-wrap {
   position: sticky;
   top: var(--dock-offset, 0px);
@@ -4523,6 +4528,17 @@ button.crm-record-link {
 
 .client-account-dialog .account-page {
   padding: 0.85rem 1rem 1rem;
+}
+
+.instrument-details-dialog {
+  width: min(640px, calc(100vw - 3rem));
+  height: auto;
+  max-height: min(78vh, 720px);
+}
+
+.instrument-details-dialog .instrument-connection {
+  margin: 0.85rem 1rem 1rem;
+  overflow: auto;
 }
 
 .lims-modal {

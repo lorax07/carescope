@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Filter01, type Filter01Option } from "../components/Filter01";
+import { InstrumentDetailsDialog } from "../components/InstrumentDetailsDialog";
 import { filter01Match } from "../filter01";
 import { SectionTabStrip } from "../sectionTabs";
 import { currentLabId, recordsInLabGroup } from "../storageScope";
@@ -71,14 +72,26 @@ export function OpsInstrumentsPage() {
   const labId = currentLabId();
   const [filters, setFilters] = useState<string[]>([]);
   const [query, setQuery] = useState("");
+  const [openInstrument, setOpenInstrument] = useState<OpsInstrumentRow | null>(null);
   const source = useMemo(() => opsInstrumentRows(recordsInLabGroup(state.instruments, labId)), [labId, state.instruments]);
   const options = useMemo(() => filterOptions(source), [source]);
   const rows = useMemo(() => source.filter((row) => matches(row, filters, query)), [source, filters, query]);
 
   return (
     <div className="lims-page">
-      <ModuleHeader title="Instruments" name="instruments" subtitle="Instruments on this lab." />
-      <SectionTabStrip mainLabel="Instruments" />
+      <ModuleHeader
+        title="Instruments"
+        name="instruments"
+        subtitle="Instruments on this lab."
+        sheet={
+          <div className="tab01" role="tablist" aria-label="Instruments">
+            <button type="button" role="tab" aria-selected className="is-on">
+              Connected instruments
+            </button>
+          </div>
+        }
+      />
+      <SectionTabStrip mainLabel="Connected instruments" />
       <Filter01
         label="Instruments"
         placeholder="Search instruments..."
@@ -107,7 +120,11 @@ export function OpsInstrumentsPage() {
               {rows.map((row) => (
                 <tr key={row.id}>
                   <td>{row.label}</td>
-                  <td>{row.name}</td>
+                  <td>
+                    <button type="button" className="lims-linkish" onClick={() => setOpenInstrument(row)}>
+                      {row.name}
+                    </button>
+                  </td>
                   <td>{row.type}</td>
                   <td>{row.maker}</td>
                   <td>{row.protocol}</td>
@@ -126,6 +143,9 @@ export function OpsInstrumentsPage() {
           </table>
         </div>
       </section>
+      {openInstrument ? (
+        <InstrumentDetailsDialog recordId={openInstrument.id} title={openInstrument.name} onClose={() => setOpenInstrument(null)} />
+      ) : null}
     </div>
   );
 }
