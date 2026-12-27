@@ -52,6 +52,54 @@ type PlaceRow = StorageLocation & {
 
 type DetailTab = (typeof DETAIL_TABS)[number];
 type ListFocus = "all" | "awaiting" | "exceptions";
+type StorageKpiIconName = "stored" | "capacity" | "awaiting" | "exceptions";
+
+function StorageKpiIcon({ name }: { name: StorageKpiIconName }) {
+  const common = {
+    viewBox: "0 0 24 24",
+    width: 16,
+    height: 16,
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.8,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true,
+  };
+  if (name === "stored") {
+    return (
+      <svg {...common}>
+        <rect x="4.5" y="4" width="15" height="16" rx="1.6" />
+        <path d="M4.5 9.2h15M4.5 14.4h15" />
+        <path d="M8 6.6h2.2M8 11.8h2.2M8 17h2.2" />
+      </svg>
+    );
+  }
+  if (name === "capacity") {
+    return (
+      <svg {...common}>
+        <path d="M5 19V10.5" />
+        <path d="M12 19V5" />
+        <path d="M19 19v-6.5" />
+      </svg>
+    );
+  }
+  if (name === "awaiting") {
+    return (
+      <svg {...common}>
+        <circle cx="12" cy="12" r="8" />
+        <path d="M12 8v4.2l2.7 1.6" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...common}>
+      <path d="M12 4.4 20.6 19.2H3.4L12 4.4Z" />
+      <path d="M12 10.1v4" />
+      <path d="M12 16.7h.01" />
+    </svg>
+  );
+}
 
 function unique(values: string[]): string[] {
   return [...new Set(values.filter(Boolean))].sort();
@@ -299,23 +347,26 @@ export function StorageManagerPage() {
       <SectionTabStrip mainLabel="Storage locations" />
 
       <div className="lims-kpi-row storage-kpis">
-        <button type="button" className={`lims-kpi storage-kpi${listFocus === "all" ? " is-on" : ""}`} onClick={() => { setListFocus("all"); setDetailTab("Contents"); setQuery(""); }}>
+        <button type="button" className={`lims-kpi storage-kpi is-stored${listFocus === "all" ? " is-on" : ""}`} onClick={() => { setListFocus("all"); setDetailTab("Contents"); setQuery(""); }}>
+          <i className="storage-kpi-icon" aria-hidden="true"><StorageKpiIcon name="stored" /></i>
           <span>Stored samples</span>
           <strong>{samples.length}</strong>
           <small>Samples sitting in a storage place</small>
         </button>
-        <button type="button" className="lims-kpi storage-kpi" onClick={() => setDetailTab("Capacity")}>
+        <button type="button" className="lims-kpi storage-kpi is-capacity" onClick={() => setDetailTab("Capacity")}>
+          <i className="storage-kpi-icon" aria-hidden="true"><StorageKpiIcon name="capacity" /></i>
           <span>Storage capacity</span>
           <strong>{capacityFill}%</strong>
           <small>{occupied} of {capacity} places filled</small>
         </button>
-        <button type="button" className={`lims-kpi storage-kpi${listFocus === "awaiting" ? " is-on" : ""}`} onClick={() => {
+        <button type="button" className={`lims-kpi storage-kpi is-awaiting${listFocus === "awaiting" ? " is-on" : ""}`} onClick={() => {
           const intake = places.find((place) => place.name === "Intake rack A");
           if (intake) setSelectedPlace(intake.id);
           setListFocus("awaiting");
           setDetailTab("Contents");
           setQuery("");
         }}>
+          <i className="storage-kpi-icon" aria-hidden="true"><StorageKpiIcon name="awaiting" /></i>
           <span>Awaiting storage</span>
           <strong>{awaiting.length}</strong>
           <small>Received samples still at intake</small>
@@ -325,6 +376,7 @@ export function StorageManagerPage() {
           setDetailTab("Contents");
           setQuery("");
         }}>
+          <i className="storage-kpi-icon" aria-hidden="true"><StorageKpiIcon name="exceptions" /></i>
           <span>Location exceptions</span>
           <strong>{exceptions.length}</strong>
           <small>Hold, problem, or unmatched places</small>
