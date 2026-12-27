@@ -1,6 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { DEFAULT_LAB_OPERATIONS, labMenuPath, readLabOperations } from "./labOperations";
 import { opsInstrumentRows } from "./pages/OpsInstrumentsPage";
+import { SYSTEM_WORKFLOWS } from "./systemWorkflows";
 import { catalogInstrument, initialConnectState, withInstrumentIntegration } from "./pages/connect/connectModel";
 import { sectionFromPath } from "./sectionTabs";
 import { moduleStorageKey, recordsInLabGroup, writeJson } from "./storageScope";
@@ -46,6 +47,7 @@ describe("lab operations instruments", () => {
     expect(sectionFromPath("/app/ops/instruments")).toBe("ops-instruments");
     expect(labMenuPath("storage")).toBe("/app/ops/storage");
     expect(sectionFromPath("/app/ops/storage")).toBe("ops-storage");
+    expect(SYSTEM_WORKFLOWS.some((workflow) => workflow.module === "Sequence Operations" && workflow.submodule === "Instruments")).toBe(true);
   });
 
   it("keeps Instruments when an older menu is saved", () => {

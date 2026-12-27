@@ -327,7 +327,8 @@ function ShellNav({
 }
 
 function workspaceTabLabel(section: string, menu: { view: string; label: string }[]): string {
-  if (section === "instruments" || section === "ops-instruments") return "Instruments";
+  if (section === "ops-instruments") return "Connected instruments";
+  if (section === "instruments") return "Instruments";
   if (section === "ops-storage") return "Storage Manager";
   return (
     menu.find((item) => item.view === section)?.label ??
@@ -808,7 +809,7 @@ function AppFrame() {
             ? sectionTabs.tabs
             .filter((tab) => tab.id === sectionTabs.activeId)
             .map((tab) => (
-              <div key={tab.id} className="lims-screen-dock-wrap">
+              <div key={tab.id} className="lims-screen-dock-wrap sidetab01">
                 <div
                   className="lims-screen-resizer"
                   role="separator"
@@ -853,7 +854,7 @@ function AppFrame() {
                 >
                   <span />
                 </div>
-                <aside className="lims-screen-dock" aria-label={tab.title}>
+                <aside className="lims-screen-dock sidetab01" aria-label={tab.title}>
                   <div className="lims-screen-dock-head">
                     <strong>{tab.title}</strong>
                     <button type="button" className="btn" onClick={() => sectionTabs.showSection()}>
