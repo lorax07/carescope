@@ -753,8 +753,9 @@ function AppFrame() {
         >
           {sectionTabs.presentation === "screen" && sectionTabs.activeId ? (
             <div className="lims-content">
-              <div className="lims-page screen-view-page">
-                <PriorityPageFallback />
+              <PriorityPageFallback />
+              <Outlet />
+              <div className="screen-view-page">
                 <SectionTabStrip mainLabel={location.pathname.startsWith("/app/connect/instruments") ? "Instruments" : location.pathname.startsWith("/app/migration") ? "Migration Engine" : workspaceTabLabel(sectionTabs.section, labOps.menu)} />
                 <div className="screen-view-body">
                   {sectionTabs.tabs
