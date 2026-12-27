@@ -3124,8 +3124,7 @@ a {
 }
 
 .lims-workspace.has-dock .lims-content .client-hero,
-.lims-workspace.has-dock .lims-content .lims-screen-tabs-row,
-.lims-workspace.has-dock .lims-content .page-action-row {
+.lims-workspace.has-dock .lims-content .lims-screen-tabs-row {
   width: calc(100% + var(--screen-dock-width, 440px));
   max-width: none;
   box-sizing: border-box;
@@ -3323,18 +3322,12 @@ a {
   padding: 0 1.35rem;
 }
 
-.lims-workspace.is-screen .lims-content .page-action-row {
-  order: 2;
-  display: flex;
-  padding: 0 1.35rem;
-}
-
 .lims-workspace.is-screen .lims-content .screen-view-body {
   order: 3;
   padding: 0 1.35rem 2.5rem;
 }
 
-.lims-workspace.is-screen .lims-content > .lims-page > :not(.client-hero):not(.client-overview-head):not(.page-action-row),
+.lims-workspace.is-screen .lims-content > .lims-page > :not(.client-hero):not(.client-overview-head),
 .lims-workspace.is-screen .lims-content > :not(.lims-page):not(.screen-view-page):not(.priority-page-fallback) {
   display: none;
 }
@@ -3348,7 +3341,6 @@ a {
 }
 
 .lims-shell.is-left .lims-workspace.is-screen .lims-content .lims-screen-tabs-row,
-.lims-shell.is-left .lims-workspace.is-screen .lims-content .page-action-row,
 .lims-shell.is-left .lims-workspace.is-screen .lims-content .screen-view-body {
   padding-left: 0.68rem;
 }
@@ -8614,9 +8606,15 @@ button.palette-category-title {
 }
 
 @media (max-width: 900px) {
+  .client-hero-banner,
   .client-hero-banner:has(.priority-header-slot .top-priorities),
   .lims-shell.is-app-rail:has(.client-hero) .client-hero-banner:has(.priority-header-slot .top-priorities) {
     flex-wrap: wrap;
+  }
+
+  .client-hero-tools {
+    width: 100%;
+    justify-content: flex-start;
   }
 
   .priority-header-slot,
@@ -11090,6 +11088,17 @@ button.client-kpi.is-on {
   z-index: 1;
 }
 
+.client-hero-tools {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-left: auto;
+  min-width: 0;
+}
+
 .client-hero-banner h1 {
   margin: 0.1rem 0 0.15rem;
   color: #1a1440;
@@ -11131,16 +11140,13 @@ button.client-kpi.is-on {
   align-items: center;
   justify-content: flex-end;
   gap: 0.45rem;
-  margin-left: auto;
 }
 
-.page-action-row {
-  margin: 1.15rem 0 0.85rem;
-}
-
-.lims-page:has(> .lims-screen-tabs-row) > .page-action-row,
-.page:has(> .lims-screen-tabs-row) > .page-action-row {
-  margin-top: 0.15rem;
+.client-hero-banner:has(.priority-header-slot .top-priorities) .client-hero-tools,
+.lims-shell.is-client .client-hero-banner:has(.priority-header-slot .top-priorities) .client-hero-tools,
+.lims-shell.is-app-rail:has(.client-hero) .client-hero-banner:has(.priority-header-slot .top-priorities) .client-hero-tools {
+  flex-direction: column;
+  align-items: flex-end;
 }
 
 .client-hero-sheet:not(:has(.tab01)) {
