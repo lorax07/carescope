@@ -245,14 +245,14 @@ export const SYSTEM_WORKFLOWS: SystemWorkflowDefinition[] = [
     id: "operations-instruments",
     module: "Sequence Operations",
     submodule: "Instruments",
-    name: "Instruments — Connected instruments",
+    name: "Instruments — Lab instruments",
     description: "See the instruments connected to this lab, open one from its name, and sidetab it with Full view.",
     modules: ["sample_lifecycle"],
     triggers: [{ eventType: "workflow.manual_trigger", module: "sample_lifecycle" }],
     stages: [
-      { id: "instruments", label: "Screen UI configuration", description: "Configure the Instruments screen UI.", type: "start", screen: screen("Screen UI configuration", "Instruments", "See the connected instruments on this lab under the Connected instruments tab.", "Connected instruments\nSearch\nInstrument table", "Open instrument") },
+      { id: "instruments", label: "Screen UI configuration", description: "Configure the Instruments screen UI.", type: "start", screen: screen("Screen UI configuration", "Instruments", "See the instruments on this lab.", "Search\nInstrument table", "Open instrument") },
       { id: "details", label: "Instrument name link", description: "Open the instrument details in a dialog.", screen: screen("Instrument details", "Instrument details", "Review the connection, protocol, site, status, and gateway.", "Protocol\nSite\nStatus\nGateway\nFull view", "Full view") },
-      { id: "sidetab", label: "Full view button", description: "Open the same instrument in sidetab01.", screen: screen("Instrument side tab", "Instrument side tab", "Keep the connected instruments list and show the instrument in the side tab.", "Connected instruments\nInstrument details\nTab view\nFull screen view", "Close") },
+      { id: "sidetab", label: "Full view button", description: "Open the same instrument in sidetab01.", screen: screen("Instrument side tab", "Instrument side tab", "Keep the instruments list and show the instrument in the side tab.", "Instruments\nInstrument details\nTab view\nFull screen view", "Close") },
     ],
     edges: [
       { source: "instruments", target: "details", label: "Click instrument name" },
