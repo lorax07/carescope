@@ -83,15 +83,8 @@ export function OpsInstrumentsPage() {
         title="Instruments"
         name="instruments"
         subtitle="Instruments on this lab."
-        sheet={
-          <div className="tab01" role="tablist" aria-label="Instruments">
-            <button type="button" role="tab" aria-selected className="is-on">
-              Connected instruments
-            </button>
-          </div>
-        }
       />
-      <SectionTabStrip mainLabel="Connected instruments" />
+      <SectionTabStrip mainLabel="Instruments" />
       <Filter01
         label="Instruments"
         placeholder="Search instruments..."
