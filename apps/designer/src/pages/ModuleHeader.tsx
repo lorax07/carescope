@@ -18,20 +18,20 @@ export function ModuleHeader({
   id?: string;
 }) {
   return (
-    <header className="client-hero">
-      <div className="client-hero-banner">
-        <div>
-          <ScreenTitle name={name} id={id}>
-            {title}
-          </ScreenTitle>
-          {subtitle ? <small>{subtitle}</small> : null}
+    <>
+      <header className="client-hero">
+        <div className="client-hero-banner">
+          <div>
+            <ScreenTitle name={name} id={id}>
+              {title}
+            </ScreenTitle>
+            {subtitle ? <small>{subtitle}</small> : null}
+          </div>
+          <PriorityHeaderSlot />
         </div>
-        <PriorityHeaderSlot />
-      </div>
-      <div className="client-hero-sheet">
-        {sheet}
-        {action ? <div className="client-hero-action">{action}</div> : null}
-      </div>
-    </header>
+        <div className="client-hero-sheet">{sheet}</div>
+      </header>
+      {action ? <div className="client-hero-action page-action-row">{action}</div> : null}
+    </>
   );
 }
