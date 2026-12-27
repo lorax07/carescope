@@ -13593,6 +13593,245 @@ button.client-kpi.is-on {
   overflow-x: auto;
 }
 
+.storage-grid-panel {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem 1.1rem;
+}
+
+.storage-grid-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.storage-grid-toolbar p {
+  margin: 0;
+  color: #667085;
+  font-size: 0.78rem;
+}
+
+.storage-grid-search {
+  flex: 1 1 16rem;
+  max-width: 22rem;
+}
+
+.storage-grid-search input {
+  width: 100%;
+  border: 1px solid #e6eaf2;
+  border-radius: 999px;
+  background: #f7f8fc;
+  padding: 0.45rem 0.75rem;
+  font: inherit;
+  color: var(--text);
+}
+
+.storage-vessel {
+  overflow: hidden;
+  border: 1px solid #e4e8f2;
+  border-radius: 18px;
+  background: #fff;
+}
+
+.storage-vessel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0.95rem;
+  border-bottom: 1px solid #eef1f6;
+}
+
+.storage-vessel-head b {
+  display: block;
+  color: #1d2433;
+  font-size: 0.92rem;
+}
+
+.storage-vessel-head span,
+.storage-vessel-head small {
+  color: #667085;
+  font-size: 0.76rem;
+}
+
+.storage-vessel-body {
+  display: grid;
+  gap: 0.7rem;
+  padding: 0.85rem;
+}
+
+.storage-vessel.is-fridge,
+.storage-vessel.is-freezer {
+  position: relative;
+}
+
+.storage-vessel.is-fridge {
+  border-color: #b7c9de;
+  background: linear-gradient(180deg, #f8fbff 0%, #e8f1f8 100%);
+  box-shadow: inset 0 0 0 8px #f4f8fc;
+}
+
+.storage-vessel.is-fridge .storage-vessel-body {
+  padding: 0.95rem 1.35rem 1.15rem 1.05rem;
+}
+
+.storage-vessel-handle {
+  position: absolute;
+  top: 42%;
+  right: 0.45rem;
+  width: 0.38rem;
+  height: 3.4rem;
+  border-radius: 999px;
+  background: #9eb4cc;
+}
+
+.storage-vessel.is-freezer {
+  border-color: #b7c6d6;
+  background: linear-gradient(180deg, #f3f7fb, #e4edf5);
+  box-shadow: inset 0 0 0 8px #eef3f8;
+}
+
+.storage-vessel.is-freezer .storage-vessel-body {
+  gap: 0.55rem;
+}
+
+.storage-vessel.is-rack,
+.storage-vessel.is-hold {
+  background: #fbfcfe;
+}
+
+.storage-vessel.is-bench {
+  background: linear-gradient(180deg, #fffdf9, #f7f3ec);
+}
+
+.storage-vessel.is-archive {
+  background: #f8f7f4;
+}
+
+.storage-vessel.is-room .storage-vessel-body {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background:
+    linear-gradient(#eef1f6 1px, transparent 1px) 0 0 / 18px 18px,
+    linear-gradient(90deg, #eef1f6 1px, transparent 1px) 0 0 / 18px 18px,
+    #fbfcfe;
+}
+
+.storage-compartment {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.65rem 0.7rem 0.75rem;
+  border: 1px solid #e4e8f2;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.88);
+}
+
+.storage-vessel.is-fridge .storage-compartment {
+  border-color: #d5e2f0;
+  box-shadow: inset 0 1px 0 #fff;
+}
+
+.storage-vessel.is-freezer .storage-compartment {
+  border-radius: 10px;
+  background: #f8fbfe;
+}
+
+.storage-compartment header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.storage-compartment header span {
+  color: #667085;
+  font-size: 0.74rem;
+}
+
+.storage-compartment-open {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: #5646e0;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.storage-slot-grid {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.storage-slot {
+  position: relative;
+  display: grid;
+  gap: 0.12rem;
+  min-height: 4.1rem;
+  padding: 0.4rem 0.45rem 0.45rem;
+  border: 1px dashed #d5dbe8;
+  border-radius: 10px;
+  background: #f8f9fc;
+  color: #8b93a7;
+}
+
+.storage-slot small {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.storage-slot > span {
+  font-size: 0.74rem;
+}
+
+.storage-slot.is-filled {
+  border-style: solid;
+  border-color: #ddd6ff;
+  background: #f7f5ff;
+  color: #1d2433;
+}
+
+.storage-slot.is-selected,
+.storage-slot.is-focus {
+  border-color: #6d5efc;
+  box-shadow: 0 0 0 2px rgba(109, 94, 252, 0.16);
+}
+
+.storage-slot.is-dim {
+  opacity: 0.38;
+}
+
+.storage-slot-sample {
+  display: grid;
+  gap: 0.08rem;
+  border: 0;
+  background: transparent;
+  padding: 0 1.1rem 0 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.storage-slot-sample b {
+  color: #5646e0;
+  font-size: 0.78rem;
+}
+
+.storage-slot-sample span {
+  overflow: hidden;
+  color: #667085;
+  font-size: 0.7rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.storage-slot-check {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+}
+
 .storage-capacity-bar span {
   color: #5646e0;
   font-size: 0.82rem;
@@ -13702,8 +13941,14 @@ button.client-kpi.is-on {
 
 @media (max-width: 980px) {
   .storage-board,
-  .storage-capacity-grid {
+  .storage-capacity-grid,
+  .storage-vessel.is-room .storage-vessel-body {
     grid-template-columns: 1fr;
+  }
+
+  .storage-grid-toolbar {
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .storage-detail-head {

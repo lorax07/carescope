@@ -3,6 +3,7 @@ import { Filter01 } from "../components/Filter01";
 import { conditionFilterIcon, stageFilterIcon } from "../components/sampleFilterIcons";
 import { ReceiptFormDialog } from "../components/ReceiptFormDialog";
 import { SampleLocationDialog } from "../components/SampleLocationDialog";
+import { StorageContentsGrid } from "../components/StorageContentsGrid";
 import { ResultWindow } from "../components/ResultWindow";
 import { SampleResultButton } from "../components/SampleResultButton";
 import { SampleRowMenu } from "../components/SampleRowMenu";
@@ -173,6 +174,7 @@ export function StorageManagerPage() {
   const [scanError, setScanError] = useState("");
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [barcodeOpen, setBarcodeOpen] = useState(false);
+  const [focusSampleId, setFocusSampleId] = useState<string | null>(null);
 
   const selected = places.find((place) => place.id === selectedPlace) ?? places.find((place) => place.occupied > 0) ?? places[0] ?? null;
   const occupied = places.reduce((sum, place) => sum + place.occupied, 0);
@@ -274,6 +276,7 @@ export function StorageManagerPage() {
     setDetailTab("Contents");
     setListFocus("all");
     setQuery("");
+    setFocusSampleId(null);
   }
 
   function openMove() {
@@ -300,8 +303,9 @@ export function StorageManagerPage() {
 
   function findSample() {
     setDetailTab("Contents");
+    setListFocus("all");
     window.requestAnimationFrame(() => {
-      document.querySelector<HTMLInputElement>(".storage-contents .filter01-search input")?.focus();
+      document.querySelector<HTMLInputElement>(".storage-grid-search input, .storage-contents .filter01-search input")?.focus();
     });
   }
 
@@ -314,6 +318,7 @@ export function StorageManagerPage() {
     }
     const place = locationForSample(sample);
     if (place) choosePlace(place.id);
+    setFocusSampleId(sample.accessionId);
     setScanOpen(false);
     setScanValue("");
     setScanError("");
@@ -547,7 +552,20 @@ export function StorageManagerPage() {
                 </ol>
               ) : null}
 
-              {detailTab === "Contents" || detailTab === "Related Samples" ? (
+              {detailTab === "Contents" && listFocus === "all" && selected ? (
+                <StorageContentsGrid
+                  place={selected}
+                  samples={placeSamples}
+                  query={query}
+                  checked={checked}
+                  focusSampleId={focusSampleId}
+                  onQuery={setQuery}
+                  onToggle={toggleChecked}
+                  onOpenSample={setOpenSample}
+                />
+              ) : null}
+
+              {detailTab === "Related Samples" || (detailTab === "Contents" && listFocus !== "all") ? (
                 <div className="storage-contents">
                   {listFocus !== "all" ? (
                     <p className="storage-list-focus">
