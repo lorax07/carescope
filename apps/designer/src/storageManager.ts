@@ -67,3 +67,35 @@ export function storageStatusTone(status: StorageStatus): string {
   if (status === "Full") return "block";
   return "wait";
 }
+
+export type StorageKindGroup = "Ambient storage" | "Refrigerators" | "Freezers" | "Archive" | "Hold" | "Rooms";
+
+export function storageKindGroup(kind: StorageKind): StorageKindGroup {
+  if (kind === "Refrigerator") return "Refrigerators";
+  if (kind === "Freezer") return "Freezers";
+  if (kind === "Archive") return "Archive";
+  if (kind === "Hold") return "Hold";
+  if (kind === "Room") return "Rooms";
+  return "Ambient storage";
+}
+
+export function storagePlacePath(location: Pick<StorageLocation, "site" | "kind" | "name">): string {
+  return `${location.site} → ${storageKindGroup(location.kind)} → ${location.name}`;
+}
+
+export function storageFill(occupied: number, capacity: number): number {
+  if (capacity <= 0) return 0;
+  return Math.min(100, Math.round((occupied / capacity) * 100));
+}
+
+export function isAwaitingStorage(sample: Pick<SampleRecord, "status" | "custody" | "site">): boolean {
+  const place = locationForSample(sample);
+  return sample.status === "received" && (place?.kind === "Rack" || storagePlaceName(sample.custody) === "Intake rack A");
+}
+
+export function isLocationException(sample: SampleRecord, locations = STORAGE_LOCATIONS): boolean {
+  if (sample.condition !== "normal") return true;
+  const place = locationForSample(sample, locations);
+  if (!place) return true;
+  return place.kind === "Hold";
+}

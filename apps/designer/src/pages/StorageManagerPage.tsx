@@ -10,6 +10,7 @@ import { sampleColumnClass, sampleTableCell } from "../components/sampleTableCel
 import { filter01Match } from "../filter01";
 import { priorityRank, useLabOperations, type SampleColumnId } from "../labOperations";
 import { useProfileColumns } from "../profileColumns";
+import { custodyEventTime, custodyEvents } from "../sampleCustody";
 import { matchesConditionFilter, matchesQuickFilter, type QuickFilter } from "../sampleFilters";
 import {
   CONDITION_LABEL,
@@ -23,10 +24,16 @@ import { SectionTabStrip, useSectionTabs } from "../sectionTabs";
 import { currentLabId, labIdFromSite, recordsInLabGroup } from "../storageScope";
 import {
   STORAGE_LOCATIONS,
+  isAwaitingStorage,
+  isLocationException,
   locationForSample,
   samplesInLocation,
+  storageFill,
+  storageKindGroup,
+  storagePlacePath,
   storageStatus,
   storageStatusTone,
+  type StorageKindGroup,
   type StorageLocation,
   type StorageStatus,
 } from "../storageManager";
@@ -35,12 +42,16 @@ import { ModuleHeader } from "./ModuleHeader";
 import { SampleDetailBody } from "./SampleDetailPage";
 
 const CONDITION_OPTIONS = Object.entries(CONDITION_LABEL) as [SampleCondition, string][];
-const STATUS_FILTERS: Array<"All" | StorageStatus> = ["All", "Available", "Near full", "Full", "Hold"];
+const KIND_GROUPS: StorageKindGroup[] = ["Ambient storage", "Refrigerators", "Freezers", "Archive", "Hold", "Rooms"];
+const DETAIL_TABS = ["Contents", "Capacity", "Movement History", "Related Samples"] as const;
 
 type PlaceRow = StorageLocation & {
   occupied: number;
   status: StorageStatus;
 };
+
+type DetailTab = (typeof DETAIL_TABS)[number];
+type ListFocus = "all" | "awaiting" | "exceptions";
 
 function unique(values: string[]): string[] {
   return [...new Set(values.filter(Boolean))].sort();
@@ -70,6 +81,17 @@ export function moveSamplesToPlace(allSamples: SampleRecord[], moving: SampleRec
   return null;
 }
 
+function groupId(site: string, group: StorageKindGroup): string {
+  return `${site}::${group}`;
+}
+
+function barcodeBars(value: string): number[] {
+  return [...value].flatMap((char, index) => {
+    const code = char.charCodeAt(0) + index;
+    return [1 + (code % 3), 1 + ((code >> 2) % 2), 2 + (code % 2)];
+  });
+}
+
 export function StorageManagerPage() {
   const { menu, columns, priorities } = useLabOperations();
   const { visible, moveColumn } = useProfileColumns(columns);
@@ -79,8 +101,11 @@ export function StorageManagerPage() {
   const samples = recordsInLabGroup(useSamples(), labId);
   const title = menu.find((item) => item.view === "storage")?.label || "Storage Manager";
   const places = useMemo(() => storagePlaceRows(samples, labId), [samples, labId]);
-  const [placeStatus, setPlaceStatus] = useState<"All" | StorageStatus>("All");
   const [selectedPlace, setSelectedPlace] = useState<string | null>(null);
+  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
+  const [locationQuery, setLocationQuery] = useState("");
+  const [detailTab, setDetailTab] = useState<DetailTab>("Contents");
+  const [listFocus, setListFocus] = useState<ListFocus>("all");
   const [statusFilters, setStatusFilters] = useState<QuickFilter[]>([]);
   const [conditionFilters, setConditionFilters] = useState<SampleCondition[]>([]);
   const [locationFilters, setLocationFilters] = useState<string[]>([]);
@@ -95,14 +120,58 @@ export function StorageManagerPage() {
   const [moveOpen, setMoveOpen] = useState(false);
   const [destinationId, setDestinationId] = useState("");
   const [moveError, setMoveError] = useState("");
+  const [scanOpen, setScanOpen] = useState(false);
+  const [scanValue, setScanValue] = useState("");
+  const [scanError, setScanError] = useState("");
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [barcodeOpen, setBarcodeOpen] = useState(false);
 
-  const visiblePlaces = places.filter((place) => placeStatus === "All" || place.status === placeStatus);
-  const selected = places.find((place) => place.id === selectedPlace) ?? null;
+  const selected = places.find((place) => place.id === selectedPlace) ?? places.find((place) => place.occupied > 0) ?? places[0] ?? null;
+  const occupied = places.reduce((sum, place) => sum + place.occupied, 0);
+  const capacity = places.reduce((sum, place) => sum + place.capacity, 0);
+  const capacityFill = storageFill(occupied, capacity);
+  const awaiting = samples.filter(isAwaitingStorage);
+  const exceptions = samples.filter((sample) => isLocationException(sample));
+  const sites = unique(places.map((place) => place.site));
+  const treeQuery = locationQuery.trim().toLowerCase();
+
+  const visiblePlaces = places.filter((place) => {
+    if (!treeQuery) return true;
+    return `${place.name} ${place.kind} ${place.site} ${place.temperature} ${storageKindGroup(place.kind)}`.toLowerCase().includes(treeQuery);
+  });
+
   const placeSamples = selected ? samplesInLocation(samples, selected) : samples;
-  const testOptions = unique(placeSamples.flatMap(testNames));
-  const clientOptions = unique(placeSamples.map((sample) => sample.client));
-  const locationOptions = unique(placeSamples.map((sample) => sample.custody));
-  const rows = placeSamples
+  const relatedSamples = selected
+    ? samples.filter((sample) => {
+        if (locationForSample(sample)?.id === selected.id) return false;
+        return placeSamples.some((row) => row.client === sample.client || row.orderId === sample.orderId);
+      })
+    : [];
+  const historyRows = placeSamples.flatMap((sample) =>
+    custodyEvents(sample).map((event) => ({
+      id: `${sample.accessionId}-${event.title}-${event.at ?? event.minutes}-${event.detail}`,
+      accessionId: sample.accessionId,
+      title: event.title,
+      detail: event.detail,
+      actor: event.actor,
+      at: custodyEventTime(sample, event),
+    })),
+  ).sort((a, b) => b.at.localeCompare(a.at));
+
+  const sourceSamples = listFocus === "awaiting" || listFocus === "exceptions"
+    ? samples
+    : detailTab === "Related Samples"
+      ? relatedSamples
+      : placeSamples;
+  const focusedSamples = sourceSamples.filter((sample) => {
+    if (listFocus === "awaiting") return isAwaitingStorage(sample);
+    if (listFocus === "exceptions") return isLocationException(sample);
+    return true;
+  });
+  const testOptions = unique(focusedSamples.flatMap(testNames));
+  const clientOptions = unique(focusedSamples.map((sample) => sample.client));
+  const locationOptions = unique(focusedSamples.map((sample) => sample.custody));
+  const rows = focusedSamples
     .filter((sample) => statusFilters.length === 0 || statusFilters.some((item) => matchesQuickFilter(sample, item)))
     .filter((sample) => matchesConditionFilter(sample, conditionFilters))
     .filter((sample) => testFilters.length === 0 || testFilters.some((test) => testNames(sample).includes(test)))
@@ -116,6 +185,7 @@ export function StorageManagerPage() {
     if (selectedSamples.length === 0) return place.status !== "Full";
     return selectedSamples.every((sample) => sample.site === place.site) && place.status !== "Full";
   });
+  const selectedFill = selected ? storageFill(selected.occupied, selected.capacity) : 0;
 
   function toggleChecked(id: string) {
     setChecked((current) => {
@@ -135,6 +205,27 @@ export function StorageManagerPage() {
       }
       return next;
     });
+  }
+
+  function toggleCollapsed(id: string) {
+    setCollapsed((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function collapseAll() {
+    const ids = sites.flatMap((site) => [site, ...KIND_GROUPS.map((group) => groupId(site, group))]);
+    setCollapsed(new Set(ids));
+  }
+
+  function choosePlace(id: string) {
+    setSelectedPlace(id);
+    setDetailTab("Contents");
+    setListFocus("all");
+    setQuery("");
   }
 
   function openMove() {
@@ -159,210 +250,383 @@ export function StorageManagerPage() {
     setMoveOpen(false);
   }
 
+  function findSample() {
+    setDetailTab("Contents");
+    window.requestAnimationFrame(() => {
+      document.querySelector<HTMLInputElement>(".storage-contents .filter01-search input")?.focus();
+    });
+  }
+
+  function applyScan() {
+    const needle = scanValue.trim().toUpperCase();
+    const sample = samples.find((row) => row.accessionId.toUpperCase() === needle);
+    if (!sample) {
+      setScanError("No sample matches that barcode.");
+      return;
+    }
+    const place = locationForSample(sample);
+    if (place) choosePlace(place.id);
+    setScanOpen(false);
+    setScanValue("");
+    setScanError("");
+    setOpenSample(sample);
+  }
+
   return (
-    <div className="lims-page">
+    <div className="lims-page storage-page">
       <ModuleHeader
         title={title}
         name="storage"
-        subtitle="See where samples sit, how full each place is, and move them to another location."
+        subtitle="Find, manage, and move samples across storage locations."
+        sheet={
+          <div className="tab01" role="tablist" aria-label="Storage">
+            <button type="button" role="tab" aria-selected className="is-on">
+              Storage locations
+            </button>
+          </div>
+        }
         action={
           <div className="lims-page-actions">
+            <button type="button" className="btn" onClick={() => { setScanError(""); setScanOpen(true); }}>
+              Scan barcode
+            </button>
             <button type="button" className="btn btn-primary" disabled={selectedSamples.length === 0} onClick={openMove}>
               Move sample
             </button>
           </div>
         }
       />
-      <SectionTabStrip mainLabel={title} />
+      <SectionTabStrip mainLabel="Storage locations" />
 
-      <section className="lims-panel storage-places" aria-label="Storage places">
-        <div className="lims-panel-head">
-          <h2>
-            Storage places <span className="lims-count">{visiblePlaces.length}</span>
-          </h2>
-          <div className="filter-button-01" role="group" aria-label="Storage status">
-            {STATUS_FILTERS.map((status) => (
-              <button
-                key={status}
-                type="button"
-                className={placeStatus === status ? "is-current" : undefined}
-                aria-pressed={placeStatus === status}
-                onClick={() => setPlaceStatus(status)}
-              >
-                {status}
-              </button>
-            ))}
+      <div className="lims-kpi-row storage-kpis">
+        <button type="button" className={`lims-kpi storage-kpi${listFocus === "all" ? " is-on" : ""}`} onClick={() => { setListFocus("all"); setDetailTab("Contents"); setQuery(""); }}>
+          <span>Stored samples</span>
+          <strong>{samples.length}</strong>
+          <small>Samples sitting in a storage place</small>
+        </button>
+        <button type="button" className="lims-kpi storage-kpi" onClick={() => setDetailTab("Capacity")}>
+          <span>Storage capacity</span>
+          <strong>{capacityFill}%</strong>
+          <small>{occupied} of {capacity} places filled</small>
+        </button>
+        <button type="button" className={`lims-kpi storage-kpi${listFocus === "awaiting" ? " is-on" : ""}`} onClick={() => {
+          const intake = places.find((place) => place.name === "Intake rack A");
+          if (intake) setSelectedPlace(intake.id);
+          setListFocus("awaiting");
+          setDetailTab("Contents");
+          setQuery("");
+        }}>
+          <span>Awaiting storage</span>
+          <strong>{awaiting.length}</strong>
+          <small>Received samples still at intake</small>
+        </button>
+        <button type="button" className={`lims-kpi storage-kpi accent${listFocus === "exceptions" ? " is-on" : ""}`} onClick={() => {
+          setListFocus("exceptions");
+          setDetailTab("Contents");
+          setQuery("");
+        }}>
+          <span>Location exceptions</span>
+          <strong>{exceptions.length}</strong>
+          <small>Hold, problem, or unmatched places</small>
+        </button>
+      </div>
+
+      <div className="storage-board">
+        <section className="lims-panel storage-tree-panel" aria-label="Storage locations">
+          <div className="lims-panel-head">
+            <h2>Storage locations</h2>
+            <button type="button" className="storage-text-btn" onClick={collapseAll}>
+              Collapse all
+            </button>
           </div>
-        </div>
-        <div className="lims-table-wrap">
-          <table className="lims-table">
-            <thead>
-              <tr>
-                <th>Place</th>
-                <th>Type</th>
-                <th>Temperature</th>
-                <th>Occupied</th>
-                <th>Site</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visiblePlaces.map((place) => {
-                const fill = Math.min(100, Math.round((place.occupied / place.capacity) * 100));
-                const on = selectedPlace === place.id;
-                return (
-                  <tr
-                    key={place.id}
-                    className={on ? "is-selected" : undefined}
-                    aria-selected={on}
-                    onClick={() => setSelectedPlace((current) => (current === place.id ? null : place.id))}
+          <label className="storage-tree-search">
+            <span className="sr-only">Search locations</span>
+            <input
+              value={locationQuery}
+              placeholder="Search locations..."
+              onChange={(event) => setLocationQuery(event.target.value)}
+            />
+          </label>
+          <div className="storage-tree" role="tree" aria-label="Storage location tree">
+            {sites.map((site) => {
+              const sitePlaces = visiblePlaces.filter((place) => place.site === site);
+              if (sitePlaces.length === 0) return null;
+              const siteOpen = treeQuery ? true : !collapsed.has(site);
+              const siteOccupied = sitePlaces.reduce((sum, place) => sum + place.occupied, 0);
+              const siteCapacity = sitePlaces.reduce((sum, place) => sum + place.capacity, 0);
+              return (
+                <div key={site} className="storage-tree-site">
+                  <button
+                    type="button"
+                    className="storage-tree-node is-site"
+                    aria-expanded={siteOpen}
+                    onClick={() => toggleCollapsed(site)}
                   >
-                    <td>
-                      <button type="button" className="instrument-link" onClick={(event) => {
-                        event.stopPropagation();
-                        setSelectedPlace((current) => (current === place.id ? null : place.id));
-                      }}>
-                        {place.name}
-                      </button>
-                    </td>
-                    <td>{place.kind}</td>
-                    <td>{place.temperature}</td>
-                    <td>
-                      <span className="storage-capacity">
-                        <span>{place.occupied} / {place.capacity}</span>
-                        <i aria-hidden="true"><b style={{ width: `${fill}%` }} /></i>
-                      </span>
-                    </td>
-                    <td>{place.site}</td>
-                    <td>
-                      <span className={`migration-pill is-${storageStatusTone(place.status)}`}>{place.status}</span>
-                    </td>
-                  </tr>
-                );
-              })}
-              {visiblePlaces.length === 0 ? (
-                <tr>
-                  <td className="lims-empty" colSpan={6}>
-                    {places.length === 0 ? "No storage places on this lab." : "No storage places match this filter."}
-                  </td>
-                </tr>
-              ) : null}
-            </tbody>
-          </table>
-        </div>
-      </section>
+                    <span className="storage-tree-caret" aria-hidden="true">{siteOpen ? "▾" : "▸"}</span>
+                    <span>{site}</span>
+                    <small>{storageFill(siteOccupied, siteCapacity)}%</small>
+                  </button>
+                  {siteOpen
+                    ? KIND_GROUPS.map((group) => {
+                        const groupPlaces = sitePlaces.filter((place) => storageKindGroup(place.kind) === group);
+                        if (groupPlaces.length === 0) return null;
+                        const id = groupId(site, group);
+                        const groupOpen = treeQuery ? true : !collapsed.has(id);
+                        return (
+                          <div key={id} className="storage-tree-group">
+                            <button
+                              type="button"
+                              className="storage-tree-node is-group"
+                              aria-expanded={groupOpen}
+                              onClick={() => toggleCollapsed(id)}
+                            >
+                              <span className="storage-tree-caret" aria-hidden="true">{groupOpen ? "▾" : "▸"}</span>
+                              <span>{group}</span>
+                            </button>
+                            {groupOpen
+                              ? groupPlaces.map((place) => {
+                                  const fill = storageFill(place.occupied, place.capacity);
+                                  const on = selected?.id === place.id;
+                                  return (
+                                    <button
+                                      key={place.id}
+                                      type="button"
+                                      role="treeitem"
+                                      aria-selected={on}
+                                      className={`storage-tree-node is-place${on ? " is-on" : ""}`}
+                                      onClick={() => choosePlace(place.id)}
+                                    >
+                                      <span>{place.name}</span>
+                                      <small>{fill}%</small>
+                                    </button>
+                                  );
+                                })
+                              : null}
+                          </div>
+                        );
+                      })
+                    : null}
+                </div>
+              );
+            })}
+            {visiblePlaces.length === 0 ? (
+              <p className="storage-tree-empty">{places.length === 0 ? "No storage places on this lab." : "No storage places match this search."}</p>
+            ) : null}
+          </div>
+        </section>
 
-      <section className="lims-panel" aria-label="Stored samples">
-        <div className="lims-panel-head">
-          <h2>
-            {selected ? selected.name : "Samples"} <span className="lims-count">{rows.length}</span>
-          </h2>
-        </div>
-        <Filter01
-          label="Samples"
-          placeholder="Search by sample ID, test, or patient..."
-          scope="lab-operations-storage"
-          options={[
-            ...testOptions.map((name) => ({ id: `test:${name}`, label: name, category: "Tests" })),
-            ...clientOptions.map((name) => ({ id: `client:${name}`, label: name, category: "Clients" })),
-            ...stages.map((stage) => ({ id: `status:stage:${stage.id}`, label: stage.label, category: "Status", icon: stageFilterIcon(stage) })),
-            ...CONDITION_OPTIONS.map(([id, name]) => ({ id: `condition:${id}`, label: name, category: "Condition", icon: conditionFilterIcon(id) })),
-            ...locationOptions.map((name) => ({ id: `location:${name}`, label: name, category: "Locations" })),
-          ]}
-          selected={[
-            ...testFilters.map((name) => `test:${name}`),
-            ...clientFilters.map((name) => `client:${name}`),
-            ...statusFilters.map((id) => `status:${id}`),
-            ...conditionFilters.map((id) => `condition:${id}`),
-            ...locationFilters.map((name) => `location:${name}`),
-          ]}
-          onChange={(ids) => {
-            setTestFilters(ids.filter((id) => id.startsWith("test:")).map((id) => id.slice(5)));
-            setClientFilters(ids.filter((id) => id.startsWith("client:")).map((id) => id.slice(7)));
-            setStatusFilters(ids.filter((id) => id.startsWith("status:")).map((id) => id.slice(7) as QuickFilter));
-            setConditionFilters(ids.filter((id) => id.startsWith("condition:")).map((id) => id.slice(10) as SampleCondition));
-            setLocationFilters(ids.filter((id) => id.startsWith("location:")).map((id) => id.slice(9)));
-          }}
-          query={query}
-          onQuery={setQuery}
-        />
-        <div className="lims-table-wrap">
-          <table className="lims-table">
-            <thead>
-              <tr>
-                <th className="lims-check">
-                  <input
-                    type="checkbox"
-                    aria-label="Select all samples"
-                    checked={allListedChecked}
-                    onChange={() => toggleMany(rows.map((sample) => sample.accessionId), !allListedChecked)}
-                  />
-                </th>
-                {visible.map((column) => (
-                  <th
-                    key={column.id}
-                    className={sampleColumnClass(column.id)}
-                    draggable
-                    title="Drag to rearrange columns for your profile"
-                    onDragStart={(event) => {
-                      event.dataTransfer.setData("text/column-id", column.id);
-                      event.dataTransfer.effectAllowed = "move";
-                    }}
-                    onDragOver={(event) => event.preventDefault()}
-                    onDrop={(event) => {
-                      event.preventDefault();
-                      const from = event.dataTransfer.getData("text/column-id") as SampleColumnId;
-                      if (from) moveColumn(from, column.id);
-                    }}
+        <section className="lims-panel storage-detail-panel" aria-label={selected ? selected.name : "Storage place"}>
+          {selected ? (
+            <>
+              <div className="storage-detail-head">
+                <div>
+                  <p className="storage-detail-path">{storagePlacePath(selected)}</p>
+                  <p className="storage-detail-meta">
+                    <span className={`migration-pill is-${storageStatusTone(selected.status)}`}>{selected.status}</span>
+                    <span>{selected.temperature}</span>
+                    <span>{selectedFill}% occupied · {selected.capacity - selected.occupied} free positions</span>
+                  </p>
+                </div>
+                <button type="button" className="btn" onClick={() => setDetailsOpen(true)}>
+                  View location details
+                </button>
+              </div>
+              <div className="subtab01 storage-detail-tabs" role="tablist" aria-label="Storage place">
+                {DETAIL_TABS.map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    role="tab"
+                    aria-selected={detailTab === tab}
+                    className={detailTab === tab ? "is-on" : undefined}
+                    onClick={() => setDetailTab(tab)}
                   >
-                    {column.label}
-                  </th>
+                    {tab}
+                    {tab === "Contents" ? ` (${placeSamples.length})` : ""}
+                    {tab === "Related Samples" ? ` (${relatedSamples.length})` : ""}
+                  </button>
                 ))}
-                <th>Result</th>
-                <th className="sample-row-menu-head"><span className="sr-only">Row actions</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.length === 0 ? (
-                <tr>
-                  <td className="lims-empty" colSpan={(visible.length || 1) + 3}>
-                    {selected ? "No samples sit in this place." : "No samples match this filter."}
-                  </td>
-                </tr>
-              ) : (
-                rows.map((sample) => (
-                  <tr key={sample.accessionId} className={checked.has(sample.accessionId) ? "is-selected" : undefined}>
-                    <td className="lims-check">
-                      <input
-                        type="checkbox"
-                        aria-label={`Select ${sample.accessionId}`}
-                        checked={checked.has(sample.accessionId)}
-                        onChange={() => toggleChecked(sample.accessionId)}
-                      />
-                    </td>
-                    {visible.map((column) => (
-                      <td key={column.id} className={sampleColumnClass(column.id)}>
-                        {sampleTableCell(sample, column.id, sample.status, setOpenSample, setReceiptSample, "home", stages)}
-                      </td>
-                    ))}
-                    <td>
-                      <SampleResultButton sample={sample} onOpen={setResultSample} />
-                    </td>
-                    <td>
-                      <SampleRowMenu
-                        sample={sample}
-                        onOpen={setOpenSample}
-                        onReceipt={setReceiptSample}
-                        onLocation={setLocationSample}
-                        onResults={setResultSample}
-                      />
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+              </div>
+              <div className="storage-capacity-bar" aria-label={`${selectedFill}% occupied`}>
+                <i aria-hidden="true"><b style={{ width: `${selectedFill}%` }} /></i>
+                <span>{selectedFill}%</span>
+              </div>
+
+              {detailTab === "Capacity" ? (
+                <div className="storage-capacity-grid">
+                  <div>
+                    <span>Type</span>
+                    <strong>{selected.kind}</strong>
+                  </div>
+                  <div>
+                    <span>Temperature</span>
+                    <strong>{selected.temperature}</strong>
+                  </div>
+                  <div>
+                    <span>Occupied</span>
+                    <strong>{selected.occupied} / {selected.capacity}</strong>
+                  </div>
+                  <div>
+                    <span>Free positions</span>
+                    <strong>{Math.max(0, selected.capacity - selected.occupied)}</strong>
+                  </div>
+                  <div>
+                    <span>Site</span>
+                    <strong>{selected.site}</strong>
+                  </div>
+                  <div>
+                    <span>Status</span>
+                    <strong>{selected.status}</strong>
+                  </div>
+                </div>
+              ) : null}
+
+              {detailTab === "Movement History" ? (
+                <ol className="storage-history">
+                  {historyRows.length === 0 ? <li className="storage-tree-empty">No movement recorded for this place.</li> : null}
+                  {historyRows.map((event) => (
+                    <li key={event.id}>
+                      <b>{event.accessionId}</b>
+                      <span>{event.title}</span>
+                      <p>{event.detail}</p>
+                      <small>{event.at} · {event.actor}</small>
+                    </li>
+                  ))}
+                </ol>
+              ) : null}
+
+              {detailTab === "Contents" || detailTab === "Related Samples" ? (
+                <div className="storage-contents">
+                  {listFocus !== "all" ? (
+                    <p className="storage-list-focus">
+                      {listFocus === "awaiting" ? "Awaiting storage" : "Location exceptions"}
+                    </p>
+                  ) : null}
+                  <Filter01
+                    label="Samples"
+                    placeholder="Search by sample ID, test, or patient..."
+                    scope="lab-operations-storage"
+                    options={[
+                      ...testOptions.map((name) => ({ id: `test:${name}`, label: name, category: "Tests" })),
+                      ...clientOptions.map((name) => ({ id: `client:${name}`, label: name, category: "Clients" })),
+                      ...stages.map((stage) => ({ id: `status:stage:${stage.id}`, label: stage.label, category: "Status", icon: stageFilterIcon(stage) })),
+                      ...CONDITION_OPTIONS.map(([id, name]) => ({ id: `condition:${id}`, label: name, category: "Condition", icon: conditionFilterIcon(id) })),
+                      ...locationOptions.map((name) => ({ id: `location:${name}`, label: name, category: "Locations" })),
+                    ]}
+                    selected={[
+                      ...testFilters.map((name) => `test:${name}`),
+                      ...clientFilters.map((name) => `client:${name}`),
+                      ...statusFilters.map((id) => `status:${id}`),
+                      ...conditionFilters.map((id) => `condition:${id}`),
+                      ...locationFilters.map((name) => `location:${name}`),
+                    ]}
+                    onChange={(ids) => {
+                      setTestFilters(ids.filter((id) => id.startsWith("test:")).map((id) => id.slice(5)));
+                      setClientFilters(ids.filter((id) => id.startsWith("client:")).map((id) => id.slice(7)));
+                      setStatusFilters(ids.filter((id) => id.startsWith("status:")).map((id) => id.slice(7) as QuickFilter));
+                      setConditionFilters(ids.filter((id) => id.startsWith("condition:")).map((id) => id.slice(10) as SampleCondition));
+                      setLocationFilters(ids.filter((id) => id.startsWith("location:")).map((id) => id.slice(9)));
+                    }}
+                    query={query}
+                    onQuery={setQuery}
+                  />
+                  <div className="lims-table-wrap">
+                    <table className="lims-table">
+                      <thead>
+                        <tr>
+                          <th className="lims-check">
+                            <input
+                              type="checkbox"
+                              aria-label="Select all samples"
+                              checked={allListedChecked}
+                              onChange={() => toggleMany(rows.map((sample) => sample.accessionId), !allListedChecked)}
+                            />
+                          </th>
+                          {visible.map((column) => (
+                            <th
+                              key={column.id}
+                              className={sampleColumnClass(column.id)}
+                              draggable
+                              title="Drag to rearrange columns for your profile"
+                              onDragStart={(event) => {
+                                event.dataTransfer.setData("text/column-id", column.id);
+                                event.dataTransfer.effectAllowed = "move";
+                              }}
+                              onDragOver={(event) => event.preventDefault()}
+                              onDrop={(event) => {
+                                event.preventDefault();
+                                const from = event.dataTransfer.getData("text/column-id") as SampleColumnId;
+                                if (from) moveColumn(from, column.id);
+                              }}
+                            >
+                              {column.label}
+                            </th>
+                          ))}
+                          <th>Result</th>
+                          <th className="sample-row-menu-head"><span className="sr-only">Row actions</span></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rows.length === 0 ? (
+                          <tr>
+                            <td className="lims-empty" colSpan={(visible.length || 1) + 3}>
+                              {listFocus === "awaiting"
+                                ? "No samples are awaiting storage."
+                                : listFocus === "exceptions"
+                                  ? "No location exceptions on this lab."
+                                  : detailTab === "Related Samples"
+                                    ? "No related samples sit outside this place."
+                                    : "No samples sit in this place."}
+                            </td>
+                          </tr>
+                        ) : (
+                          rows.map((sample) => (
+                            <tr key={sample.accessionId} className={checked.has(sample.accessionId) ? "is-selected" : undefined}>
+                              <td className="lims-check">
+                                <input
+                                  type="checkbox"
+                                  aria-label={`Select ${sample.accessionId}`}
+                                  checked={checked.has(sample.accessionId)}
+                                  onChange={() => toggleChecked(sample.accessionId)}
+                                />
+                              </td>
+                              {visible.map((column) => (
+                                <td key={column.id} className={sampleColumnClass(column.id)}>
+                                  {sampleTableCell(sample, column.id, sample.status, setOpenSample, setReceiptSample, "home", stages)}
+                                </td>
+                              ))}
+                              <td>
+                                <SampleResultButton sample={sample} onOpen={setResultSample} />
+                              </td>
+                              <td>
+                                <SampleRowMenu
+                                  sample={sample}
+                                  onOpen={setOpenSample}
+                                  onReceipt={setReceiptSample}
+                                  onLocation={setLocationSample}
+                                  onResults={setResultSample}
+                                />
+                              </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              ) : null}
+            </>
+          ) : (
+            <p className="storage-tree-empty">No storage places on this lab.</p>
+          )}
+        </section>
+      </div>
+
+      <section className="lims-panel storage-quick-actions" aria-label="Quick actions">
+        <h2>Quick actions</h2>
+        <button type="button" className="btn" onClick={findSample}>Find a sample</button>
+        <button type="button" className="btn" disabled={selectedSamples.length === 0} onClick={openMove}>Move samples</button>
+        <button type="button" className="btn" disabled={!selected} onClick={() => setBarcodeOpen(true)}>Print location barcode</button>
       </section>
 
       {moveOpen ? (
@@ -392,6 +656,72 @@ export function StorageManagerPage() {
               <button type="button" className="btn btn-primary" disabled={!destinationId} onClick={confirmMove}>
                 Move samples
               </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {scanOpen ? (
+        <div className="lims-modal-backdrop" role="presentation" onClick={() => setScanOpen(false)}>
+          <div className="lims-modal" role="dialog" aria-modal="true" aria-labelledby="storage-scan-title" onClick={(event) => event.stopPropagation()}>
+            <div className="lims-dialog-bar">
+              <h2 id="storage-scan-title">Scan barcode</h2>
+              <button type="button" className="btn" onClick={() => setScanOpen(false)}>Close</button>
+            </div>
+            <label className="storage-move-field">
+              Sample ID
+              <input
+                value={scanValue}
+                placeholder="SCP-20491"
+                onChange={(event) => setScanValue(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") applyScan();
+                }}
+              />
+            </label>
+            {scanError ? <p className="storage-move-error">{scanError}</p> : null}
+            <div className="lims-modal-actions">
+              <button type="button" className="btn" onClick={() => setScanOpen(false)}>Cancel</button>
+              <button type="button" className="btn btn-primary" onClick={applyScan}>Find sample</button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {detailsOpen && selected ? (
+        <div className="lims-modal-backdrop" role="presentation" onClick={() => setDetailsOpen(false)}>
+          <div className="lims-modal" role="dialog" aria-modal="true" aria-labelledby="storage-details-title" onClick={(event) => event.stopPropagation()}>
+            <div className="lims-dialog-bar">
+              <h2 id="storage-details-title">{selected.name}</h2>
+              <button type="button" className="btn" onClick={() => setDetailsOpen(false)}>Close</button>
+            </div>
+            <div className="storage-capacity-grid">
+              <div><span>Path</span><strong>{storagePlacePath(selected)}</strong></div>
+              <div><span>Type</span><strong>{selected.kind}</strong></div>
+              <div><span>Temperature</span><strong>{selected.temperature}</strong></div>
+              <div><span>Occupied</span><strong>{selected.occupied} / {selected.capacity}</strong></div>
+              <div><span>Site</span><strong>{selected.site}</strong></div>
+              <div><span>Status</span><strong>{selected.status}</strong></div>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {barcodeOpen && selected ? (
+        <div className="lims-modal-backdrop" role="presentation" onClick={() => setBarcodeOpen(false)}>
+          <div className="lims-modal" role="dialog" aria-modal="true" aria-labelledby="storage-barcode-title" onClick={(event) => event.stopPropagation()}>
+            <div className="lims-dialog-bar">
+              <h2 id="storage-barcode-title">Location barcode</h2>
+              <button type="button" className="btn" onClick={() => setBarcodeOpen(false)}>Close</button>
+            </div>
+            <div className="storage-barcode">
+              <div className="storage-barcode-bars" aria-hidden="true">
+                {barcodeBars(selected.id).map((width, index) => (
+                  <i key={`${selected.id}-${index}`} style={{ width: `${width}px` }} />
+                ))}
+              </div>
+              <b>{selected.name}</b>
+              <span>{storagePlacePath(selected)}</span>
             </div>
           </div>
         </div>

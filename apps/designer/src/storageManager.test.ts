@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { getSamples, moveSampleCustody, reloadSamplesFromStorage } from "./samples";
 import { moveSamplesToPlace, storagePlaceRows } from "./pages/StorageManagerPage";
-import { STORAGE_LOCATIONS, locationForSample, storageStatus } from "./storageManager";
+import { STORAGE_LOCATIONS, isAwaitingStorage, isLocationException, locationForSample, storageFill, storageKindGroup, storagePlacePath, storageStatus } from "./storageManager";
 
 function memoryStore() {
   const map = new Map<string, string>();
@@ -51,6 +51,17 @@ describe("storage manager", () => {
     expect(storageStatus(rack, rack.capacity)).toBe("Full");
     expect(storageStatus(rack, Math.ceil(rack.capacity * 0.8))).toBe("Near full");
     expect(storageStatus(rack, 1)).toBe("Available");
+  });
+
+  it("groups places and counts storage attention", () => {
+    const fridge = STORAGE_LOCATIONS.find((place) => place.id === "north-fridge")!;
+    const intake = getSamples().find((row) => row.accessionId === "SCP-20485")!;
+    const held = getSamples().find((row) => row.accessionId === "SCP-20479")!;
+    expect(storageKindGroup(fridge.kind)).toBe("Refrigerators");
+    expect(storagePlacePath(fridge)).toBe("North Lab → Refrigerators → Refrigerator R1");
+    expect(storageFill(9, 12)).toBe(75);
+    expect(isAwaitingStorage(intake)).toBe(true);
+    expect(isLocationException(held)).toBe(true);
   });
 
   it("moves a sample and keeps the new place after reload", () => {
