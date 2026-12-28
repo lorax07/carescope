@@ -11649,38 +11649,13 @@ button.client-kpi.is-on {
   background: #efeaff;
 }
 
-.connect-channel-toolbar {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin: 0.85rem 0 0.2rem;
-}
-
-.connect-channel-toolbar .connect-channel-filter {
-  flex: 1 1 auto;
-  min-width: 0;
-  margin: 0;
-}
-
-.connect-channel-toolbar > .btn {
-  flex: none;
-  margin-top: 0.15rem;
-  white-space: nowrap;
-}
-
-@media (max-width: 720px) {
-  .connect-channel-toolbar {
-    flex-wrap: wrap;
-  }
-
-  .connect-channel-toolbar > .btn {
-    margin-left: auto;
-  }
-}
-
 .connect-channel-filter {
+  width: 100%;
   margin: 0.85rem 0 0.2rem;
+}
+
+.connect-channel-filter .filter01-bar {
+  width: 100%;
 }
 
 @media (min-width: 901px) {
