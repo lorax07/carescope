@@ -40,6 +40,69 @@ const ACTIONS = [
   { id: "status", label: "Automated Status Updates", tone: "is-violet" },
 ] as const;
 
+function InboxActionIcon({ id }: { id: (typeof ACTIONS)[number]["id"] }) {
+  const common = {
+    viewBox: "0 0 24 24",
+    width: 12,
+    height: 12,
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.9,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true,
+  };
+  if (id === "reply") {
+    return (
+      <svg {...common}>
+        <path d="M5 6.5h14v8.2H9.2L5 18.2V6.5Z" />
+        <path d="M8.4 10.2h7.2M8.4 13h4.6" />
+      </svg>
+    );
+  }
+  if (id === "tone") {
+    return (
+      <svg {...common}>
+        <path d="M5 8h14M5 12h14M5 16h14" />
+        <circle cx="9" cy="8" r="1.5" fill="currentColor" stroke="none" />
+        <circle cx="15" cy="12" r="1.5" fill="currentColor" stroke="none" />
+        <circle cx="11" cy="16" r="1.5" fill="currentColor" stroke="none" />
+      </svg>
+    );
+  }
+  if (id === "follow") {
+    return (
+      <svg {...common}>
+        <circle cx="12" cy="12" r="7.2" />
+        <path d="M12 8.2v4.1l2.6 1.6" />
+      </svg>
+    );
+  }
+  if (id === "summary") {
+    return (
+      <svg {...common}>
+        <path d="M7 5.5h10v13H7z" />
+        <path d="M9.2 9h5.6M9.2 12h5.6M9.2 15h3.4" />
+      </svg>
+    );
+  }
+  if (id === "files") {
+    return (
+      <svg {...common}>
+        <path d="M8.2 12.4 13.6 7a2.4 2.4 0 0 1 3.4 3.4l-6.6 6.6a3.3 3.3 0 0 1-4.7-4.7l6.2-6.2" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...common}>
+      <path d="M6.2 12a5.8 5.8 0 0 1 9.7-4.3" />
+      <path d="M16.2 5.4v3.2h-3.2" />
+      <path d="M17.8 12a5.8 5.8 0 0 1-9.7 4.3" />
+      <path d="M7.8 18.6v-3.2h3.2" />
+    </svg>
+  );
+}
+
 function snippet(thread: InboxThread): string {
   const body = thread.messages.at(-1)?.body ?? "";
   return body.length > 72 ? `${body.slice(0, 69)}...` : body;
@@ -189,8 +252,8 @@ export function CrmInboxPage() {
               <div className="inbox-actions">
                 {ACTIONS.map((action) => (
                   <button key={action.id} type="button" onClick={() => applyAction(action.id)}>
-                    <i className={action.tone} />
-                    {action.label}
+                    <i className={action.tone}><InboxActionIcon id={action.id} /></i>
+                    <span>{action.label}</span>
                   </button>
                 ))}
               </div>
