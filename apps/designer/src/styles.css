@@ -23,6 +23,7 @@
   --font-mono: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --radius: 16px;
   --shadow: 0 12px 32px rgba(31, 41, 79, 0.06);
+  --header-content-gap: 0.4rem;
 }
 
 *,
@@ -2103,6 +2104,26 @@ a {
 
 .billing-panel {
   margin-top: 0.85rem;
+}
+
+.client-hero + .billing-panel,
+.client-hero + .filter01,
+.client-hero + .workflow-social-tools,
+.lims-screen-tabs-row + .filter01 {
+  margin-top: 0;
+}
+
+.lims-shell .client-hero + *,
+.lims-shell .client-hero + * > :first-child {
+  margin-top: 0;
+}
+
+.client-hero + * > .filter01:first-child {
+  margin-top: 0;
+}
+
+.client-hero + .system-workflow-section > .workflow-section-heading:first-child {
+  margin-top: 0;
 }
 
 .billing-areas {
@@ -11016,7 +11037,7 @@ button.client-kpi.is-on {
 }
 
 .client-hero {
-  margin: -1.35rem -1.35rem 0.4rem;
+  margin: -1.35rem -1.35rem var(--header-content-gap, 0.4rem);
 }
 
 .lims-shell.is-left .client-hero {
@@ -11027,7 +11048,7 @@ button.client-kpi.is-on {
 .lims-shell.is-app-rail:has(.client-hero) .client-hero {
   margin-top: 0;
   margin-right: -1.35rem;
-  margin-bottom: 0.4rem;
+  margin-bottom: var(--header-content-gap, 0.4rem);
 }
 
 .lims-shell.is-client.is-left .client-hero,
@@ -11482,11 +11503,19 @@ button.client-kpi.is-on {
 .connect-studio {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 0;
 }
 
 .connect-studio > .client-hero {
-  margin-bottom: 0;
+  margin-bottom: var(--header-content-gap, 0.4rem);
+}
+
+.connect-studio > * + * {
+  margin-top: 0.85rem;
+}
+
+.connect-studio > .client-hero + * {
+  margin-top: 0;
 }
 
 .connect-interface-tabs {
@@ -12611,7 +12640,15 @@ button.client-kpi.is-on {
 .report-studio {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 0;
+}
+
+.report-studio > * + * {
+  margin-top: 0.85rem;
+}
+
+.report-studio > .client-hero + * {
+  margin-top: 0;
 }
 
 .report-ledger-tools {
