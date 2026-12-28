@@ -13573,6 +13573,13 @@ button.client-kpi.is-on {
   padding: 0.95rem 1rem 0.35rem;
 }
 
+.storage-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.45rem;
+}
+
 .storage-detail-path {
   margin: 0;
   color: #1d2433;
@@ -13928,22 +13935,6 @@ button.client-kpi.is-on {
   color: #667085;
 }
 
-.storage-quick-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.85rem 1rem;
-}
-
-.storage-quick-actions h2 {
-  margin: 0 auto 0 0;
-  color: #1d2433;
-  font-family: var(--font-display);
-  font-size: 0.95rem;
-  font-weight: 700;
-}
-
 .storage-barcode {
   display: grid;
   justify-items: center;
@@ -13997,8 +13988,7 @@ button.client-kpi.is-on {
     flex-direction: column;
   }
 
-  .storage-page .lims-page-actions,
-  .storage-quick-actions {
+  .storage-page .lims-page-actions {
     flex-wrap: wrap;
   }
 }

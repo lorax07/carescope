@@ -301,14 +301,6 @@ export function StorageManagerPage() {
     setMoveOpen(false);
   }
 
-  function findSample() {
-    setDetailTab("Contents");
-    setListFocus("all");
-    window.requestAnimationFrame(() => {
-      document.querySelector<HTMLInputElement>(".storage-grid-search input, .storage-contents .filter01-search input")?.focus();
-    });
-  }
-
   function applyScan() {
     const needle = scanValue.trim().toUpperCase();
     const sample = samples.find((row) => row.accessionId.toUpperCase() === needle);
@@ -477,9 +469,14 @@ export function StorageManagerPage() {
                     <span>{selectedFill}% occupied · {selected.capacity - selected.occupied} free positions</span>
                   </p>
                 </div>
-                <button type="button" className="btn" onClick={() => setDetailsOpen(true)}>
-                  View location details
-                </button>
+                <div className="storage-detail-actions">
+                  <button type="button" className="btn" onClick={() => setDetailsOpen(true)}>
+                    View location details
+                  </button>
+                  <button type="button" className="btn" onClick={() => setBarcodeOpen(true)}>
+                    Print location barcode
+                  </button>
+                </div>
               </div>
               <div className="subtab01 storage-detail-tabs" role="tablist" aria-label="Storage place">
                 {DETAIL_TABS.map((tab) => (
@@ -684,13 +681,6 @@ export function StorageManagerPage() {
           )}
         </section>
       </div>
-
-      <section className="lims-panel storage-quick-actions" aria-label="Quick actions">
-        <h2>Quick actions</h2>
-        <button type="button" className="btn" onClick={findSample}>Find a sample</button>
-        <button type="button" className="btn" disabled={selectedSamples.length === 0} onClick={openMove}>Move samples</button>
-        <button type="button" className="btn" disabled={!selected} onClick={() => setBarcodeOpen(true)}>Print location barcode</button>
-      </section>
 
       {moveOpen ? (
         <div className="lims-modal-backdrop" role="presentation" onClick={() => setMoveOpen(false)}>
