@@ -13418,12 +13418,17 @@ button.client-kpi.is-on {
   grid-row: 1 / span 3;
   display: grid;
   place-items: center;
-  width: 1.9rem;
-  height: 1.9rem;
-  margin-top: 0.12rem;
-  border-radius: 9px;
+  align-self: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 12px;
   background: #f3f0ff;
   color: #6d5efc;
+}
+
+.storage-kpi-icon svg {
+  width: 1.5rem;
+  height: 1.5rem;
 }
 
 .storage-kpi.is-capacity .storage-kpi-icon {
