@@ -44,10 +44,12 @@ export function CrmClientAccountScreen({
   accountId,
   contactId = "",
   embedded = false,
+  tabbed = false,
 }: {
   accountId: string;
   contactId?: string;
   embedded?: boolean;
+  tabbed?: boolean;
 }) {
   const navigate = useNavigate();
   const crm = useCrm();
@@ -101,7 +103,7 @@ export function CrmClientAccountScreen({
   }
 
   if (!card) {
-    if (embedded) return <CrmEmpty title="Account not found." detail="It may belong to another laboratory database." />;
+    if (embedded || tabbed) return <CrmEmpty title="Account not found." detail="It may belong to another laboratory database." />;
     return (
       <CrmShell studio title="Account" lede="This account is not in the current tenant.">
         <div className="client-overview-head">
@@ -150,7 +152,7 @@ export function CrmClientAccountScreen({
   const activeKey = focus ? `contact:${focus.id}` : `account:${account.id}`;
 
   function openAccountRecord() {
-    if (embedded) {
+    if (embedded && !tabbed) {
       setFocusId("");
       return;
     }
@@ -160,7 +162,7 @@ export function CrmClientAccountScreen({
   }
 
   function openContact(nextContactId: string, title: string) {
-    if (embedded) {
+    if (embedded && !tabbed) {
       setFocusId(nextContactId);
       return;
     }
@@ -170,7 +172,7 @@ export function CrmClientAccountScreen({
 
   const record = (
         <div className="account-page">
-        {embedded ? null : <CrmRecordStrip activeKey={activeKey} panel={focus ? "contacts" : "accounts"} />}
+        {embedded || tabbed ? null : <CrmRecordStrip activeKey={activeKey} panel={focus ? "contacts" : "accounts"} />}
 
         {focus ? (
           <section className="client-card account-hero contact-record">
@@ -310,7 +312,7 @@ export function CrmClientAccountScreen({
 
   return (
     <>
-      {embedded ? record : (
+      {embedded || tabbed ? record : (
         <CrmShell studio title={focus ? focus.name : account.name} lede={focus ? focus.role : `${account.number} · ${account.owner}`}>
           <div className="client-overview-head">
             <CrmDirectoryHeader

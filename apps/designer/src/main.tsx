@@ -40,7 +40,6 @@ import { RcmPaymentsPage } from "./pages/rcm/RcmPaymentsPage";
 import { RcmQueuesPage } from "./pages/rcm/RcmQueuesPage";
 import { CrmActivitiesPage } from "./pages/crm/CrmActivitiesPage";
 import { CrmAnalyticsPage } from "./pages/crm/CrmAnalyticsPage";
-import { CrmClientDetailPage } from "./pages/crm/CrmClientDetailPage";
 import { CrmClientsPage } from "./pages/crm/CrmClientsPage";
 import { CrmInboxPage } from "./pages/crm/CrmInboxPage";
 import { CrmContactsPage } from "./pages/crm/CrmContactsPage";
@@ -149,7 +148,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="instruments/review" element={<InstrumentReviewPage />} />
           <Route path="instruments/:instrumentId" element={<InstrumentRecordPage />} />
           <Route path="instruments" element={<InstrumentInterfacePage />} />
-          <Route path="connectivity/clients/:accountId" element={<CrmClientDetailPage />} />
+          <Route path="connectivity/clients/:accountId" element={<CrmClientsPage />} />
           <Route path="connectivity/clients" element={<CrmClientsPage />} />
           <Route path="connectivity/contacts" element={<CrmContactsPage />} />
           <Route path="connectivity/activities" element={<CrmActivitiesPage />} />
