@@ -13466,13 +13466,13 @@ button.client-kpi.is-on {
 }
 
 .storage-kpi.is-on {
-  border-color: rgba(109, 94, 252, 0.45);
+  border-color: var(--border-subtle);
   background: #fff;
 }
 
 .storage-board {
   display: grid;
-  grid-template-columns: minmax(15rem, 17.25rem) minmax(0, 1fr);
+  grid-template-columns: minmax(18.5rem, 20.5rem) minmax(0, 1fr);
   gap: 0.85rem;
   align-items: start;
 }
@@ -13480,6 +13480,12 @@ button.client-kpi.is-on {
 .storage-tree-panel,
 .storage-detail-panel {
   min-height: 28rem;
+}
+
+.storage-tree-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: min(38rem, calc(100vh - 11rem));
 }
 
 .storage-text-btn {
@@ -13490,6 +13496,21 @@ button.client-kpi.is-on {
   font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
+}
+
+.storage-tree-panel .lims-panel-head h2 {
+  white-space: nowrap;
+}
+
+.storage-tree-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex: 0 0 auto;
+}
+
+.storage-tree-actions .storage-text-btn {
+  white-space: nowrap;
 }
 
 .storage-tree-search {
@@ -13510,8 +13531,18 @@ button.client-kpi.is-on {
 
 .storage-tree {
   display: grid;
-  gap: 0.15rem;
-  padding: 0.35rem 0.55rem 0.85rem;
+  align-content: start;
+  gap: 0.12rem;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 0.5rem 0.8rem;
+}
+
+.storage-tree-site + .storage-tree-site {
+  margin-top: 0.35rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid #f1f3f8;
 }
 
 .storage-tree-node {
@@ -13519,6 +13550,7 @@ button.client-kpi.is-on {
   align-items: center;
   gap: 0.4rem;
   width: 100%;
+  min-height: 2.2rem;
   border: 0;
   border-radius: 10px;
   background: transparent;
@@ -13530,6 +13562,15 @@ button.client-kpi.is-on {
   cursor: pointer;
 }
 
+.storage-tree-node:hover {
+  background: #f7f8fc;
+}
+
+.storage-tree-node:focus-visible {
+  outline: 2px solid rgba(109, 94, 252, 0.45);
+  outline-offset: 1px;
+}
+
 .storage-tree-node small {
   margin-left: auto;
   color: #6d5efc;
@@ -13538,17 +13579,48 @@ button.client-kpi.is-on {
 }
 
 .storage-tree-node.is-site {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin: 0 -0.5rem;
+  width: calc(100% + 1rem);
+  padding-right: 1rem;
+  padding-left: 1rem;
+  border-radius: 0;
+  background: #fff;
   font-weight: 700;
 }
 
+.storage-tree-group {
+  margin: 0.05rem 0 0.15rem 0.72rem;
+  padding-left: 0.4rem;
+  border-left: 1px solid #e4e8f2;
+}
+
 .storage-tree-node.is-group {
-  padding-left: 1.15rem;
+  padding-left: 0.4rem;
   color: #3d4658;
-  font-weight: 650;
+  font-size: 0.8rem;
+  font-weight: 700;
 }
 
 .storage-tree-node.is-place {
-  padding-left: 2.15rem;
+  width: calc(100% - 0.45rem);
+  margin-left: 0.45rem;
+  padding: 0.32rem 0.5rem 0.34rem 0.55rem;
+}
+
+.storage-tree-place {
+  display: grid;
+  gap: 0.04rem;
+  min-width: 0;
+}
+
+.storage-tree-place em {
+  color: #8b93a7;
+  font-size: 0.7rem;
+  font-style: normal;
+  font-weight: 500;
 }
 
 .storage-tree-node.is-on {
@@ -13557,10 +13629,24 @@ button.client-kpi.is-on {
   font-weight: 700;
 }
 
+.storage-tree-node.is-on:hover {
+  background: #f3f0ff;
+}
+
+.storage-tree-node.is-on .storage-tree-place em {
+  color: #7c74d6;
+}
+
 .storage-tree-caret {
-  width: 0.8rem;
-  color: #8b93a7;
-  font-size: 0.75rem;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 6px;
+  background: #f4f6fb;
+  color: #5c6578;
+  font-size: 0.72rem;
 }
 
 .storage-tree-empty {

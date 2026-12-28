@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Filter01 } from "../components/Filter01";
 import { conditionFilterIcon, stageFilterIcon } from "../components/sampleFilterIcons";
 import { ReceiptFormDialog } from "../components/ReceiptFormDialog";
@@ -134,6 +134,19 @@ function groupId(site: string, group: StorageKindGroup): string {
   return `${site}::${group}`;
 }
 
+function treeBranchIds(places: PlaceRow[]): string[] {
+  return unique(places.map((place) => place.site)).flatMap((site) => [site, ...KIND_GROUPS.map((group) => groupId(site, group))]);
+}
+
+function collapsedExcept(places: PlaceRow[], place: PlaceRow | null): Set<string> {
+  const ids = new Set(treeBranchIds(places));
+  if (place) {
+    ids.delete(place.site);
+    ids.delete(groupId(place.site, storageKindGroup(place.kind)));
+  }
+  return ids;
+}
+
 function barcodeBars(value: string): number[] {
   return [...value].flatMap((char, index) => {
     const code = char.charCodeAt(0) + index;
@@ -151,7 +164,10 @@ export function StorageManagerPage() {
   const title = menu.find((item) => item.view === "storage")?.label || "Storage Manager";
   const places = useMemo(() => storagePlaceRows(samples, labId), [samples, labId]);
   const [selectedPlace, setSelectedPlace] = useState<string | null>(null);
-  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
+  const [collapsed, setCollapsed] = useState<Set<string>>(() => {
+    const opening = places.find((place) => place.occupied > 0) ?? places[0] ?? null;
+    return collapsedExcept(places, opening);
+  });
   const [locationQuery, setLocationQuery] = useState("");
   const [detailTab, setDetailTab] = useState<DetailTab>("Contents");
   const [listFocus, setListFocus] = useState<ListFocus>("all");
@@ -183,6 +199,17 @@ export function StorageManagerPage() {
   const awaiting = samples.filter(isAwaitingStorage);
   const exceptions = samples.filter((sample) => isLocationException(sample));
   const sites = unique(places.map((place) => place.site));
+
+  useEffect(() => {
+    const tree = document.querySelector<HTMLElement>(".storage-tree");
+    const node = tree?.querySelector<HTMLElement>(".storage-tree-node.is-place.is-on");
+    if (!tree || !node) return;
+    const treeBox = tree.getBoundingClientRect();
+    const nodeBox = node.getBoundingClientRect();
+    if (nodeBox.top < treeBox.top) tree.scrollTop -= treeBox.top - nodeBox.top;
+    else if (nodeBox.bottom > treeBox.bottom) tree.scrollTop += nodeBox.bottom - treeBox.bottom;
+  }, [selected?.id, locationQuery]);
+
   const treeQuery = locationQuery.trim().toLowerCase();
 
   const visiblePlaces = places.filter((place) => {
@@ -266,13 +293,27 @@ export function StorageManagerPage() {
     });
   }
 
+  function revealPlace(place: PlaceRow | undefined) {
+    if (!place) return;
+    setCollapsed((current) => {
+      const next = new Set(current);
+      next.delete(place.site);
+      next.delete(groupId(place.site, storageKindGroup(place.kind)));
+      return next;
+    });
+  }
+
   function collapseAll() {
-    const ids = sites.flatMap((site) => [site, ...KIND_GROUPS.map((group) => groupId(site, group))]);
-    setCollapsed(new Set(ids));
+    setCollapsed(new Set(treeBranchIds(places)));
+  }
+
+  function expandAll() {
+    setCollapsed(new Set());
   }
 
   function choosePlace(id: string) {
     setSelectedPlace(id);
+    revealPlace(places.find((place) => place.id === id));
     setDetailTab("Contents");
     setListFocus("all");
     setQuery("");
@@ -351,7 +392,10 @@ export function StorageManagerPage() {
         </button>
         <button type="button" className={`lims-kpi storage-kpi is-awaiting${listFocus === "awaiting" ? " is-on" : ""}`} onClick={() => {
           const intake = places.find((place) => place.name === "Intake rack A");
-          if (intake) setSelectedPlace(intake.id);
+          if (intake) {
+            setSelectedPlace(intake.id);
+            revealPlace(intake);
+          }
           setListFocus("awaiting");
           setDetailTab("Contents");
           setQuery("");
@@ -377,9 +421,14 @@ export function StorageManagerPage() {
         <section className="lims-panel storage-tree-panel" aria-label="Storage locations">
           <div className="lims-panel-head">
             <h2>Storage locations</h2>
-            <button type="button" className="storage-text-btn" onClick={collapseAll}>
-              Collapse all
-            </button>
+            <div className="storage-tree-actions">
+              <button type="button" className="storage-text-btn" onClick={expandAll}>
+                Expand all
+              </button>
+              <button type="button" className="storage-text-btn" onClick={collapseAll}>
+                Collapse all
+              </button>
+            </div>
           </div>
           <label className="storage-tree-search">
             <span className="sr-only">Search locations</span>
@@ -400,6 +449,7 @@ export function StorageManagerPage() {
                 <div key={site} className="storage-tree-site">
                   <button
                     type="button"
+                    role="treeitem"
                     className="storage-tree-node is-site"
                     aria-expanded={siteOpen}
                     onClick={() => toggleCollapsed(site)}
@@ -414,16 +464,20 @@ export function StorageManagerPage() {
                         if (groupPlaces.length === 0) return null;
                         const id = groupId(site, group);
                         const groupOpen = treeQuery ? true : !collapsed.has(id);
+                        const groupOccupied = groupPlaces.reduce((sum, place) => sum + place.occupied, 0);
+                        const groupCapacity = groupPlaces.reduce((sum, place) => sum + place.capacity, 0);
                         return (
                           <div key={id} className="storage-tree-group">
                             <button
                               type="button"
+                              role="treeitem"
                               className="storage-tree-node is-group"
                               aria-expanded={groupOpen}
                               onClick={() => toggleCollapsed(id)}
                             >
                               <span className="storage-tree-caret" aria-hidden="true">{groupOpen ? "▾" : "▸"}</span>
                               <span>{group}</span>
+                              <small>{storageFill(groupOccupied, groupCapacity)}%</small>
                             </button>
                             {groupOpen
                               ? groupPlaces.map((place) => {
@@ -438,7 +492,10 @@ export function StorageManagerPage() {
                                       className={`storage-tree-node is-place${on ? " is-on" : ""}`}
                                       onClick={() => choosePlace(place.id)}
                                     >
-                                      <span>{place.name}</span>
+                                      <span className="storage-tree-place">
+                                        <span>{place.name}</span>
+                                        <em>{place.kind} · {place.temperature}</em>
+                                      </span>
                                       <small>{fill}%</small>
                                     </button>
                                   );
