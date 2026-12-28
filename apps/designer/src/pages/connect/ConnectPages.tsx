@@ -428,7 +428,7 @@ function ConnectorDialog({ connector, onClose, onStarted }: { connector: AppConn
   );
 }
 
-function ChannelsView({ initialPane, onConfigure }: { initialPane: "messages" | "mapping"; onConfigure: () => void }) {
+function ChannelsView({ initialPane }: { initialPane: "messages" | "mapping" }) {
   const state = useConnect();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -484,20 +484,17 @@ function ChannelsView({ initialPane, onConfigure }: { initialPane: "messages" | 
 
   return (
     <>
-    <div className="connect-channel-toolbar">
-      <Filter01
-        className="connect-channel-filter"
-        label="Integrations"
-        placeholder="Search integrations..."
-        scope="connect-channels"
-        options={filterOptions}
-        selected={filters}
-        onChange={setFilters}
-        query={query}
-        onQuery={setQuery}
-      />
-      <button type="button" className="btn btn-primary" onClick={onConfigure}>Configure a new Channel</button>
-    </div>
+    <Filter01
+      className="connect-channel-filter"
+      label="Integrations"
+      placeholder="Search integrations..."
+      scope="connect-channels"
+      options={filterOptions}
+      selected={filters}
+      onChange={setFilters}
+      query={query}
+      onQuery={setQuery}
+    />
     <div className="connect-split connect-channel-screen">
       <section className="lims-panel migration-panel" aria-label="Integrations">
         <h2>{visible.length} {visible.length === 1 ? "channel" : "channels"}</h2>
@@ -1344,12 +1341,16 @@ export function ConnectPage({ section }: { section?: string }) {
           >
             New Instrument Connection
           </button>
+        ) : channelScreen ? (
+          <button type="button" className="btn btn-primary" onClick={openConfigure}>
+            Configure a new Channel
+          </button>
         ) : undefined}
       />
       {view === "instruments" ? <SectionTabStrip mainLabel="Instruments" /> : null}
       {interfaceView ? <InterfaceTabs current={view} configureLabel={session ? session.setup.name.trim() || "New channel" : undefined} onCloseConfigure={closeConfigure} /> : null}
       {view === "overview" ? <OverviewView /> : null}
-      {channelScreen ? <ChannelsView initialPane={view === "mapping" ? "mapping" : "messages"} onConfigure={openConfigure} /> : null}
+      {channelScreen ? <ChannelsView initialPane={view === "mapping" ? "mapping" : "messages"} /> : null}
       {view === "configure" && session ? <ChannelConfigureView session={session} onChange={setSession} onValidate={validateChannel} /> : null}
       {view === "failures" ? <FailuresView /> : null}
       {view === "instruments" ? <InstrumentsView /> : null}
