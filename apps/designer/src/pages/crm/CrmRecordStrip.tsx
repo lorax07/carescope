@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
+
 import { closeCrmRecordTab, crmListPath, listCrmRecordTabs, openCrmRecordTab, recordPath, subscribeCrmRecordTabs, type CrmRecordTab } from "../../crmRecordTabs";
 
 export function CrmAccountLink({
@@ -37,11 +38,9 @@ export function CrmRecordStrip({ activeKey, panel }: { activeKey?: string; panel
   const tabs = useCrmRecordTabs().filter((tab) => tab.kind === kind);
   const home = crmListPath(panel);
   const navigate = useNavigate();
+  if (tabs.length === 0) return null;
   return (
     <div className="crm-record-strip subtab01" role="tablist" aria-label={panel === "contacts" ? "Open contacts" : "Open accounts"}>
-      <Link to={home} role="tab" aria-selected={!activeKey} className={!activeKey ? "is-on" : undefined}>
-        Home
-      </Link>
       {tabs.map((tab) => {
         const on = tab.key === activeKey;
         return (
