@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { MurmurTui } from "../../components/MurmurTui";
 import { SectionTabStrip, useSectionTabs } from "../../sectionTabs";
 import { readLimsSession } from "../../limsSession";
 import { MIGRATION_TEMPLATES, type FieldMap, type ImportFile } from "./migrationModel";
@@ -370,25 +371,19 @@ function MapScreen({ templateId, run, table, rows, onValidate }: { templateId: s
           })}
         </tbody>
       </table>
-      <div className="murmur-tui">
-        <header>
-          <strong>Validator</strong>
-          <button type="button" className="btn btn-primary" disabled={run.validated === "running"} onClick={onValidate}>Validate</button>
-        </header>
-        <pre aria-live="polite">{run.tui.length ? run.tui.join("\n") : "The validator checks required fields, blank values, and code crosswalks."}</pre>
-      </div>
+      <MurmurTui
+        title="Validator"
+        lines={run.tui}
+        placeholder="The validator checks required fields, blank values, and code crosswalks."
+        action={<button type="button" className="btn btn-primary" disabled={run.validated === "running"} onClick={onValidate}>Validate</button>}
+      />
     </div>
   );
 }
 
 function Tui({ lines }: { lines: string[] }) {
   if (!lines.length) return null;
-  return (
-    <div className="murmur-tui">
-      <header><strong>Migration</strong></header>
-      <pre aria-live="polite">{lines.join("\n")}</pre>
-    </div>
-  );
+  return <MurmurTui title="Migration" lines={lines} />;
 }
 
 function Audit({ run }: { run: RunState }) {

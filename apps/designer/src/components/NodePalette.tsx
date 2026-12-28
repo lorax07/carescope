@@ -1,6 +1,5 @@
 import { useMemo, useState, type DragEvent } from "react";
 import type { NodePlugin } from "@carescope/workflow-core";
-import { Link } from "react-router-dom";
 
 const COLLAPSIBLE = new Set(["flow", "human", "logic", "laboratory"]);
 
@@ -20,10 +19,10 @@ const CATEGORY_ORDER = [
 
 interface Props {
   plugins: NodePlugin[];
-  workflowName: string;
+  onAdd: (plugin: NodePlugin) => void;
 }
 
-export function NodePalette({ plugins, workflowName }: Props) {
+export function NodePalette({ plugins, onAdd }: Props) {
   const [query, setQuery] = useState("");
   const [closed, setClosed] = useState<Set<string>>(() => new Set());
 
@@ -62,17 +61,17 @@ export function NodePalette({ plugins, workflowName }: Props) {
   };
 
   return (
-    <aside className="palette">
+    <aside className="palette" aria-label="Workflow stages">
       <div className="workflow-designer-sidebar-head">
-        <Link to="/app/design/library" className="btn btn-ghost">← Library</Link>
         <div>
-          <h2>Workflow Designer</h2>
-          <p>{workflowName}</p>
+          <h2>Stages</h2>
+          <p>Drag a stage onto the canvas, or double-click to add it.</p>
         </div>
       </div>
       <div className="palette-search">
         <input
-          placeholder="Search nodes…"
+          aria-label="Search stages"
+          placeholder="Search stages…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -110,6 +109,7 @@ export function NodePalette({ plugins, workflowName }: Props) {
                 className="palette-item"
                 draggable
                 onDragStart={(e) => onDragStart(e, plugin)}
+                onDoubleClick={() => onAdd(plugin)}
                 title={plugin.description}
               >
                 <span

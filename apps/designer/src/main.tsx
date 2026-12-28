@@ -191,6 +191,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="reports/:section" element={<ReportsWorkspace />} />
           <Route path="reports" element={<ReportsWorkspace />} />
           <Route path="design/library" element={<LibraryPage />} />
+          <Route path="design/new/:id" element={<DesignerPage builder />} />
           <Route path="design" element={<WorkflowSocialPage />} />
           <Route path="workflows/library" element={<LibraryPage />} />
           <Route path="workflows" element={<WorkflowSocialPage />} />

@@ -1,5 +1,5 @@
-import { useMemo, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { NavIcon } from "../navIcons";
 import { readLimsSession } from "../limsSession";
 import { workflowService } from "../platform";
@@ -8,7 +8,6 @@ import {
   addComment,
   filterSocial,
   loadSocial,
-  publishWorkflow,
   saveSocial,
   sharePost,
   socialCards,
@@ -73,9 +72,9 @@ function StatIcon({ kind }: { kind: "comment" | "share" | "save" }) {
 }
 
 export function WorkflowSocialPage() {
+  const navigate = useNavigate();
   const session = readLimsSession();
   const you = session?.displayName || session?.username || "You";
-  const lab = session?.labName || "Your lab";
   const [state, setState] = useState<SocialState>(() => loadSocial());
   const [tab, setTab] = useState<SocialTab>("trending");
   const [topic, setTopic] = useState<SocialTopic | "">("");
@@ -83,12 +82,6 @@ export function WorkflowSocialPage() {
   const [selectedId, setSelectedId] = useState("testing-harbor");
   const [draft, setDraft] = useState("");
   const [note, setNote] = useState("");
-  const [composer, setComposer] = useState(false);
-  const [shareTitle, setShareTitle] = useState("");
-  const [shareSummary, setShareSummary] = useState("");
-  const [shareTopic, setShareTopic] = useState<SocialTopic>("testing");
-  const [shareWorkflowId, setShareWorkflowId] = useState("");
-  const workflows = useMemo(() => workflowService.list().filter((workflow) => !workflow.isTemplate), []);
   const cards = useMemo(() => socialCards(state), [state]);
   const visible = useMemo(
     () => filterSocial(cards, tab, topic, query, state.following),
@@ -107,32 +100,12 @@ export function WorkflowSocialPage() {
     setDraft("");
   }
 
-  function publish(event: FormEvent) {
-    event.preventDefault();
-    const title = shareTitle.trim();
-    if (!title) return;
-    const id = `share-${crypto.randomUUID()}`;
-    const post = {
-      id,
-      title,
-      summary: shareSummary.trim() || "Shared from this lab.",
-      topic: shareTopic,
-      author: you,
-      lab,
-      shares: 1,
-      saves: 0,
-      comments: [],
-      sharedAt: new Date().toISOString(),
-      mine: true,
-      workflowId: shareWorkflowId || undefined,
-    };
-    update(publishWorkflow(state, post), `Shared “${title}”.`);
-    setSelectedId(id);
-    setTab("shared");
-    setComposer(false);
-    setShareTitle("");
-    setShareSummary("");
-    setShareWorkflowId("");
+  function createWorkflow() {
+    const workflow = workflowService.create({
+      name: "Untitled Workflow",
+      description: "Custom laboratory workflow",
+    });
+    navigate(`/app/design/new/${workflow.id}`);
   }
 
   return (
@@ -142,8 +115,8 @@ export function WorkflowSocialPage() {
         title="Workflows"
         subtitle="Workflows labs have shared. Comment, save, and pass one on."
         action={
-          <button type="button" className="btn btn-primary" onClick={() => setComposer((open) => !open)}>
-            Share a workflow
+          <button type="button" className="btn btn-primary" onClick={createWorkflow}>
+            New workflow
           </button>
         }
       />
@@ -187,58 +160,6 @@ export function WorkflowSocialPage() {
             </button>
           ))}
         </div>
-      ) : null}
-
-      {composer ? (
-        <form className="workflow-share-form" onSubmit={publish}>
-          <div>
-            <h2>Share a workflow</h2>
-            <p>Pick one you built, or describe a workflow other labs can use.</p>
-          </div>
-          <label>
-            Workflow
-            <select
-              value={shareWorkflowId}
-              onChange={(event) => {
-                const id = event.target.value;
-                setShareWorkflowId(id);
-                const workflow = workflows.find((item) => item.id === id);
-                if (!workflow) return;
-                setShareTitle(workflow.name);
-                setShareSummary(workflow.description || "");
-              }}
-            >
-              <option value="">Choose a workflow you built</option>
-              {workflows.map((workflow) => (
-                <option key={workflow.id} value={workflow.id}>
-                  {workflow.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Title
-            <input value={shareTitle} onChange={(event) => setShareTitle(event.target.value)} required />
-          </label>
-          <label>
-            What it does
-            <textarea value={shareSummary} onChange={(event) => setShareSummary(event.target.value)} rows={3} />
-          </label>
-          <label>
-            Topic
-            <select value={shareTopic} onChange={(event) => setShareTopic(event.target.value as SocialTopic)}>
-              {SOCIAL_TOPICS.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="workflow-share-actions">
-            <button type="submit" className="btn btn-primary">Share</button>
-            <button type="button" className="btn" onClick={() => setComposer(false)}>Cancel</button>
-          </div>
-        </form>
       ) : null}
 
       {note ? <p className="workflow-social-note" role="status">{note}</p> : null}
