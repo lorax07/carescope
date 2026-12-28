@@ -7471,6 +7471,32 @@ button.palette-category-title {
   align-items: start;
 }
 
+.crm-record-split {
+  grid-template-columns: minmax(240px, calc(67.4% - 300px)) minmax(0, 1fr);
+}
+
+.crm-record-split .client-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.crm-record-tabview {
+  min-width: 0;
+}
+
+.crm-record-tabview .crm-record-strip {
+  display: none;
+}
+
+.crm-record-tabview .account-card-edit {
+  right: 2.3rem;
+}
+
+@media (max-width: 980px) {
+  .crm-record-split {
+    grid-template-columns: 1fr;
+  }
+}
+
 .client-kpis {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

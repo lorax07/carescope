@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Filter01, type Filter01Option } from "../../components/Filter01";
 import { addClientAccount, addClientContact, useCrm, type ClientCard } from "../../crm";
-import { contactsOnAccount } from "../../crm/directory";
-import { crmSubtabPath, openCrmRecordTab, recordPath, rememberCrmHome, rememberCrmSubtab } from "../../crmRecordTabs";
+import { contactsOnAccount, directoryContacts } from "../../crm/directory";
+import { closeCrmRecordTab, crmListPath, crmSubtabPath, openCrmRecordTab, recordPath, rememberCrmHome, rememberCrmSubtab } from "../../crmRecordTabs";
 import { filter01Match } from "../../filter01";
 import { AccountCompanyCard, AccountPersonCard, clientBudget } from "./clientStudio";
+import { CrmClientAccountScreen } from "./CrmClientDetailPage";
 import { CrmDirectoryHeader } from "./CrmDirectoryHeader";
 import { CrmEmpty, CrmShell } from "./CrmShell";
 import { CrmImportPanel } from "./CrmImportPanel";
@@ -56,6 +57,7 @@ function accountMatches(card: ClientCard, ids: string[], wildcard: string): bool
 export function CrmClientsPage() {
   const { cards, canWrite, accounts, overlay } = useCrm();
   const navigate = useNavigate();
+  const { accountId: openAccountId = "" } = useParams();
   const [params, setParams] = useSearchParams();
   const [wildcard, setWildcard] = useState(params.get("q") || "");
   const [selected, setSelected] = useState<string[]>(() => {
@@ -73,7 +75,12 @@ export function CrmClientsPage() {
   const [draft, setDraft] = useState({ name: "", contact: "", role: "", industry: "" });
   const [contactDraft, setContactDraft] = useState({ accountId: "", name: "", role: "", email: "", phone: "" });
   const [saved, setSaved] = useState<string[]>([]);
-  const panel = params.get("panel") === "contacts" ? "contacts" : "accounts";
+  const openContactId = openAccountId ? params.get("contact") || "" : "";
+  const panel = openContactId ? "contacts" : openAccountId ? "accounts" : params.get("panel") === "contacts" ? "contacts" : "accounts";
+  const openCard = cards.find((card) => card.account.id === openAccountId);
+  const openContact = openContactId ? directoryContacts(overlay).find((person) => person.id === openContactId) : undefined;
+  const openTitle = openContact?.name || openCard?.account.name || (openContactId ? "Contact" : "Account");
+  const openKey = openContactId ? `contact:${openContactId}` : openAccountId ? `account:${openAccountId}` : "";
   const filtered = useMemo(() => cards.filter((card) => accountMatches(card, selected, wildcard)), [cards, selected, wildcard]);
   const contactRows = useMemo(() => {
     const roles = picked(selected, "role:");
@@ -128,7 +135,7 @@ export function CrmClientsPage() {
 
   function setPanel(next: "accounts" | "contacts") {
     const destination = crmSubtabPath(next);
-    if (/\/clients\/[^/?]+/.test(destination)) {
+    if (openAccountId || /\/clients\/[^/?]+/.test(destination)) {
       navigate(destination);
       return;
     }
@@ -146,9 +153,16 @@ export function CrmClientsPage() {
   }
 
   useEffect(() => {
+    if (openAccountId) return;
     rememberCrmHome(panel);
     rememberCrmSubtab(panel, "home");
-  }, [panel]);
+  }, [panel, openAccountId]);
+
+  function closeOpenRecord() {
+    if (!openKey) return;
+    closeCrmRecordTab(openKey);
+    navigate(crmListPath(panel));
+  }
 
   function openAccount(accountId: string, title?: string) {
     setAdding(false);
@@ -172,9 +186,9 @@ export function CrmClientsPage() {
             ) : null}
           />
         </div>
-        <div className="client-board">
+        <div className={openAccountId ? "client-board crm-record-split" : "client-board"}>
         <div className="client-board-main">
-          <CrmRecordStrip panel={panel} />
+          <CrmRecordStrip activeKey={openKey || undefined} panel={panel} />
           <Filter01
             key={panel}
             label={panel === "accounts" ? "Accounts" : "Contacts"}
@@ -238,6 +252,12 @@ export function CrmClientsPage() {
             />
           )}
         </div>
+        {openAccountId ? (
+          <section className="crm-record-tabview tabview01" aria-label={openTitle}>
+            <button type="button" className="tabview01-close" aria-label={`Close ${openTitle}`} onClick={closeOpenRecord}>×</button>
+            <CrmClientAccountScreen accountId={openAccountId} contactId={openContactId} tabbed />
+          </section>
+        ) : null}
       </div>
       {adding ? (
         <div className="lims-modal-backdrop" role="presentation" onClick={() => setAdding(false)}>

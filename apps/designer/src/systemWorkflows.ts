@@ -296,7 +296,7 @@ export const SYSTEM_WORKFLOWS: SystemWorkflowDefinition[] = [
   pathWorkflow("resources-storage", "Lab Resources", "Storage locations", "Record a storage place", "Name where a sample or a material sits.", ["Name the place", "Record what sits there"]),
   pathWorkflow("resources-lots", "Lab Resources", "Lots & materials", "Open a lot", "Keep the lot and the material it belongs to.", ["Open the lot", "Record the material"]),
   pathWorkflow("resources-reference", "Lab Resources", "Shared reference data", "Update a shared list", "Change a list the laboratory shares across sites.", ["Open the list", "Update the shared value"]),
-  pathWorkflow("crm-account", "Sequence CRM", "Accounts", "Open an account", "The account, its people, and the laboratory work under that name.", ["Open the account", "Read the laboratory work"]),
+  pathWorkflow("crm-account", "Sequence CRM", "Accounts", "Open an account", "The account, its people, and the laboratory work under that name.", ["Open the account", "Keep the accounts list on the left", "Read the account in the tab view"]),
   pathWorkflow("crm-contact", "Sequence CRM", "Accounts", "Add a contact", "A person on the account.", ["Find the person", "Add them to the account"]),
   pathWorkflow("crm-agreement", "Sequence CRM", "Accounts", "File an agreement", "An agreement stays with the account.", ["Open the account", "File the agreement"]),
   pathWorkflow("crm-health", "Sequence CRM", "Accounts", "Read account health", "Holds, denials, issues, and overdue tasks on the account.", ["Open health", "Open the account"]),
