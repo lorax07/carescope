@@ -13409,6 +13409,9 @@ button.client-kpi.is-on {
   align-items: start;
   width: 100%;
   border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: none;
   padding: 0.62rem 0.75rem 0.66rem;
   text-align: left;
   cursor: pointer;
@@ -13441,7 +13444,7 @@ button.client-kpi.is-on {
   color: #d97706;
 }
 
-.storage-kpi.accent .storage-kpi-icon {
+.storage-kpi.is-exceptions .storage-kpi-icon {
   background: #fff1f1;
   color: var(--danger);
 }
@@ -13453,6 +13456,7 @@ button.client-kpi.is-on {
 .storage-kpi strong {
   margin-top: 0.06rem;
   font-size: 1.28rem;
+  color: #1d2433;
 }
 
 .storage-kpi small {
@@ -13462,8 +13466,8 @@ button.client-kpi.is-on {
 }
 
 .storage-kpi.is-on {
-  border-color: rgba(109, 94, 252, 0.35);
-  background: #f6f4ff;
+  border-color: rgba(109, 94, 252, 0.45);
+  background: #fff;
 }
 
 .storage-board {

@@ -361,7 +361,7 @@ export function StorageManagerPage() {
           <strong>{awaiting.length}</strong>
           <small>Received samples still at intake</small>
         </button>
-        <button type="button" className={`lims-kpi storage-kpi accent${listFocus === "exceptions" ? " is-on" : ""}`} onClick={() => {
+        <button type="button" className={`lims-kpi storage-kpi is-exceptions${listFocus === "exceptions" ? " is-on" : ""}`} onClick={() => {
           setListFocus("exceptions");
           setDetailTab("Contents");
           setQuery("");
