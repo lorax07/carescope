@@ -4,7 +4,7 @@ import { MurmurTui } from "./MurmurTui";
 
 export type WorkflowCliReply = { lines: string[]; clear?: boolean };
 
-const SUGGESTIONS = ["Build a sample testing workflow", "Build a result release workflow", "add review results", "help"];
+const SUGGESTIONS = ["Build a sample testing workflow", "add review results", "help"];
 
 export function WorkflowCli({ onCommand }: { onCommand: (input: string) => WorkflowCliReply }) {
   const [lines, setLines] = useState<string[]>(CLI_OPENING);
@@ -82,7 +82,7 @@ export function WorkflowCli({ onCommand }: { onCommand: (input: string) => Workf
             value={input}
             onChange={(event) => setInput(event.target.value)}
             onKeyDown={recall}
-            placeholder="Describe a workflow or type a command"
+            placeholder="Describe a workflow"
             autoComplete="off"
             spellCheck={false}
           />

@@ -14142,7 +14142,7 @@ button.client-kpi.is-on {
 }
 
 .designer-layout.is-builder {
-  grid-template-columns: 230px minmax(0, 1fr) minmax(300px, 360px);
+  grid-template-columns: 210px minmax(0, 1fr) minmax(290px, 340px);
 }
 
 .is-builder > .palette,
@@ -14278,7 +14278,9 @@ button.client-kpi.is-on {
 @media (max-width: 1100px) {
   .designer-layout.is-builder {
     grid-template-columns: 1fr;
-    grid-template-rows: auto;
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+    overflow: visible;
   }
 
   .is-builder .canvas-toolbar {

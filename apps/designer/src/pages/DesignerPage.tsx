@@ -54,6 +54,31 @@ function flowBox(node: WfFlowNode): LayoutNode {
   };
 }
 
+function wrapChain(boxes: LayoutNode[], links: { source: string; target: string }[]): Record<string, { x: number; y: number }> | null {
+  const columns = 3;
+  if (boxes.length <= columns || links.length !== boxes.length - 1) return null;
+  const next = new Map(links.map((edge) => [edge.source, edge.target]));
+  const targets = new Set(links.map((edge) => edge.target));
+  if (next.size !== links.length || targets.size !== links.length) return null;
+  const first = boxes.find((box) => !targets.has(box.id));
+  if (!first) return null;
+  const width = Math.max(...boxes.map((box) => box.width));
+  const height = Math.max(...boxes.map((box) => box.height));
+  const positions: Record<string, { x: number; y: number }> = {};
+  let id: string | undefined = first.id;
+  for (let index = 0; id && index < boxes.length; index += 1) {
+    positions[id] = { x: (index % columns) * (width + 90), y: Math.floor(index / columns) * (height + 90) };
+    id = next.get(id);
+  }
+  return Object.keys(positions).length === boxes.length ? positions : null;
+}
+
+async function arrangeBuilder(boxes: LayoutNode[], links: { id: string; source: string; target: string }[]) {
+  const wrapped = wrapChain(boxes, links);
+  if (!wrapped) return autoArrange(boxes, links);
+  return { positions: wrapped, routes: routeWorkflow(boxes.map((box) => ({ ...box, ...wrapped[box.id] })), links).routes };
+}
+
 type WorkflowScreen = {
   id: string;
   name: string;
@@ -400,7 +425,7 @@ export function DesignerPage({ builder = false }: { builder?: boolean }) {
     const boxes = nodes.map(flowBox);
     const links = edges.map((edge) => ({ id: edge.id, source: edge.source, target: edge.target }));
     let cancelled = false;
-    void autoArrange(boxes, links).then((arranged) => {
+    void (builder ? arrangeBuilder : autoArrange)(boxes, links).then((arranged) => {
       if (cancelled || layoutGuard.current === workflow.id) return;
       layoutGuard.current = workflow.id;
       const nextNodes = nodes.map((node) =>
@@ -416,7 +441,7 @@ export function DesignerPage({ builder = false }: { builder?: boolean }) {
     return () => {
       cancelled = true;
     };
-  }, [edges, nodes, persistCanvas, screens, setNodes, workflow]);
+  }, [builder, edges, nodes, persistCanvas, screens, setNodes, workflow]);
 
   const saveCurrentSnapshot = useCallback((label = "Saved workflow") => {
     if (!workflow) return;
@@ -630,7 +655,7 @@ export function DesignerPage({ builder = false }: { builder?: boolean }) {
     layoutGuard.current = workflow.id;
     setCliBusy(true);
     try {
-      const arranged = await autoArrange(nextNodes.map(flowBox), nextEdges.map((edge) => ({ id: edge.id, source: edge.source, target: edge.target })));
+      const arranged = await arrangeBuilder(nextNodes.map(flowBox), nextEdges.map((edge) => ({ id: edge.id, source: edge.source, target: edge.target })));
       const placed = nextNodes.map((node) => arranged.positions[node.id] ? { ...node, position: { ...arranged.positions[node.id] } } : node);
       const { nodes: savedNodes, edges: savedEdges } = fromFlow(placed, nextEdges, workflow);
       const updated = workflowService.updateDraft(workflow.id, { name: graph.name, nodes: savedNodes, edges: savedEdges });
@@ -639,9 +664,10 @@ export function DesignerPage({ builder = false }: { builder?: boolean }) {
       setEdges(nextEdges);
       setSelectedId((id) => placed.some((node) => node.id === id) ? id : null);
       recordHistory(placed, nextEdges, screens, label);
+      setStatusMsg(label);
       if (updated && updated.id !== workflow.id) navigate(`/app/design/new/${updated.id}`, { replace: true });
       else if (updated) setWorkflow(updated);
-      window.setTimeout(() => flowRef.current?.fitView({ padding: 0.22, duration: 180 }), 40);
+      window.setTimeout(() => flowRef.current?.fitView({ padding: 0.12, duration: 180 }), 60);
     } finally {
       setCliBusy(false);
     }
@@ -770,7 +796,7 @@ export function DesignerPage({ builder = false }: { builder?: boolean }) {
     if (!workflow) return;
     const boxes = nodes.map(flowBox);
     const links = edges.map((edge) => ({ id: edge.id, source: edge.source, target: edge.target }));
-    void autoArrange(boxes, links).then((arranged) => {
+    void (builder ? arrangeBuilder : autoArrange)(boxes, links).then((arranged) => {
       const nextNodes = nodes.map((node) =>
         arranged.positions[node.id] ? { ...node, position: { ...arranged.positions[node.id] } } : node
       );
@@ -1058,12 +1084,13 @@ export function DesignerPage({ builder = false }: { builder?: boolean }) {
               defaultEdgeOptions={{ type: "routed" }}
               connectionLineType={ConnectionLineType.Step}
               fitView
+              minZoom={builder ? 0.2 : 0.5}
               deleteKeyCode={["Backspace", "Delete"]}
               proOptions={{ hideAttribution: true }}
             >
               <Background variant={BackgroundVariant.Dots} gap={18} size={1} color="#2a3a32" />
               <Controls />
-              <MiniMap nodeColor={(n) => (n.data as WfFlowNode["data"])?.color ?? "#2dd4a8"} maskColor="rgba(15,23,20,0.7)" />
+              {builder ? null : <MiniMap nodeColor={(n) => (n.data as WfFlowNode["data"])?.color ?? "#2dd4a8"} maskColor="rgba(15,23,20,0.7)" />}
             </ReactFlow>
             </WorkflowRoutesContext.Provider>
           ) : selectedScreen ? (
