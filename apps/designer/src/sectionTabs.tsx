@@ -5,7 +5,7 @@ import { buttonFormat1 } from "./buttonFormat1";
 export type PinnedTab = {
   id: string;
   title: string;
-  kind: "sample" | "instrument" | "instrument-catalog" | "instrument-connection" | "run" | "testing" | "migration-run" | "report-design" | "account";
+  kind: "sample" | "sample-log" | "instrument" | "instrument-catalog" | "instrument-connection" | "run" | "testing" | "migration-run" | "report-design" | "account";
   recordId: string;
 };
 

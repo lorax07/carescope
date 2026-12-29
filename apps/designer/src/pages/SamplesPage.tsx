@@ -7,7 +7,7 @@ import { AccountLink } from "../components/AccountTable";
 import { ElectronicOrdersDialog } from "../components/ElectronicOrdersDialog";
 import { ReceiptFormDialog } from "../components/ReceiptFormDialog";
 import { SampleLocationDialog } from "../components/SampleLocationDialog";
-import { LogSampleDialog } from "../components/ReceiveSampleDialog";
+import { LOG_SAMPLE_TAB, LogSampleForm } from "../components/ReceiveSampleDialog";
 import { ResultWindow } from "../components/ResultWindow";
 import { SampleResultButton } from "../components/SampleResultButton";
 import { SampleRowMenu } from "../components/SampleRowMenu";
@@ -81,7 +81,6 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
   const [receiptSample, setReceiptSample] = useState<SampleRecord | null>(null);
   const [locationSample, setLocationSample] = useState<SampleRecord | null>(null);
   const [receiveOpen, setReceiveOpen] = useState(false);
-  const [logOpen, setLogOpen] = useState(false);
   const [statusFilters, setStatusFilters] = useState<QuickFilter[]>([]);
   const [conditionFilters, setConditionFilters] = useState<SampleCondition[]>([]);
   const [locationFilters, setLocationFilters] = useState<string[]>([]);
@@ -138,6 +137,8 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
   }
 
   const pageButtons = buttons.filter((button) => button.enabled && button.views.includes(view) && button.id !== "viewResults");
+  const openTab = sectionTabs.presentation === "tab" ? sectionTabs.tabs.find((tab) => tab.id === sectionTabs.activeId) : undefined;
+  const logTab = openTab?.kind === "sample-log" ? openTab : undefined;
   const viewResultsButton = buttons.find((button) => button.id === "viewResults");
 
   function resultButton(sample: SampleRecord) {
@@ -153,7 +154,7 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
 
   function runButton(id: string) {
     if (id === "receive") setReceiveOpen(true);
-    if (id === "logSample") setLogOpen(true);
+    if (id === "logSample") sectionTabs.pin(LOG_SAMPLE_TAB);
     if (id === "createBatch") {
       setTestingOpen(true);
     }
@@ -216,6 +217,8 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
       />
       <SectionTabStrip mainLabel={title} />
 
+      <div className={logTab ? "sample-log-split" : undefined}>
+      <div className="sample-log-main">
       {view === "home" ? (
         <div className="sample-work-grid">
           {workQueues.map((queue) => (
@@ -484,15 +487,21 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
         />
       ) : null}
 
-      {logOpen ? (
-        <LogSampleDialog
-          onClose={() => setLogOpen(false)}
-          onLogged={(sample) => {
-            setLogOpen(false);
-            setOpenSample(sample);
-          }}
-        />
+      </div>
+      {logTab ? (
+        <div className="sample-log-tabview tabview01">
+          <button type="button" className="tabview01-close" aria-label="Close Log sample" onClick={() => sectionTabs.close(logTab.id)}>×</button>
+          <LogSampleForm
+            tabId={logTab.id}
+            onLogged={(sample) => {
+              sectionTabs.setDirty(logTab.id, false);
+              sectionTabs.close(logTab.id);
+              setOpenSample(sample);
+            }}
+          />
+        </div>
       ) : null}
+      </div>
 
       {receiptSample ? <ReceiptFormDialog sample={receiptSample} onClose={() => setReceiptSample(null)} /> : null}
       {locationSample ? <SampleLocationDialog sample={locationSample} onClose={() => setLocationSample(null)} /> : null}
