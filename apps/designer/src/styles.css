@@ -11828,6 +11828,36 @@ button.client-kpi.is-on {
   align-items: start;
 }
 
+.sample-log-split {
+  display: grid;
+  grid-template-columns: minmax(260px, calc(67.4% - 300px)) minmax(0, 1fr);
+  gap: 0.9rem;
+  align-items: start;
+}
+
+.sample-log-main,
+.sample-log-tabview {
+  min-width: 0;
+}
+
+.sample-log-tabview .log-sample-form {
+  margin: 0;
+}
+
+.sample-log-tabview .receipt-form {
+  padding-right: 2.15rem;
+}
+
+.sample-log-actions {
+  padding: 0 1.25rem 1.1rem;
+}
+
+@media (max-width: 900px) {
+  .sample-log-split {
+    grid-template-columns: 1fr;
+  }
+}
+
 .instrument-tab-screen {
   min-width: 0;
 }

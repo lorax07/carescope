@@ -11,6 +11,7 @@ import { LAB_RESOURCES, LAB_RESOURCE_ACCESS_EVENT, userCanSeeLabResources } from
 import { readLimsSession } from "./limsSession";
 import { startConnectAutomation } from "./connectAutomation/runtime";
 import { InstrumentCatalogScreen, InstrumentConnectionScreen } from "./pages/connect/ConnectPages";
+import { LogSampleForm } from "./components/ReceiveSampleDialog";
 import { MigrationRun } from "./pages/migration/MigrationEngine";
 import { ReportDesignScreen } from "./pages/reports/ReportDesignScreen";
 import { SampleDetailBody } from "./pages/SampleDetailPage";
@@ -348,9 +349,13 @@ function workspaceTabLabel(section: string, menu: { view: string; label: string 
 }
 
 function PinnedScreen({ tab }: { tab: PinnedTab }) {
+  const sectionTabs = useSectionTabs();
   if (tab.kind === "sample") {
     const sample = findSample(tab.recordId);
     return sample ? <SampleDetailBody sample={sample} showBack={false} /> : null;
+  }
+  if (tab.kind === "sample-log") {
+    return <div className="lims-page"><LogSampleForm tabId={tab.id} onLogged={() => { sectionTabs.setDirty(tab.id, false); sectionTabs.close(tab.id); }} /></div>;
   }
   if (tab.kind === "run") {
     const run = findRunSequence(tab.recordId);
@@ -807,7 +812,7 @@ function AppFrame() {
           )}
           {sectionTabs.presentation === "tab" && !location.pathname.startsWith("/app/connect/instruments") && !location.pathname.startsWith("/app/migration")
             ? sectionTabs.tabs
-            .filter((tab) => tab.id === sectionTabs.activeId)
+            .filter((tab) => tab.id === sectionTabs.activeId && tab.kind !== "sample-log")
             .map((tab) => (
               <div key={tab.id} className="lims-screen-dock-wrap sidetab01">
                 <div
