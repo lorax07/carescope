@@ -83,7 +83,8 @@
   pointer-events: none;
 }
 
-.lp-logo {
+.lp-logo,
+.lp-logo-parent {
   display: inline-flex;
   align-items: center;
   gap: 0.65rem;
@@ -3078,6 +3079,11 @@
   gap: 0.85rem;
   margin: 0;
   padding: 2.25rem var(--lp-gutter) 0.5rem;
+}
+
+.lp-brand-lockup a {
+  display: inline-flex;
+  align-items: center;
 }
 
 .lp-footer-mark {
@@ -7226,7 +7232,8 @@ img.lp-logo-sequence {
   min-width: 0;
 }
 
-.lp-page .lp-logo {
+.lp-page .lp-logo,
+.lp-page .lp-logo-parent {
   display: inline-flex;
   align-items: center;
   gap: 0.85rem;

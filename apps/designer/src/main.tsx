@@ -9,6 +9,8 @@ import { IntrasiteClientsPage } from "./intrasite/ClientsPage";
 import { IntrasiteLoginPage } from "./intrasite/LoginPage";
 import { IntrasiteShell } from "./intrasite/IntrasiteShell";
 import { LabResourcesPage } from "./pages/LabResourcesPage";
+import { CarescopeIdPage } from "./pages/CarescopeIdPage";
+import { CarescopeLandingPage } from "./pages/CarescopeLandingPage";
 import { LandingPage } from "./pages/LandingPage";
 import { ModuleStoryPage } from "./pages/ModuleStoryPage";
 import { ImplementationServicesPage } from "./pages/ImplementationServicesPage";
@@ -113,6 +115,8 @@ createRoot(document.getElementById("root")!).render(
     <BrowserRouter>
       <Routes>
         <Route index element={<LandingPage />} />
+        <Route path="carescope" element={<CarescopeLandingPage />} />
+        <Route path="carescope/id" element={<CarescopeIdPage />} />
         <Route path="what-we-solve" element={<Navigate to="/#modules" replace />} />
         <Route path="modules/:slug" element={<ModuleStoryPage />} />
         <Route path="regulatory" element={<RegulatoryPage />} />
