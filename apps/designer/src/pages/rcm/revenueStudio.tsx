@@ -1,11 +1,28 @@
 import { useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Filter01 } from "../../components/Filter01";
 import { filter01Match } from "../../filter01";
 import { accountById } from "../../crmAccounts";
 import type { Claim, ClaimWorkflow } from "../../rcm";
 import { WORKFLOW_LABEL, formatMoney } from "../../rcm";
 import { ClientAvatar, greetingName, shortDate } from "../crm/clientStudio";
+
+export function RevenueHeaderTabs({ items, label }: { items: { to: string; label: string }[]; label: string }) {
+  const { pathname, search } = useLocation();
+  const here = `${pathname}${search}`;
+  return (
+    <nav className="tab01" role="tablist" aria-label={label}>
+      {items.map((item) => {
+        const on = item.to.includes("?") ? here === item.to : pathname === item.to;
+        return (
+          <Link key={item.to} to={item.to} role="tab" aria-selected={on} className={on ? "is-on" : undefined}>
+            {item.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
 
 export const CLAIM_FILTERS = [
   { id: "open", label: "Open" },
