@@ -35,6 +35,7 @@ import { WorkflowNode as WfNodeView, type WfFlowNode } from "../components/Workf
 import { RoutedEdge, WorkflowRoutesContext } from "../components/RoutedEdge";
 import { autoArrange, measureRoutes, rerouteMoved, routeWorkflow, type LayoutNode } from "../workflowLayout";
 import { ScreenUiCopy } from "../components/ScreenUiCopy";
+import { notifyWorkflowScreens, upgradeLogSampleScreen } from "../logSampleFields";
 import { SYSTEM_WORKFLOWS } from "../systemWorkflows";
 import { NodePalette } from "../components/NodePalette";
 import { WorkflowCli, type WorkflowCliReply } from "../components/WorkflowCli";
@@ -87,6 +88,7 @@ type WorkflowScreen = {
   fields: string;
   primaryAction: string;
   elementText?: Record<string, string>;
+  requiredFields?: string[];
 };
 
 type DesignerHistoryEntry = {
@@ -133,7 +135,11 @@ function cloneEdges(edges: Edge[]): Edge[] {
 }
 
 function cloneScreens(screens: WorkflowScreen[]): WorkflowScreen[] {
-  return screens.map((screen) => ({ ...screen, elementText: screen.elementText ? { ...screen.elementText } : undefined }));
+  return screens.map((screen) => ({
+    ...screen,
+    elementText: screen.elementText ? { ...screen.elementText } : undefined,
+    requiredFields: screen.requiredFields ? [...screen.requiredFields] : undefined,
+  }));
 }
 
 function defaultScreens(workflowName: string): WorkflowScreen[] {
@@ -162,7 +168,7 @@ function readScreens(workflowId: string, workflowName: string): WorkflowScreen[]
     const raw = localStorage.getItem(`carescope.workflowScreens.${workflowId}`);
     if (raw) {
       const parsed = JSON.parse(raw) as WorkflowScreen[];
-      if (Array.isArray(parsed) && parsed.length) return parsed;
+      if (Array.isArray(parsed) && parsed.length) return parsed.map((screen) => upgradeLogSampleScreen(screen));
     }
   } catch {
     // Fall back to useful starter screens.
@@ -289,6 +295,10 @@ export function DesignerPage({ builder = false }: { builder?: boolean }) {
     setScreens(screensForEditor);
     if (systemWorkflow && screensForEditor[0] && savedScreens[0]?.name !== "Screen UI configuration") {
       localStorage.setItem(`carescope.workflowScreens.${def.id}`, JSON.stringify(screensForEditor));
+      notifyWorkflowScreens();
+    } else if (screensForEditor.some((screen) => screen.requiredFields)) {
+      localStorage.setItem(`carescope.workflowScreens.${def.id}`, JSON.stringify(screensForEditor));
+      notifyWorkflowScreens();
     }
     setSelectedScreenId(screensForEditor[0]?.id ?? "");
     setSavedSnapshots(readSavedSnapshots(def.id));
@@ -356,6 +366,7 @@ export function DesignerPage({ builder = false }: { builder?: boolean }) {
     if (!workflow) return;
     setScreens(next);
     localStorage.setItem(`carescope.workflowScreens.${workflow.id}`, JSON.stringify(next));
+    notifyWorkflowScreens();
     recordHistory(nodes, edges, next, label, coalesce);
   };
 
@@ -372,7 +383,9 @@ export function DesignerPage({ builder = false }: { builder?: boolean }) {
             ? "screen fields"
             : field === "elementText"
               ? "screen element"
-              : "primary action";
+              : field === "requiredFields"
+                ? "mandatory fields"
+                : "primary action";
     persistScreens(
       screens.map((screen) => screen.id === selectedScreen.id ? { ...screen, ...patch } : screen),
       `Edited ${fieldLabel}`,
@@ -447,6 +460,7 @@ export function DesignerPage({ builder = false }: { builder?: boolean }) {
     if (!workflow) return;
     persistCanvas(nodes, edges);
     localStorage.setItem(`carescope.workflowScreens.${workflow.id}`, JSON.stringify(screens));
+    notifyWorkflowScreens();
     const snapshot: SavedWorkflowSnapshot = {
       id: crypto.randomUUID(),
       nodes: cloneNodes(nodes),
@@ -478,6 +492,7 @@ export function DesignerPage({ builder = false }: { builder?: boolean }) {
       const next = [snapshot, ...readSavedSnapshots(workflow.id)].slice(0, 10);
       localStorage.setItem(`carescope.workflowSaves.${workflow.id}`, JSON.stringify(next));
       localStorage.setItem(`carescope.workflowScreens.${workflow.id}`, JSON.stringify(screens));
+      notifyWorkflowScreens();
     };
     window.addEventListener("beforeunload", saveBeforeClose);
     return () => window.removeEventListener("beforeunload", saveBeforeClose);
@@ -493,6 +508,7 @@ export function DesignerPage({ builder = false }: { builder?: boolean }) {
     setEdges(restoredEdges);
     setScreens(restoredScreens);
     localStorage.setItem(`carescope.workflowScreens.${workflow.id}`, JSON.stringify(restoredScreens));
+    notifyWorkflowScreens();
     persistCanvas(restoredNodes, restoredEdges, restoreSave.triggers);
     setDesignerHistory({
       entries: [{ ...restoreSave, nodes: restoredNodes, edges: restoredEdges, screens: restoredScreens }],
@@ -516,6 +532,7 @@ export function DesignerPage({ builder = false }: { builder?: boolean }) {
     setEdges(restoredEdges);
     setScreens(restoredScreens);
     localStorage.setItem(`carescope.workflowScreens.${workflow.id}`, JSON.stringify(restoredScreens));
+    notifyWorkflowScreens();
     persistCanvas(restoredNodes, restoredEdges);
     setDesignerHistory((current) => ({ ...current, index }));
     setSelectedId((current) => restoredNodes.some((node) => node.id === current) ? current : null);
@@ -1101,6 +1118,7 @@ export function DesignerPage({ builder = false }: { builder?: boolean }) {
                 screen={selectedScreen}
                 screenIndex={Math.max(0, screens.findIndex((screen) => screen.id === selectedScreen.id))}
                 onEdit={(elementText) => updateScreen({ elementText })}
+                onRequiredChange={(requiredFields) => updateScreen({ requiredFields })}
               />
             </div>
           ) : <div className="empty-state"><h2>Add a screen</h2><p>Create the first user-facing screen for this workflow.</p></div>}

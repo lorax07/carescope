@@ -62,8 +62,12 @@ export function SampleDetailBody({
             <div>
               <dt>Client</dt>
               <dd>
-                <AccountLink name={sample.client} />
+                {sample.client.trim() ? <AccountLink name={sample.client} /> : "—"}
               </dd>
+            </div>
+            <div>
+              <dt>Client ID</dt>
+              <dd className="lims-mono">{sample.clientId?.trim() || "—"}</dd>
             </div>
             <div>
               <dt>Matrix</dt>
@@ -76,6 +80,26 @@ export function SampleDetailBody({
             <div>
               <dt>Priority</dt>
               <dd>{sample.priority}</dd>
+            </div>
+            <div>
+              <dt>Collected</dt>
+              <dd className="lims-mono">{sample.collected?.trim() ? sample.collected.replace("T", " ") : "—"}</dd>
+            </div>
+            <div>
+              <dt>Collector</dt>
+              <dd>{sample.collector?.trim() || "—"}</dd>
+            </div>
+            <div>
+              <dt>Container</dt>
+              <dd>{sample.container?.trim() || "—"}</dd>
+            </div>
+            <div>
+              <dt>Volume</dt>
+              <dd>{sample.volume?.trim() || "—"}</dd>
+            </div>
+            <div>
+              <dt>Notes</dt>
+              <dd>{sample.notes?.trim() || "—"}</dd>
             </div>
             <div>
               <dt>Stage</dt>

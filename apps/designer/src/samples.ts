@@ -27,6 +27,12 @@ export type SampleRecord = {
   instanceId: string;
   /** Set when the sample was logged into a batch. Null means it is reviewed alone. */
   batchId: string | null;
+  clientId?: string;
+  collected?: string;
+  collector?: string;
+  container?: string;
+  volume?: string;
+  notes?: string;
 };
 
 const STAGES = new Set<SampleStatus>(["received", "accessioning", "processing", "testing", "review", "released"]);
@@ -481,21 +487,35 @@ export type SampleLog = {
   priority: SampleRecord["priority"];
   site: string;
   labId?: string;
+  clientId?: string;
+  collected?: string;
+  collector?: string;
+  container?: string;
+  volume?: string;
+  notes?: string;
+  location?: string;
 };
 
 /** Logs a sample and assigns the next Sample ID for that account. */
 export function logSample(input: SampleLog): SampleRecord {
   const instanceId = currentInstanceId();
+  const { location, labId, ...fields } = input;
   const sample: SampleRecord = {
-    ...input,
+    ...fields,
     sampleId: nextSampleId(input.accountId),
     accessionId: nextAccessionId(),
     received: loggedAt(),
     status: "received",
     condition: "normal",
-    custody: "Intake",
+    custody: location?.trim() || "Intake",
     batchId: null,
-    labId: input.labId || labIdFromSite(input.site),
+    clientId: input.clientId?.trim() || "",
+    collected: input.collected?.trim() || "",
+    collector: input.collector?.trim() || "",
+    container: input.container?.trim() || "",
+    volume: input.volume?.trim() || "",
+    notes: input.notes?.trim() || "",
+    labId: labId || labIdFromSite(input.site),
     instanceId,
   };
   const next = [...samplesFor(instanceId), sample];
