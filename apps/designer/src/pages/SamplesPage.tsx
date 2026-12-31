@@ -229,7 +229,6 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
                 Electronic orders <span className="lims-count">{pendingOrders.length}</span>
               </h2>
             </div>
-            <p className="sample-work-hint">Awaiting receipt or logging in the lab</p>
             {pendingOrders.length === 0 ? (
               <p className="lims-empty">No electronic orders are waiting to be logged or received.</p>
             ) : (
@@ -256,7 +255,6 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
                 Key samples <span className="lims-count">{keySampleCount}</span>
               </h2>
             </div>
-            <p className="sample-work-hint">STAT and Rush, samples on hold, and samples that are overdue or at risk</p>
             <div className="sample-key-grid">
               {keySampleGroups.map((group) => (
                 <section key={group.id} className="sample-key-mini">
@@ -271,12 +269,10 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
                     <ul className="sample-key-list">
                       {group.rows.map((sample) => (
                         <li key={sample.accessionId}>
-                          <div className="sample-key-line">
-                            <SampleLink accessionId={sample.accessionId} />
-                            <span className={`lims-badge ${sample.priority === "STAT" ? "danger" : sample.priority === "Rush" ? "warn" : ""}`}>{sample.priority}</span>
-                          </div>
-                          <StageConditionCell status={sample.status} condition={sample.condition} stages={stages} />
-                          <SampleTatCell sample={sample} />
+                          <SampleLink accessionId={sample.accessionId} />
+                          <span className={`lims-badge ${sample.priority === "STAT" ? "danger" : sample.priority === "Rush" ? "warn" : ""}`}>{sample.priority}</span>
+                          <StageConditionCell status={sample.status} condition={sample.condition} stages={stages} compact />
+                          <SampleTatCell sample={sample} compact />
                         </li>
                       ))}
                     </ul>
