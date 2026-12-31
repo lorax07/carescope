@@ -4,7 +4,7 @@ import { SampleDetailBody } from "./SampleDetailPage";
 import { ModuleHeader } from "./ModuleHeader";
 import { SectionTabStrip, useSectionTabs } from "../sectionTabs";
 import { AccountLink } from "../components/AccountTable";
-import { ElectronicOrdersDialog } from "../components/ElectronicOrdersDialog";
+import { ElectronicOrdersDialog, pendingElectronicOrders } from "../components/ElectronicOrdersDialog";
 import { ReceiptFormDialog } from "../components/ReceiptFormDialog";
 import { SampleLocationDialog } from "../components/SampleLocationDialog";
 import { LOG_SAMPLE_TAB, LogSampleForm } from "../components/ReceiveSampleDialog";
@@ -81,6 +81,7 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
   const [receiptSample, setReceiptSample] = useState<SampleRecord | null>(null);
   const [locationSample, setLocationSample] = useState<SampleRecord | null>(null);
   const [receiveOpen, setReceiveOpen] = useState(false);
+  const [receiveOrderId, setReceiveOrderId] = useState<string | undefined>();
   const [statusFilters, setStatusFilters] = useState<QuickFilter[]>([]);
   const [conditionFilters, setConditionFilters] = useState<SampleCondition[]>([]);
   const [locationFilters, setLocationFilters] = useState<string[]>([]);
@@ -153,7 +154,10 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
   }
 
   function runButton(id: string) {
-    if (id === "receive") setReceiveOpen(true);
+    if (id === "receive") {
+      setReceiveOrderId(undefined);
+      setReceiveOpen(true);
+    }
     if (id === "logSample") sectionTabs.pin(LOG_SAMPLE_TAB);
     if (id === "createBatch") {
       setTestingOpen(true);
@@ -166,23 +170,13 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
   const open = samples.filter((sample) => sample.status !== "released").sort(
     (a, b) => priorityRank(a.priority, priorities) - priorityRank(b.priority, priorities)
   );
-  const workQueues = [
-    {
-      title: "Waiting to start",
-      hint: "Received and still at intake",
-      rows: open.filter((sample) => sample.status === "received" || sample.status === "accessioning"),
-    },
-    {
-      title: "STAT on the floor",
-      hint: "Highest priority still open",
-      rows: open.filter((sample) => sample.priority === "STAT"),
-    },
-    {
-      title: "Blocked",
-      hint: "On hold until the location issue or deviation clears",
-      rows: open.filter((sample) => isOnHold(sample)),
-    },
+  const pendingOrders = pendingElectronicOrders(samples);
+  const keySampleGroups = [
+    { id: "stat", title: "STAT", rows: open.filter((sample) => sample.priority === "STAT") },
+    { id: "rush", title: "Rush", rows: open.filter((sample) => sample.priority === "Rush") },
+    { id: "hold", title: "On hold", rows: open.filter((sample) => isOnHold(sample)) },
   ];
+  const keySampleCount = new Set(keySampleGroups.flatMap((group) => group.rows.map((sample) => sample.accessionId))).size;
   const quickFilters =
     view === "release"
       ? [{ id: "all" as QuickFilter, label: "Ready for Release" }, ...priorities.map((priority) => ({ id: `priority:${priority}` as QuickFilter, label: priority }))]
@@ -221,41 +215,89 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
       <div className="sample-log-main">
       {view === "home" ? (
         <div className="sample-work-grid">
-          {workQueues.map((queue) => (
-            <section key={queue.title} className="lims-panel">
-              <div className="lims-panel-head">
-                <h2>
-                  {queue.title} <span className="lims-count">{queue.rows.length}</span>
-                </h2>
-              </div>
-              <p className="sample-work-hint">{queue.hint}</p>
+          <section className="lims-panel">
+            <div className="lims-panel-head">
+              <h2>
+                Electronic orders <span className="lims-count">{pendingOrders.length}</span>
+              </h2>
+            </div>
+            <p className="sample-work-hint">Awaiting receipt or logging in the lab</p>
+            {pendingOrders.length === 0 ? (
+              <p className="lims-empty">No electronic orders are waiting to be logged or received.</p>
+            ) : (
               <ul className="lims-list">
-                {queue.rows.map((sample) => (
-                  <li key={sample.accessionId}>
-                    <input
-                      type="checkbox"
-                      className="lims-row-check"
-                      aria-label={`Select ${sample.accessionId}`}
-                      checked={checked.has(sample.accessionId)}
-                      onChange={() => toggleChecked(sample.accessionId)}
-                    />
+                {pendingOrders.map((order) => (
+                  <li key={order.orderId}>
                     <div>
                       <b>
-                        <button type="button" className="instrument-link" onClick={() => setOpenSample(sample)}>
-                          {sample.accessionId}
+                        <button
+                          type="button"
+                          className="instrument-link"
+                          onClick={() => {
+                            setReceiveOrderId(order.orderId);
+                            setReceiveOpen(true);
+                          }}
+                        >
+                          {order.orderId}
                         </button>
                       </b>
                       <small>
-                        <AccountLink name={sample.client} dialog /> · {sample.tests}
+                        <AccountLink name={order.client} dialog /> · {order.tests}
                       </small>
                     </div>
-                    {resultButton(sample)}
-                    <span className="lims-badge">{sample.site}</span>
+                    <span className={`lims-badge ${order.priority === "STAT" ? "danger" : order.priority === "Rush" ? "warn" : ""}`}>{order.priority}</span>
                   </li>
                 ))}
               </ul>
-            </section>
-          ))}
+            )}
+          </section>
+          <section className="lims-panel sample-key-card">
+            <div className="lims-panel-head">
+              <h2>
+                Key samples <span className="lims-count">{keySampleCount}</span>
+              </h2>
+            </div>
+            <p className="sample-work-hint">STAT, Rush, and samples on hold</p>
+            <div className="sample-key-grid">
+              {keySampleGroups.map((group) => (
+                <section key={group.id} className="sample-key-mini">
+                  <div className="sample-key-mini-head">
+                    <h3>
+                      {group.title} <span className="lims-count">{group.rows.length}</span>
+                    </h3>
+                  </div>
+                  {group.rows.length === 0 ? (
+                    <p className="lims-empty">None</p>
+                  ) : (
+                    <ul className="lims-list">
+                      {group.rows.map((sample) => (
+                        <li key={sample.accessionId}>
+                          <input
+                            type="checkbox"
+                            className="lims-row-check"
+                            aria-label={`Select ${sample.accessionId}`}
+                            checked={checked.has(sample.accessionId)}
+                            onChange={() => toggleChecked(sample.accessionId)}
+                          />
+                          <div>
+                            <b>
+                              <button type="button" className="instrument-link" onClick={() => setOpenSample(sample)}>
+                                {sample.accessionId}
+                              </button>
+                            </b>
+                            <small>
+                              <AccountLink name={sample.client} dialog /> · {sample.tests}
+                            </small>
+                          </div>
+                          {resultButton(sample)}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              ))}
+            </div>
+          </section>
         </div>
       ) : null}
 
@@ -479,9 +521,14 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
 
       {receiveOpen ? (
         <ElectronicOrdersDialog
-          onClose={() => setReceiveOpen(false)}
+          initialOrderId={receiveOrderId}
+          onClose={() => {
+            setReceiveOpen(false);
+            setReceiveOrderId(undefined);
+          }}
           onReceived={(received) => {
             setReceiveOpen(false);
+            setReceiveOrderId(undefined);
             setOpenSample(received.at(-1) ?? null);
           }}
         />
