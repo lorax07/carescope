@@ -18,9 +18,9 @@ function MenuChevron() {
 
 export function CarescopeWordmark({ to = "/carescope" }: { to?: string }) {
   return (
-    <Link to={to} className="cs-wordmark" aria-label="CareScope home">
+    <Link to={to} className="cs-wordmark" aria-label="Carescope home">
       <img src="/carescope-mark.png" width={86} height={97} alt="" />
-      <span>CareScope</span>
+      <span>Carescope</span>
     </Link>
   );
 }
@@ -64,7 +64,7 @@ export function CarescopeHeader() {
           aria-controls="cs-primary-nav"
           onClick={() => setMenuOpen((current) => !current)}
         >
-          Menu
+          {menuOpen ? "Close" : "Menu"}
         </button>
         <nav
           id="cs-primary-nav"
@@ -87,10 +87,12 @@ export function CarescopeHeader() {
             {open ? (
               <div className="cs-product-menu" id={productsMenuId} role="menu">
                 <Link role="menuitem" to="/carescope/id">
-                  CareScope ID
+                  <strong>Carescope ID</strong>
+                  <span>Patient-controlled healthcare identity</span>
                 </Link>
                 <Link role="menuitem" to="/">
-                  Sequence
+                  <strong>Sequence</strong>
+                  <span>Laboratory information management</span>
                 </Link>
               </div>
             ) : null}
@@ -109,8 +111,15 @@ export function CarescopeHeader() {
 export function CarescopeFooter() {
   return (
     <footer className="cs-footer">
-      <CarescopeWordmark />
-      <p>Building Better Healthcare for Everyone.</p>
+      <div className="cs-footer-inner">
+        <CarescopeWordmark />
+        <p>Building Better Healthcare for Everyone.</p>
+        <nav aria-label="Footer">
+          <Link to="/carescope/id">Carescope ID</Link>
+          <Link to="/">Sequence</Link>
+          <a href="mailto:hello@carescope.com">hello@carescope.com</a>
+        </nav>
+      </div>
     </footer>
   );
 }

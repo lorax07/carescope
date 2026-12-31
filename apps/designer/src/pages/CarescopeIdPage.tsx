@@ -18,7 +18,7 @@ const STEPS = [
 ];
 
 export function CarescopeIdPage() {
-  useCarescopeTitle("CareScope ID");
+  useCarescopeTitle("Carescope ID");
   useHashScroll();
 
   return (
@@ -27,12 +27,8 @@ export function CarescopeIdPage() {
 
       <section className="cs-id-hero" aria-labelledby="cs-id-heading">
         <div className="cs-id-copy">
-          <p className="cs-kicker">CareScope ID</p>
-          <h1 id="cs-id-heading">
-            Your healthcare identity.
-            <br />
-            Wherever you go.
-          </h1>
+          <p className="cs-kicker">Carescope ID</p>
+          <h1 id="cs-id-heading">Your healthcare identity. Wherever you go.</h1>
           <p>
             A patient-controlled healthcare identity that helps you identify yourself and authorize the sharing of
             specific information.
@@ -47,23 +43,17 @@ export function CarescopeIdPage() {
               See how it works
             </a>
             <Link to="/carescope" className="cs-text-link">
-              Back to CareScope
+              Back to Carescope
             </Link>
           </div>
         </div>
-        <div className="cs-identity cs-identity-large" aria-hidden="true">
-          <div className="cs-identity-card">
-            <img src="/carescope-mark.png" alt="" />
-            <div>
-              <strong>CareScope ID</strong>
-              <span>Your healthcare identity</span>
-            </div>
-          </div>
-          <p>Wherever you go.</p>
+        <div className="cs-id-visual">
+          <img src="/carescope/id-product.jpg" alt="A phone showing Identity Verified beside a purple Carescope card" />
         </div>
       </section>
 
       <section className="cs-id-steps" id="how-it-works" aria-labelledby="cs-id-steps-heading">
+        <p className="cs-kicker">How it works</p>
         <h2 id="cs-id-steps-heading">You decide what is shared.</h2>
         <ol>
           {STEPS.map((step, index) => (
@@ -77,11 +67,13 @@ export function CarescopeIdPage() {
       </section>
 
       <section className="cs-cta" id="contact" aria-labelledby="cs-id-contact-heading">
-        <h2 id="cs-id-contact-heading">Bring CareScope ID to your organization.</h2>
-        <p>Healthcare organizations and laboratories can connect with us to talk about patient identity and authorized sharing.</p>
-        <a href="mailto:hello@carescope.com" className="cs-btn cs-btn-light">
-          Get in touch
-        </a>
+        <div className="cs-cta-inner">
+          <h2 id="cs-id-contact-heading">Bring Carescope ID to your organization.</h2>
+          <p>Healthcare organizations and laboratories can connect with us to talk about patient identity and authorized sharing.</p>
+          <a href="mailto:hello@carescope.com" className="cs-btn cs-btn-light">
+            Get in touch
+          </a>
+        </div>
       </section>
 
       <CarescopeFooter />
