@@ -31,6 +31,7 @@ export type ScreenUiModel = {
   fields: string;
   primaryAction: string;
   elementText?: Record<string, string>;
+  requiredFields?: string[];
 };
 
 const EDITABLE = "button, a, h1, h2, h3, th, label, summary, [role='button'], input, textarea, select";
@@ -105,6 +106,7 @@ function applyElementText(element: HTMLElement, value: string) {
 
 function TaskScreenCopy({ screen }: { screen: ScreenUiModel }) {
   const fields = screen.fields.split("\n").filter(Boolean);
+  const required = new Set(screen.requiredFields ?? []);
   return (
     <div className="workflow-screen-task-copy">
       <p className="lims-eyebrow">{screen.name}</p>
@@ -113,7 +115,7 @@ function TaskScreenCopy({ screen }: { screen: ScreenUiModel }) {
       <div className="workflow-screen-task-fields">
         {fields.map((field) => (
           <label key={field}>
-            {field}
+            {field}{required.has(field) ? " *" : ""}
             <input readOnly placeholder={`Enter ${field.toLowerCase()}`} />
           </label>
         ))}
@@ -131,11 +133,13 @@ export function ScreenUiCopy({
   screen,
   screenIndex,
   onEdit,
+  onRequiredChange,
 }: {
   workflow: WorkflowDefinition | null;
   screen: ScreenUiModel;
   screenIndex: number;
   onEdit: (elementText: Record<string, string>) => void;
+  onRequiredChange: (requiredFields: string[]) => void;
 }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const [selectedKey, setSelectedKey] = useState("");
@@ -143,6 +147,13 @@ export function ScreenUiCopy({
   const [draft, setDraft] = useState("");
   const system = systemWorkflowFor(workflow);
   const showLive = screenIndex === 0 && Boolean(system);
+  const fields = screen.fields.split("\n").map((field) => field.trim()).filter(Boolean);
+  const required = new Set(screen.requiredFields ?? []);
+
+  function toggleRequired(field: string) {
+    const next = required.has(field) ? [...required].filter((item) => item !== field) : [...required, field];
+    onRequiredChange(fields.filter((label) => next.includes(label)));
+  }
 
   useEffect(() => {
     setSelectedKey("");
@@ -208,6 +219,27 @@ export function ScreenUiCopy({
           <p>Click an element on the screen to edit it.</p>
         )}
       </div>
+      {fields.length ? (
+        <div className="workflow-screen-required-fields">
+          <p className="lims-eyebrow">Field requirements</p>
+          <p>Mark a field mandatory to require it before this screen can continue. Log sample uses these settings when the sample is logged.</p>
+          <ul>
+            {fields.map((field) => (
+              <li key={field}>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={required.has(field)}
+                    onChange={() => toggleRequired(field)}
+                  />
+                  {field}
+                  <span>{required.has(field) ? "Mandatory" : "Optional"}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       <div
         ref={stageRef}
         className="workflow-screen-copy-stage"

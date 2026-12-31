@@ -11,6 +11,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ModuleHeader } from "./ModuleHeader";
 import { workflowService } from "../platform";
 import { SYSTEM_WORKFLOWS, systemWorkflowTree, type SystemWorkflowDefinition } from "../systemWorkflows";
+import { defaultRequiredFieldsForScreen, notifyWorkflowScreens } from "../logSampleFields";
 
 function SystemModuleCard({
   group,
@@ -286,11 +287,26 @@ export function LibraryPage() {
       entityTypes: systemWorkflow.module === "Sequence Operations" ? ["sample", "test", "result", "instrument_run"] : [],
       tags: [systemWorkflow.module, systemWorkflow.submodule, "system-workflow", systemWorkflow.id],
     }) ?? created;
-    const screens = systemWorkflow.stages.map((stage) => ({
-      id: `${systemWorkflow.id}-${stage.id}`,
-      ...stage.screen,
-    }));
+    let previous: Array<{ id: string; elementText?: Record<string, string>; requiredFields?: string[] }> = [];
+    try {
+      const raw = localStorage.getItem(`carescope.workflowScreens.${updated.id}`);
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(parsed)) previous = parsed;
+    } catch {
+      previous = [];
+    }
+    const screens = systemWorkflow.stages.map((stage) => {
+      const id = `${systemWorkflow.id}-${stage.id}`;
+      const saved = previous.find((screen) => screen.id === id);
+      return {
+        id,
+        ...stage.screen,
+        elementText: saved?.elementText,
+        requiredFields: saved?.requiredFields ?? defaultRequiredFieldsForScreen({ id, name: stage.screen.name, title: stage.screen.title }),
+      };
+    });
     localStorage.setItem(`carescope.workflowScreens.${updated.id}`, JSON.stringify(screens));
+    notifyWorkflowScreens();
     setTick((value) => value + 1);
     return updated;
   };
