@@ -3,7 +3,7 @@ import { formatMoney, postRemittance, rcmCanWrite, useRcm } from "../../rcm";
 import { ClientAvatar, shortDate } from "../crm/clientStudio";
 import { ModuleHeader } from "../ModuleHeader";
 import { RcmEmpty, RcmShell } from "./RcmShell";
-import { RevenueAssist } from "./revenueStudio";
+import { RevenueAssist, RevenueHeaderTabs } from "./revenueStudio";
 
 export function RcmPaymentsPage() {
   const { overlay, metrics, actor } = useRcm();
@@ -13,14 +13,23 @@ export function RcmPaymentsPage() {
 
   return (
     <RcmShell studio title="Cash" lede="Remittances and the append-only payment log.">
-      <ModuleHeader name="payments" title="Cash" subtitle="Remittances and the append-only payment log." />
+      <ModuleHeader
+        name="payments"
+        title="Cash"
+        subtitle="Remittances and the append-only payment log."
+        sheet={
+          <RevenueHeaderTabs
+            label="Cash"
+            items={[
+              { to: "/app/billing/denials", label: "Denials" },
+              { to: "/app/billing/ar", label: "Receivables" },
+              { to: "/app/billing/queues?queue=unposted", label: "Unposted" },
+            ]}
+          />
+        }
+      />
       <div className="client-home">
         <div className="client-home-main">
-          <div className="client-board-links">
-            <Link to="/app/billing/denials">Denials</Link>
-            <Link to="/app/billing/ar">Receivables</Link>
-            <Link to="/app/billing/queues?queue=unposted">Unposted</Link>
-          </div>
           <div className="client-kpis">
             <div className="client-kpi">
               <header>

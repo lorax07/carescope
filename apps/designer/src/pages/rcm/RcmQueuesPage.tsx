@@ -6,7 +6,7 @@ import { captureAccession } from "../../revenueCycle";
 import { QUEUE_META, formatMoney, postRemittance, rcmCanWrite, useRcm, type QueueId } from "../../rcm";
 import { ModuleHeader } from "../ModuleHeader";
 import { RcmEmpty, RcmShell } from "./RcmShell";
-import { RevenueAssist } from "./revenueStudio";
+import { RevenueAssist, RevenueHeaderTabs } from "./revenueStudio";
 
 const SHORT: Record<QueueId, string> = {
   review: "Review",
@@ -43,14 +43,23 @@ export function RcmQueuesPage() {
 
   return (
     <RcmShell studio title="Exceptions" lede="Each row is one reason money is stuck.">
-      <ModuleHeader name="queues" title="Exceptions" subtitle="Each row is one reason money is stuck." />
+      <ModuleHeader
+        name="queues"
+        title="Exceptions"
+        subtitle="Each row is one reason money is stuck."
+        sheet={
+          <RevenueHeaderTabs
+            label="Exceptions"
+            items={[
+              { to: "/app/billing/capture", label: "Charge capture" },
+              { to: "/app/billing/denials", label: "Denials" },
+              { to: "/app/billing/ar", label: "Receivables" },
+            ]}
+          />
+        }
+      />
       <div className="client-home">
         <div className="client-home-main">
-          <div className="client-board-links">
-            <Link to="/app/billing/capture">Charge capture</Link>
-            <Link to="/app/billing/denials">Denials</Link>
-            <Link to="/app/billing/ar">Receivables</Link>
-          </div>
           <div className="client-kpis">
             <button type="button" className="client-kpi" onClick={() => setParams({}, { replace: true })}>
               <header>
