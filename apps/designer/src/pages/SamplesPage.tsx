@@ -272,7 +272,7 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
                           <SampleLink accessionId={sample.accessionId} />
                           <span className={`lims-badge ${sample.priority === "STAT" ? "danger" : sample.priority === "Rush" ? "warn" : ""}`}>{sample.priority}</span>
                           <StageConditionCell status={sample.status} condition={sample.condition} stages={stages} compact />
-                          <SampleTatCell sample={sample} compact />
+                          <SampleTatCell sample={sample} />
                         </li>
                       ))}
                     </ul>
