@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { logSample, SAMPLE_ACCOUNT, useSamples, type SampleRecord } from "../samples";
 
-type ElectronicOrder = {
+export type ElectronicOrder = {
   orderId: string;
   client: string;
   submitted: string;
@@ -11,7 +11,7 @@ type ElectronicOrder = {
   requestedSite: string;
 };
 
-const ELECTRONIC_ORDERS: ElectronicOrder[] = [
+export const ELECTRONIC_ORDERS: ElectronicOrder[] = [
   { orderId: "ORD-44128", client: "Aether Pharma", submitted: "2026-09-30 16:42", matrix: "Finished product", tests: "HPLC Assay, Appearance", priority: "STAT", requestedSite: "North Lab" },
   { orderId: "ORD-44131", client: "Helix Biologics", submitted: "2026-09-30 17:18", matrix: "Cell culture supernatant", tests: "Potency ELISA, Bioburden", priority: "Rush", requestedSite: "North Lab" },
   { orderId: "ORD-44134", client: "Vertex Materials", submitted: "2026-10-01 07:06", matrix: "Polymer resin", tests: "Identity FTIR", priority: "Routine", requestedSite: "East Lab" },
@@ -20,17 +20,23 @@ const ELECTRONIC_ORDERS: ElectronicOrder[] = [
 
 const STEPS = ["Electronic orders", "Receipt details", "Confirm"] as const;
 
+export function pendingElectronicOrders(samples: SampleRecord[]): ElectronicOrder[] {
+  return ELECTRONIC_ORDERS.filter((order) => !samples.some((sample) => sample.orderId === order.orderId));
+}
+
 export function ElectronicOrdersDialog({
   onClose,
   onReceived,
+  initialOrderId,
 }: {
   onClose: () => void;
   onReceived: (samples: SampleRecord[]) => void;
+  initialOrderId?: string;
 }) {
   const samples = useSamples();
-  const available = ELECTRONIC_ORDERS.filter((order) => !samples.some((sample) => sample.orderId === order.orderId));
+  const available = pendingElectronicOrders(samples);
   const [step, setStep] = useState(0);
-  const [selected, setSelected] = useState<string[]>([]);
+  const [selected, setSelected] = useState<string[]>(() => (initialOrderId ? [initialOrderId] : []));
   const [site, setSite] = useState("North Lab");
   const [condition, setCondition] = useState("Acceptable — no visible damage");
   const [temperature, setTemperature] = useState("Ambient");
