@@ -5,8 +5,9 @@ import { buttonFormat1 } from "./buttonFormat1";
 export type PinnedTab = {
   id: string;
   title: string;
-  kind: "sample" | "sample-log" | "instrument" | "instrument-catalog" | "instrument-connection" | "run" | "testing" | "migration-run" | "report-design" | "account";
+  kind: "sample" | "sample-log" | "instrument" | "instrument-catalog" | "instrument-connection" | "run" | "testing" | "migration-run" | "report-design" | "account" | "contact" | "claim" | "quality" | "order";
   recordId: string;
+  accountId?: string;
 };
 
 export type WorkspacePresentation = "tab" | "screen";
@@ -78,7 +79,7 @@ export function SectionTabsProvider({ children }: { children: ReactNode }) {
       leaveRequest,
       pin(tab) {
         requestLeave(() => {
-          const id = `${tab.kind}:${tab.recordId}`;
+          const id = tab.kind === "contact" ? `contact:${tab.accountId ?? ""}:${tab.recordId}` : `${tab.kind}:${tab.recordId}`;
           setBySection((current) => {
             const list = current[section] ?? [];
             if (list.some((item) => item.id === id)) return current;

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ClaimLink } from "../../recordLinks";
 import { Filter01 } from "../../components/Filter01";
 import { filter01Match } from "../../filter01";
 import { accountById } from "../../crmAccounts";
@@ -115,13 +116,13 @@ export function RevenueClaimTable({
                 return (
                   <tr key={row.id}>
                     <td>
-                      <Link to={`/app/billing/claims/${encodeURIComponent(row.id)}`}>
+                      <ClaimLink claimId={row.id}>
                         <ClientAvatar name={person} size={36} />
                         <span>
                           <b>{person}</b>
                           <small>{row.accountName}</small>
                         </span>
-                      </Link>
+                      </ClaimLink>
                     </td>
                     <td>
                       <b>{row.id}</b>

@@ -4,6 +4,7 @@ import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-r
 import { Filter01 } from "../../components/Filter01";
 import { filter01Match } from "../../filter01";
 import { findInstrument } from "../../instruments";
+import { QualityLink } from "../../recordLinks";
 import { pinState, verifyReviewerPin } from "../../reviewerPin";
 import { RevenueChart, StudioLink, greetingName, paymentBars } from "../crm/clientStudio";
 import {
@@ -399,10 +400,10 @@ function QualityList({ section }: { section: string }) {
                   {visible.map((row) => (
                     <tr key={row.id}>
                       <td>
-                        <Link to={row.href}>
+                        <QualityLink href={row.href}>
                           <b>{row.id}</b>
                           <small>{row.title}{row.sample ? " · Sample data" : ""}</small>
-                        </Link>
+                        </QualityLink>
                       </td>
                       <td>{row.owner}</td>
                       <td>{row.next}</td>
@@ -549,7 +550,7 @@ function Related({ items }: { items: { href: string; label: string }[] }) {
   return (
     <p>
       {items.map((item) => (
-        <Link key={item.href + item.label} to={item.href} style={{ marginRight: 12 }}>{item.label}</Link>
+        <QualityLink key={item.href + item.label} href={item.href}>{item.label}</QualityLink>
       ))}
     </p>
   );
@@ -840,8 +841,8 @@ function AuditDetail({ id }: { id: string }) {
       <p>Criteria: {record.criteria}. Auditor {record.auditor}. Scheduled {record.scheduledOn}.</p>
       {findings.map((item) => (
         <p key={item.id}>
-          <Link to={`/app/quality/audits/${record.id}`}>{item.id}</Link> {item.title} · {item.risk} · {item.status}. {item.evidence}
-          {item.capaId ? <> · <Link to={`/app/quality/capa/${item.capaId}`}>{item.capaId}</Link></> : null}
+          <QualityLink href={`/app/quality/audits/${record.id}`}>{item.id}</QualityLink> {item.title} · {item.risk} · {item.status}. {item.evidence}
+          {item.capaId ? <> · <QualityLink href={`/app/quality/capa/${item.capaId}`}>{item.capaId}</QualityLink></> : null}
         </p>
       ))}
       {record.status === "planned" ? <PinForm actor={actor} recordId={record.id} meaning="review" label="Start audit" onSubmit={() => startAudit(record.id, actor)} /> : null}
@@ -1148,7 +1149,7 @@ export function ComplianceOverview() {
               <tbody>
                 {rowsFor("events", system, actor).filter((row) => row.open).concat(rowsFor("capa", system, actor).filter((row) => row.open)).slice(0, 8).map((row) => (
                   <tr key={row.id}>
-                    <td><Link to={row.href}><b>{row.id}</b><small>{row.title}{row.sample ? " · Sample data" : ""}</small></Link></td>
+                    <td><QualityLink href={row.href}><b>{row.id}</b><small>{row.title}{row.sample ? " · Sample data" : ""}</small></QualityLink></td>
                     <td>{row.next}</td>
                     <td><em className={`client-status is-${tone(row.status)}`}>{row.status}</em></td>
                   </tr>
@@ -1178,11 +1179,7 @@ export function ComplianceOverview() {
   );
 }
 
-export function ComplianceSection() {
-  const { section = "", id = "" } = useParams();
-  const recordId = decodeURIComponent(id);
-  if (section === "metrics") return <MetricsPage />;
-  if (section === "admin") return <AdminPage />;
+export function QualityRecordScreen({ section, recordId }: { section: string; recordId: string }) {
   if (recordId && (section === "events" || section === "deviations")) return <DeviationDetail id={recordId} />;
   if (recordId && section === "capa") return <CapaDetail id={recordId} />;
   if (recordId && section === "documents") return <DocumentDetail id={recordId} />;
@@ -1193,6 +1190,15 @@ export function ComplianceSection() {
   if (recordId && section === "equipment") return <EquipmentDetail id={recordId} />;
   if (recordId && section === "suppliers") return <SupplierDetail id={recordId} />;
   if (recordId && section === "complaints") return <ComplaintDetail id={recordId} />;
+  return <Shell title="Compliance"><p className="client-empty">That compliance record was not found.</p></Shell>;
+}
+
+export function ComplianceSection() {
+  const { section = "", id = "" } = useParams();
+  const recordId = decodeURIComponent(id);
+  if (section === "metrics") return <MetricsPage />;
+  if (section === "admin") return <AdminPage />;
+  if (recordId) return <QualityRecordScreen section={section} recordId={recordId} />;
   if (!TITLES[section]) return <Shell title="Compliance"><p className="client-empty">That compliance area was not found.</p></Shell>;
   return <QualityList section={section} />;
 }

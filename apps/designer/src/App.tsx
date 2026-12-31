@@ -16,7 +16,9 @@ import { MigrationRun } from "./pages/migration/MigrationEngine";
 import { ReportDesignScreen } from "./pages/reports/ReportDesignScreen";
 import { SampleDetailBody } from "./pages/SampleDetailPage";
 import { CrmClientAccountScreen } from "./pages/crm/CrmClientDetailPage";
-import { ClientAccountDialogProvider } from "./components/ClientAccountDialog";
+import { RcmClaimDetailPage } from "./pages/rcm/RcmClaimDetailPage";
+import { QualityRecordScreen } from "./pages/quality/complianceWorkspace";
+import { OrderSideScreen } from "./pages/OrderSideScreen";
 import { findSample, getSamples } from "./samples";
 import { SectionTabStrip, SectionTabsProvider, sectionFromPath, useSectionTabs, type PinnedTab } from "./sectionTabs";
 import { CLIENT_CHAPTERS, COMPLIANCE_CHAPTERS, CONNECT_CHAPTERS, MIGRATION_CHAPTERS, REPORT_CHAPTERS, REVENUE_CHAPTERS, WORKFLOW_CHAPTERS, chapterForPath, type ModuleChapter } from "./pages/moduleChapters";
@@ -383,6 +385,23 @@ function PinnedScreen({ tab }: { tab: PinnedTab }) {
       </div>
     );
   }
+  if (tab.kind === "contact") {
+    return (
+      <div className="lims-page">
+        <CrmClientAccountScreen accountId={tab.accountId ?? ""} contactId={tab.recordId} embedded />
+      </div>
+    );
+  }
+  if (tab.kind === "claim") {
+    return <RcmClaimDetailPage claimId={tab.recordId} embedded />;
+  }
+  if (tab.kind === "quality") {
+    const [section = "", recordId = ""] = tab.recordId.split("/");
+    return <QualityRecordScreen section={section} recordId={recordId} />;
+  }
+  if (tab.kind === "order") {
+    return <OrderSideScreen orderId={tab.recordId} />;
+  }
   const instrument = findInstrument(tab.recordId);
   if (!instrument) return null;
   return (
@@ -398,9 +417,7 @@ function PinnedScreen({ tab }: { tab: PinnedTab }) {
 export function AppShell() {
   return (
     <SectionTabsProvider>
-      <ClientAccountDialogProvider>
-        <AppFrame />
-      </ClientAccountDialogProvider>
+      <AppFrame />
     </SectionTabsProvider>
   );
 }
@@ -810,11 +827,11 @@ function AppFrame() {
               <Outlet />
             </div>
           )}
-          {sectionTabs.presentation === "tab" && !location.pathname.startsWith("/app/connect/instruments") && !location.pathname.startsWith("/app/migration")
+          {sectionTabs.presentation === "tab"
             ? sectionTabs.tabs
             .filter((tab) => tab.id === sectionTabs.activeId && tab.kind !== "sample-log")
             .map((tab) => (
-              <div key={tab.id} className="lims-screen-dock-wrap sidetab01">
+              <div key={tab.id} className="lims-screen-dock-wrap sidetab01 sideview01">
                 <div
                   className="lims-screen-resizer"
                   role="separator"
@@ -859,11 +876,11 @@ function AppFrame() {
                 >
                   <span />
                 </div>
-                <aside className="lims-screen-dock sidetab01" aria-label={tab.title}>
+                <aside className="lims-screen-dock sidetab01 sideview01" aria-label={tab.title}>
                   <div className="lims-screen-dock-head">
                     <strong>{tab.title}</strong>
-                    <button type="button" className="btn" onClick={() => sectionTabs.showSection()}>
-                      Main screen
+                    <button type="button" className="sidetab01-close" aria-label={`Close ${tab.title}`} onClick={() => sectionTabs.close(tab.id)}>
+                      ×
                     </button>
                   </div>
                   <PinnedScreen tab={tab} />

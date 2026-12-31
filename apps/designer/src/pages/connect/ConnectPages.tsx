@@ -1048,7 +1048,10 @@ function InstrumentsView() {
                   <button
                     type="button"
                     className="connect-record-link"
-                    onClick={() => sectionTabs.pin({ kind: "instrument-connection", recordId: item.connectionId!, title: item.name })}
+                    onClick={() => {
+                      sectionTabs.setPresentation("tab");
+                      sectionTabs.pin({ kind: "instrument-connection", recordId: item.connectionId!, title: item.name });
+                    }}
                   >
                     {item.name}
                   </button>
@@ -1227,6 +1230,7 @@ export function InstrumentCatalogScreen() {
     const itemLab = labId || labIdFromSite(site);
     const connected = state.instruments.some((row) => row.catalogId === item.id && row.labId === itemLab);
     if (!connected) startInstrumentIntegration(item.id, site, itemLab);
+    sectionTabs.setPresentation("tab");
     sectionTabs.pin({ kind: "instrument-connection", recordId: `conn-${item.id}`, title: item.name });
   }
 

@@ -24,8 +24,8 @@ import {
 import { useWorkflowStages, type WorkflowStage } from "../workflowStages";
 import { nextChartZoom } from "./crm/clientStudio";
 import { ModuleHeader } from "./ModuleHeader";
-import { SampleDetailBody } from "./SampleDetailPage";
-import { SectionTabStrip, useSectionTabs } from "../sectionTabs";
+import { useOpenRecord } from "../recordLinks";
+import { SectionTabStrip } from "../sectionTabs";
 
 const CONDITION_OPTIONS = Object.entries(CONDITION_LABEL) as [SampleCondition, string][];
 
@@ -95,7 +95,7 @@ export function OpsOverviewPage() {
   const { visible: visibleColumns, moveColumn } = useProfileColumns(columns);
   const samples = useSamples();
   const stages = useWorkflowStages();
-  const sectionTabs = useSectionTabs();
+  const openRecord = useOpenRecord();
   const title = menu.find((item) => item.view === "overview")?.label || "Lab Operations";
   const [statusFilters, setStatusFilters] = useState<QuickFilter[]>([]);
   const [conditionFilters, setConditionFilters] = useState<SampleCondition[]>([]);
@@ -105,7 +105,7 @@ export function OpsOverviewPage() {
   const [query, setQuery] = useState("");
   const [checked, setChecked] = useState<Set<string>>(() => new Set());
   const [pick, setPick] = useState<ChartPick>({});
-  const [openSample, setOpenSample] = useState<SampleRecord | null>(null);
+  const openSample = (sample: SampleRecord) => openRecord({ kind: "sample", recordId: sample.accessionId, title: sample.accessionId });
   const [receiptSample, setReceiptSample] = useState<SampleRecord | null>(null);
   const [locationSample, setLocationSample] = useState<SampleRecord | null>(null);
   const [resultSample, setResultSample] = useState<SampleRecord | null>(null);
@@ -288,7 +288,7 @@ export function OpsOverviewPage() {
                         </td>
                         {visibleColumns.map((column) => (
                           <td key={column.id} className={sampleColumnClass(column.id)}>
-                            {sampleTableCell(sample, column.id, sample.status, setOpenSample, setReceiptSample, "home", stages)}
+                            {sampleTableCell(sample, column.id, sample.status, setReceiptSample, "home", stages)}
                           </td>
                         ))}
                         <td>
@@ -303,7 +303,7 @@ export function OpsOverviewPage() {
                         <td>
                           <SampleRowMenu
                             sample={sample}
-                            onOpen={setOpenSample}
+                            onOpen={openSample}
                             onReceipt={setReceiptSample}
                             onLocation={setLocationSample}
                             onResults={setResultSample}
@@ -318,29 +318,6 @@ export function OpsOverviewPage() {
           </section>
           {receiptSample ? <ReceiptFormDialog sample={receiptSample} onClose={() => setReceiptSample(null)} /> : null}
           {locationSample ? <SampleLocationDialog sample={locationSample} onClose={() => setLocationSample(null)} /> : null}
-          {openSample ? (
-            <div className="lims-modal-backdrop" role="presentation" onClick={() => setOpenSample(null)}>
-              <div className="lims-modal lims-modal-wide" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
-                <div className="lims-dialog-bar">
-                  <h2>Sample Details</h2>
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={() => {
-                      sectionTabs.pin({ kind: "sample", recordId: openSample.accessionId, title: openSample.accessionId });
-                      setOpenSample(null);
-                    }}
-                  >
-                    Tab screen
-                  </button>
-                  <button type="button" className="btn" onClick={() => setOpenSample(null)}>
-                    Close
-                  </button>
-                </div>
-                <SampleDetailBody sample={openSample} showBack={false} showTitle={false} />
-              </div>
-            </div>
-          ) : null}
           {resultSample ? (
             <ResultWindow samples={[resultSample]} authorize={false} onAuthorize={() => setResultSample(null)} onClose={() => setResultSample(null)} />
           ) : null}

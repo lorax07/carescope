@@ -1,4 +1,5 @@
 import { AccountLink } from "./AccountTable";
+import { OrderLink, SampleLink } from "../recordLinks";
 import { StageConditionCell } from "./StageConditionCell";
 import { SampleTatCell } from "./SampleTatCell";
 import type { SampleColumnId } from "../labOperations";
@@ -31,22 +32,17 @@ export function sampleTableCell(
   sample: SampleRecord,
   id: SampleColumnId,
   status = sample.status,
-  onOpen?: (sample: SampleRecord) => void,
   onReceipt?: (sample: SampleRecord) => void,
   view: SampleTableView = "home",
   stages: WorkflowStage[] = [],
 ) {
   if (id === "accessionId") {
-    return (
-      <button type="button" className="lims-mono lims-linkish accession-link" onClick={() => onOpen?.(sample)}>
-        {sample.accessionId}
-      </button>
-    );
+    return <SampleLink accessionId={sample.accessionId} />;
   }
   if (id === "orderId") {
     return (
       <span className="order-id-cell">
-        <span className="lims-mono">{sample.orderId}</span>
+        <OrderLink orderId={sample.orderId} />
         <button
           type="button"
           className="receipt-folder"
@@ -67,7 +63,7 @@ export function sampleTableCell(
           : sample.received;
     return <span className="lims-mono muted">{time}</span>;
   }
-  if (id === "client") return <AccountLink name={sample.client} dialog />;
+  if (id === "client") return <AccountLink name={sample.client} />;
   if (id === "matrix") return sample.matrix;
   if (id === "tests") return sample.tests;
   if (id === "priority") {

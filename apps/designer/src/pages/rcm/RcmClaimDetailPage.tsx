@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { OrderLink, SampleLink } from "../../recordLinks";
 import { AccountLink } from "../../components/AccountTable";
 import { FINANCIAL_LABEL, WORKFLOW_LABEL, fileAppeal, formatMoney, rcmCanWrite, recordManualPayment, recordNote, useRcm } from "../../rcm";
 import {
@@ -14,9 +15,9 @@ import {
 } from "../../revenueCycle";
 import { ExceptionList, RcmEmpty, RcmShell } from "./RcmShell";
 
-export function RcmClaimDetailPage() {
-  const { claimId = "" } = useParams();
-  const id = decodeURIComponent(claimId);
+export function RcmClaimDetailPage({ claimId: pinnedId, embedded = false }: { claimId?: string; embedded?: boolean } = {}) {
+  const params = useParams();
+  const id = decodeURIComponent(pinnedId ?? params.claimId ?? "");
   const rcm = useRcm();
   const claim = rcm.claims.find((item) => item.id === id);
   const [note, setNote] = useState("");
@@ -41,10 +42,13 @@ export function RcmClaimDetailPage() {
     <RcmShell
       title={claim.id}
       lede={`${claim.accountName} · ${claim.accessionId} · ${claim.nextAction}`}
+      studio={embedded}
       actions={
-        <Link className="btn" to="/app/billing/claims">
-          All claims
-        </Link>
+        embedded ? null : (
+          <Link className="btn" to="/app/billing/claims">
+            All claims
+          </Link>
+        )
       }
     >
       <div className="rcm-status-row">
@@ -82,14 +86,12 @@ export function RcmClaimDetailPage() {
             <div>
               <dt>Accession</dt>
               <dd>
-                <Link className="lims-linkish" to={`/app/samples/${claim.accessionId}`}>
-                  {claim.accessionId}
-                </Link>
+                <SampleLink accessionId={claim.accessionId} />
               </dd>
             </div>
             <div>
               <dt>Order</dt>
-              <dd>{claim.orderId}</dd>
+              <dd><OrderLink orderId={claim.orderId} /></dd>
             </div>
             <div>
               <dt>Payer</dt>

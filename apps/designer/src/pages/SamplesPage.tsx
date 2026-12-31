@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { SampleDetailBody } from "./SampleDetailPage";
+import { OrderLink, SampleLink, useOpenRecord } from "../recordLinks";
+import { sampleTat } from "../sampleTat";
+import { SampleTatCell } from "../components/SampleTatCell";
+import { StageConditionCell } from "../components/StageConditionCell";
 import { ModuleHeader } from "./ModuleHeader";
 import { SectionTabStrip, useSectionTabs } from "../sectionTabs";
 import { AccountLink } from "../components/AccountTable";
@@ -76,8 +79,9 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
   const approved = useReviewApprovals();
   const planted = useResultFlags();
   const sectionTabs = useSectionTabs();
+  const openRecord = useOpenRecord();
   const samples = useSamples();
-  const [openSample, setOpenSample] = useState<SampleRecord | null>(null);
+  const openSample = (sample: SampleRecord) => openRecord({ kind: "sample", recordId: sample.accessionId, title: sample.accessionId });
   const [receiptSample, setReceiptSample] = useState<SampleRecord | null>(null);
   const [locationSample, setLocationSample] = useState<SampleRecord | null>(null);
   const [receiveOpen, setReceiveOpen] = useState(false);
@@ -172,9 +176,13 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
   );
   const pendingOrders = pendingElectronicOrders(samples);
   const keySampleGroups = [
-    { id: "stat", title: "STAT", rows: open.filter((sample) => sample.priority === "STAT") },
-    { id: "rush", title: "Rush", rows: open.filter((sample) => sample.priority === "Rush") },
-    { id: "hold", title: "On hold", rows: open.filter((sample) => isOnHold(sample)) },
+    { id: "priority", title: "STAT/Rush Priority", rows: open.filter((sample) => sample.priority === "STAT" || sample.priority === "Rush") },
+    { id: "hold", title: "On Hold condition", rows: open.filter((sample) => isOnHold(sample)) },
+    {
+      id: "tat",
+      title: "Overdue/At risk of Overdue",
+      rows: open.filter((sample) => sampleTat(sample).some((line) => line.tone === "late" || line.tone === "soon")),
+    },
   ];
   const keySampleCount = new Set(keySampleGroups.flatMap((group) => group.rows.map((sample) => sample.accessionId))).size;
   const quickFilters =
@@ -230,19 +238,10 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
                   <li key={order.orderId}>
                     <div>
                       <b>
-                        <button
-                          type="button"
-                          className="instrument-link"
-                          onClick={() => {
-                            setReceiveOrderId(order.orderId);
-                            setReceiveOpen(true);
-                          }}
-                        >
-                          {order.orderId}
-                        </button>
+                        <OrderLink orderId={order.orderId} className="instrument-link" />
                       </b>
                       <small>
-                        <AccountLink name={order.client} dialog /> · {order.tests}
+                        <AccountLink name={order.client} /> · {order.tests}
                       </small>
                     </div>
                     <span className={`lims-badge ${order.priority === "STAT" ? "danger" : order.priority === "Rush" ? "warn" : ""}`}>{order.priority}</span>
@@ -257,7 +256,7 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
                 Key samples <span className="lims-count">{keySampleCount}</span>
               </h2>
             </div>
-            <p className="sample-work-hint">STAT, Rush, and samples on hold</p>
+            <p className="sample-work-hint">STAT and Rush, samples on hold, and samples that are overdue or at risk</p>
             <div className="sample-key-grid">
               {keySampleGroups.map((group) => (
                 <section key={group.id} className="sample-key-mini">
@@ -269,27 +268,15 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
                   {group.rows.length === 0 ? (
                     <p className="lims-empty">None</p>
                   ) : (
-                    <ul className="lims-list">
+                    <ul className="sample-key-list">
                       {group.rows.map((sample) => (
                         <li key={sample.accessionId}>
-                          <input
-                            type="checkbox"
-                            className="lims-row-check"
-                            aria-label={`Select ${sample.accessionId}`}
-                            checked={checked.has(sample.accessionId)}
-                            onChange={() => toggleChecked(sample.accessionId)}
-                          />
-                          <div>
-                            <b>
-                              <button type="button" className="instrument-link" onClick={() => setOpenSample(sample)}>
-                                {sample.accessionId}
-                              </button>
-                            </b>
-                            <small>
-                              <AccountLink name={sample.client} dialog /> · {sample.tests}
-                            </small>
+                          <div className="sample-key-line">
+                            <SampleLink accessionId={sample.accessionId} />
+                            <span className={`lims-badge ${sample.priority === "STAT" ? "danger" : sample.priority === "Rush" ? "warn" : ""}`}>{sample.priority}</span>
                           </div>
-                          {resultButton(sample)}
+                          <StageConditionCell status={sample.status} condition={sample.condition} stages={stages} />
+                          <SampleTatCell sample={sample} />
                         </li>
                       ))}
                     </ul>
@@ -463,12 +450,12 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
                             ) : null}
                             {visible.map((column) => (
                               <td key={column.id} className={sampleColumnClass(column.id)}>
-                                {sampleTableCell(sample, column.id, reviewStatus(sample, approved), setOpenSample, setReceiptSample, view, stages)}
+                                {sampleTableCell(sample, column.id, reviewStatus(sample, approved), setReceiptSample, view, stages)}
                               </td>
                             ))}
                             <td>{resultButton(sample)}</td>
                             <td>
-                              <SampleRowMenu sample={sample} onOpen={setOpenSample} onReceipt={setReceiptSample} onLocation={setLocationSample} onResults={(item) => setResultWindow({ samples: [item], authorize: true })} />
+                              <SampleRowMenu sample={sample} onOpen={openSample} onReceipt={setReceiptSample} onLocation={setLocationSample} onResults={(item) => setResultWindow({ samples: [item], authorize: true })} />
                             </td>
                           </tr>
                         ))
@@ -505,12 +492,12 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
                         ) : null}
                         {visible.map((column) => (
                           <td key={column.id} className={sampleColumnClass(column.id)}>
-                            {sampleTableCell(sample, column.id, reviewStatus(sample, approved), setOpenSample, setReceiptSample, view, stages)}
+                            {sampleTableCell(sample, column.id, reviewStatus(sample, approved), setReceiptSample, view, stages)}
                           </td>
                         ))}
                         <td>{resultButton(sample)}</td>
                         <td>
-                          <SampleRowMenu sample={sample} onOpen={setOpenSample} onReceipt={setReceiptSample} onLocation={setLocationSample} onResults={(item) => setResultWindow({ samples: [item], authorize: true })} />
+                          <SampleRowMenu sample={sample} onOpen={openSample} onReceipt={setReceiptSample} onLocation={setLocationSample} onResults={(item) => setResultWindow({ samples: [item], authorize: true })} />
                         </td>
                       </tr>
                     ))}
@@ -529,7 +516,7 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
           onReceived={(received) => {
             setReceiveOpen(false);
             setReceiveOrderId(undefined);
-            setOpenSample(received.at(-1) ?? null);
+            if (received.at(-1)) openSample(received.at(-1)!);
           }}
         />
       ) : null}
@@ -543,7 +530,7 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
             onLogged={(sample) => {
               sectionTabs.setDirty(logTab.id, false);
               sectionTabs.close(logTab.id);
-              setOpenSample(sample);
+              openSample(sample);
             }}
           />
         </div>
@@ -552,30 +539,6 @@ export function SamplesPage({ view = "home" }: { view?: SampleView }) {
 
       {receiptSample ? <ReceiptFormDialog sample={receiptSample} onClose={() => setReceiptSample(null)} /> : null}
       {locationSample ? <SampleLocationDialog sample={locationSample} onClose={() => setLocationSample(null)} /> : null}
-
-      {openSample ? (
-        <div className="lims-modal-backdrop" role="presentation" onClick={() => setOpenSample(null)}>
-          <div className="lims-modal lims-modal-wide" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
-            <div className="lims-dialog-bar">
-              <h2>Sample Details</h2>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => {
-                  sectionTabs.pin({ kind: "sample", recordId: openSample.accessionId, title: openSample.accessionId });
-                  setOpenSample(null);
-                }}
-              >
-                Tab screen
-              </button>
-              <button type="button" className="btn" onClick={() => setOpenSample(null)}>
-                Close
-              </button>
-            </div>
-            <SampleDetailBody sample={openSample} showBack={false} showTitle={false} />
-          </div>
-        </div>
-      ) : null}
 
       {testingOpen ? (
         <div className="lims-modal-backdrop" role="presentation" onClick={() => setTestingOpen(false)}>

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import { ClaimLink } from "../../recordLinks";
 import { Filter01 } from "../../components/Filter01";
 import { filter01Match } from "../../filter01";
 import { captureAccession } from "../../revenueCycle";
@@ -108,7 +109,7 @@ export function RcmQueuesPage() {
                     <span className={`client-task-mark${row.kind === "remittance" ? " is-low" : " is-high"}`} />
                     <div>
                       <b>
-                        {row.kind === "claim" ? <Link to={`/app/billing/claims/${encodeURIComponent(row.id)}`}>{row.title}</Link> : row.title}
+                        {row.kind === "claim" ? <ClaimLink claimId={row.id}>{row.title}</ClaimLink> : row.title}
                       </b>
                       <small>
                         {formatMoney(row.amountCents)} · {row.owner}

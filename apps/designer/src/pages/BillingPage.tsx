@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { AccountLink, AccountTable } from "../components/AccountTable";
+import { SampleLink, useOpenRecord } from "../recordLinks";
 import { StageConditionCell } from "../components/StageConditionCell";
 import { SampleTatCell } from "../components/SampleTatCell";
 import { SampleLocationDialog } from "../components/SampleLocationDialog";
@@ -449,7 +450,7 @@ function WorkTable({
   const chargeRows = rows.filter((row): row is Extract<WorkRow, { kind: "charge" }> => row.kind === "charge");
   const sampleRows = rows.filter((row): row is Extract<WorkRow, { kind: "sample" }> => row.kind === "sample");
   const stages = useWorkflowStages();
-  const navigate = useNavigate();
+  const openRecord = useOpenRecord();
   if (stage === "awaiting" || stage === "capture") {
     return (
       <div className="lims-table-wrap">
@@ -494,7 +495,7 @@ function WorkTable({
                   <td>
                     <SampleRowMenu
                       sample={row.sample}
-                      onOpen={(item) => navigate(`/app/samples/${item.accessionId}`)}
+                      onOpen={(item) => openRecord({ kind: "sample", recordId: item.accessionId, title: item.accessionId })}
                       onLocation={onViewLocation}
                       onResults={onViewResults}
                     />
@@ -859,9 +860,7 @@ function ChargeCase({
           <dt>Accession</dt>
           <dd className="lims-mono">
             {sample ? (
-              <Link className="lims-linkish" to={`/app/samples/${charge.accessionId}`}>
-                {charge.accessionId}
-              </Link>
+              <SampleLink accessionId={charge.accessionId} />
             ) : (
               charge.accessionId
             )}

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ModuleHeader } from "./ModuleHeader";
 import { AccountLink } from "../components/AccountTable";
+import { OrderLink } from "../recordLinks";
 import { ReceiptFormDialog } from "../components/ReceiptFormDialog";
 import { receiptPdfName } from "../receiptPdf";
 import { custodyEventTime, custodyEvents } from "../sampleCustody";
@@ -40,7 +41,7 @@ export function SampleDetailBody({
             </div>
             <div>
               <dt>Order ID</dt>
-              <dd className="lims-mono">{sample.orderId}</dd>
+              <dd className="lims-mono"><OrderLink orderId={sample.orderId} /></dd>
             </div>
             <div>
               <dt>Sample attachment</dt>

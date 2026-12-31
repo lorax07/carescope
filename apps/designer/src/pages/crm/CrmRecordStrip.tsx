@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-import { closeCrmRecordTab, crmListPath, listCrmRecordTabs, openCrmRecordTab, recordPath, subscribeCrmRecordTabs, type CrmRecordTab } from "../../crmRecordTabs";
+import { closeCrmRecordTab, crmListPath, listCrmRecordTabs, recordPath, subscribeCrmRecordTabs, type CrmRecordTab } from "../../crmRecordTabs";
+import { useOpenRecord } from "../../recordLinks";
 
 export function CrmAccountLink({
   accountId,
@@ -16,12 +17,16 @@ export function CrmAccountLink({
   className?: string;
   children: ReactNode;
 }) {
-  const navigate = useNavigate();
-  const tab: CrmRecordTab = contactId
-    ? { key: `contact:${contactId}`, kind: "contact", accountId, contactId, title }
-    : { key: `account:${accountId}`, kind: "account", accountId, title };
+  const openRecord = useOpenRecord();
   return (
-    <button type="button" className={className ?? "crm-record-link"} onClick={() => { openCrmRecordTab(tab); navigate(recordPath(tab)); }}>
+    <button
+      type="button"
+      className={className ?? "crm-record-link"}
+      onClick={() => {
+        if (contactId) openRecord({ kind: "contact", recordId: contactId, accountId, title });
+        else openRecord({ kind: "account", recordId: accountId, title });
+      }}
+    >
       {children}
     </button>
   );

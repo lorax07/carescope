@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { ClaimLink } from "../../recordLinks";
 import { formatMoney, postRemittance, rcmCanWrite, useRcm } from "../../rcm";
 import { ClientAvatar, shortDate } from "../crm/clientStudio";
 import { ModuleHeader } from "../ModuleHeader";
@@ -131,7 +131,7 @@ export function RcmPaymentsPage() {
                           <b>{item.id}</b>
                         </td>
                         <td>
-                          <Link to={`/app/billing/claims/${encodeURIComponent(item.claimId)}`}>{item.claimId}</Link>
+                          <ClaimLink claimId={item.claimId} />
                         </td>
                         <td>{formatMoney(item.cents)}</td>
                         <td>{item.method}</td>
