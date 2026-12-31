@@ -102,16 +102,19 @@ export function StageConditionCell({
   status,
   condition = "normal",
   stages,
+  compact = false,
 }: {
   status: string;
   condition?: SampleCondition;
   stages: WorkflowStage[];
+  compact?: boolean;
 }) {
   const current = status;
+  const shown = compact ? stages.filter((stage) => stage.id === current) : stages;
   return (
-    <span className="stage-condition">
+    <span className={`stage-condition${compact ? " is-compact" : ""}`}>
       <span className="stage-condition-icons" aria-label={stages.find((stage) => stage.id === current)?.label ?? current}>
-        {stages.map((stage) => (
+        {shown.map((stage) => (
           <span
             key={stage.id}
             className={`stage-condition-icon${stage.id === current ? " is-current" : ""}`}
