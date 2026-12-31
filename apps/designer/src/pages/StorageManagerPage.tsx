@@ -21,7 +21,8 @@ import {
   type SampleCondition,
   type SampleRecord,
 } from "../samples";
-import { SectionTabStrip, useSectionTabs } from "../sectionTabs";
+import { useOpenRecord } from "../recordLinks";
+import { SectionTabStrip } from "../sectionTabs";
 import { currentLabId, labIdFromSite, recordsInLabGroup } from "../storageScope";
 import {
   STORAGE_LOCATIONS,
@@ -40,7 +41,6 @@ import {
 } from "../storageManager";
 import { useWorkflowStages } from "../workflowStages";
 import { ModuleHeader } from "./ModuleHeader";
-import { SampleDetailBody } from "./SampleDetailPage";
 
 const CONDITION_OPTIONS = Object.entries(CONDITION_LABEL) as [SampleCondition, string][];
 const KIND_GROUPS: StorageKindGroup[] = ["Ambient storage", "Refrigerators", "Freezers", "Archive", "Hold", "Rooms"];
@@ -158,7 +158,7 @@ export function StorageManagerPage() {
   const { menu, columns, priorities } = useLabOperations();
   const { visible, moveColumn } = useProfileColumns(columns);
   const stages = useWorkflowStages();
-  const sectionTabs = useSectionTabs();
+  const openRecord = useOpenRecord();
   const labId = currentLabId();
   const samples = recordsInLabGroup(useSamples(), labId);
   const title = menu.find((item) => item.view === "storage")?.label || "Storage Manager";
@@ -178,7 +178,7 @@ export function StorageManagerPage() {
   const [clientFilters, setClientFilters] = useState<string[]>([]);
   const [query, setQuery] = useState("");
   const [checked, setChecked] = useState<Set<string>>(() => new Set());
-  const [openSample, setOpenSample] = useState<SampleRecord | null>(null);
+  const openSample = (sample: SampleRecord) => openRecord({ kind: "sample", recordId: sample.accessionId, title: sample.accessionId });
   const [receiptSample, setReceiptSample] = useState<SampleRecord | null>(null);
   const [locationSample, setLocationSample] = useState<SampleRecord | null>(null);
   const [resultSample, setResultSample] = useState<SampleRecord | null>(null);
@@ -355,7 +355,7 @@ export function StorageManagerPage() {
     setScanOpen(false);
     setScanValue("");
     setScanError("");
-    setOpenSample(sample);
+    openSample(sample);
   }
 
   return (
@@ -608,7 +608,7 @@ export function StorageManagerPage() {
                   focusSampleId={focusSampleId}
                   onQuery={setQuery}
                   onToggle={toggleChecked}
-                  onOpenSample={setOpenSample}
+                  onOpenSample={openSample}
                 />
               ) : null}
 
@@ -709,7 +709,7 @@ export function StorageManagerPage() {
                               </td>
                               {visible.map((column) => (
                                 <td key={column.id} className={sampleColumnClass(column.id)}>
-                                  {sampleTableCell(sample, column.id, sample.status, setOpenSample, setReceiptSample, "home", stages)}
+                                  {sampleTableCell(sample, column.id, sample.status, setReceiptSample, "home", stages)}
                                 </td>
                               ))}
                               <td>
@@ -718,7 +718,7 @@ export function StorageManagerPage() {
                               <td>
                                 <SampleRowMenu
                                   sample={sample}
-                                  onOpen={setOpenSample}
+                                  onOpen={openSample}
                                   onReceipt={setReceiptSample}
                                   onLocation={setLocationSample}
                                   onResults={setResultSample}
@@ -839,29 +839,6 @@ export function StorageManagerPage() {
 
       {receiptSample ? <ReceiptFormDialog sample={receiptSample} onClose={() => setReceiptSample(null)} /> : null}
       {locationSample ? <SampleLocationDialog sample={locationSample} onClose={() => setLocationSample(null)} /> : null}
-      {openSample ? (
-        <div className="lims-modal-backdrop" role="presentation" onClick={() => setOpenSample(null)}>
-          <div className="lims-modal lims-modal-wide" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
-            <div className="lims-dialog-bar">
-              <h2>Sample Details</h2>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => {
-                  sectionTabs.pin({ kind: "sample", recordId: openSample.accessionId, title: openSample.accessionId });
-                  setOpenSample(null);
-                }}
-              >
-                Tab screen
-              </button>
-              <button type="button" className="btn" onClick={() => setOpenSample(null)}>
-                Close
-              </button>
-            </div>
-            <SampleDetailBody sample={openSample} showBack={false} showTitle={false} />
-          </div>
-        </div>
-      ) : null}
       {resultSample ? (
         <ResultWindow samples={[resultSample]} authorize={false} onAuthorize={() => setResultSample(null)} onClose={() => setResultSample(null)} />
       ) : null}

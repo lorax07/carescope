@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
-import { SectionTabStrip, useSectionTabs } from "../sectionTabs";
+import { SectionTabStrip } from "../sectionTabs";
+import { InstrumentLink, useOpenRecord } from "../recordLinks";
 import { InstrumentRecordView } from "../components/InstrumentRecordView";
 import { addInstrument, findInstrument, useInstruments, type InstrumentRecord } from "../instruments";
 import { InstrumentChrome } from "./instruments/InstrumentChrome";
@@ -19,13 +20,11 @@ function SequenceMark({ instrument }: { instrument: InstrumentRecord }) {
 }
 
 export function InstrumentInterfacePage() {
-  const sectionTabs = useSectionTabs();
+  const openRecord = useOpenRecord();
   const instruments = useInstruments();
-  const [openId, setOpenId] = useState<string | null>(null);
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState({ name: "", model: "", interfaceType: "Bidirectional", site: "North Lab" });
   const [error, setError] = useState("");
-  const open = instruments.find((item) => item.id === openId);
 
   function saveInstrument() {
     if (!draft.name.trim() || !draft.model.trim()) {
@@ -36,12 +35,7 @@ export function InstrumentInterfacePage() {
     setDraft({ name: "", model: "", interfaceType: "Bidirectional", site: "North Lab" });
     setStep(0);
     setError("");
-    setOpenId(created.id);
-  }
-
-  function openTab(instrument: InstrumentRecord) {
-    sectionTabs.pin({ kind: "instrument", recordId: instrument.id, title: instrument.name });
-    setOpenId(null);
+    openRecord({ kind: "instrument", recordId: created.id, title: created.name });
   }
 
   return (
@@ -131,9 +125,7 @@ export function InstrumentInterfacePage() {
               {instruments.map((instrument) => (
                 <tr key={instrument.id}>
                   <td>
-                    <button type="button" className="instrument-link" onClick={() => setOpenId(instrument.id)}>
-                      {instrument.name}
-                    </button>
+                    <InstrumentLink recordId={instrument.id} title={instrument.name} className="instrument-link" />
                   </td>
                   <td>
                     <span className={`lims-badge ${instrument.status === "Cal due" ? "warn" : instrument.status === "Online" ? "info" : ""}`}>
@@ -151,19 +143,6 @@ export function InstrumentInterfacePage() {
           </table>
         </div>
       </section>
-
-      {open ? (
-        <div className="lims-modal-backdrop" role="presentation" onClick={() => setOpenId(null)}>
-          <div className="lims-modal" role="dialog" aria-modal="true" aria-labelledby="instrument-record-title" onClick={(event) => event.stopPropagation()}>
-            <InstrumentRecordView instrument={open} onOpenWindow={() => openTab(open)} />
-            <div className="lims-modal-actions">
-              <button type="button" className="btn" onClick={() => setOpenId(null)}>
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
     </InstrumentChrome>
   );
 }

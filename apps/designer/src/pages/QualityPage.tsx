@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { ModuleHeader } from "./ModuleHeader";
 import { Link, useSearchParams } from "react-router-dom";
+import { SampleLink } from "../recordLinks";
 import { buttonFormat1 } from "../buttonFormat1";
 import { pinState, useReviewerPin, verifyReviewerPin } from "../reviewerPin";
 import { STATUS_LABEL, useSamples } from "../samples";
@@ -228,7 +229,7 @@ function DeviationCase({ record, actor, system }: { record: Deviation; actor: st
         <div>
           <dt>Accession</dt>
           <dd>
-            {record.accessionId ? <Link to={`/app/samples/${record.accessionId}`}>{record.accessionId}</Link> : "None linked"}
+            {record.accessionId ? <SampleLink accessionId={record.accessionId} /> : "None linked"}
           </dd>
         </div>
         <div>

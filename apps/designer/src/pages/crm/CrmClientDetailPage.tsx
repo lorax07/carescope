@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { addClientAccount, addClientContact, addNote, crmCanWrite, saveAccountWorkspace, useCrm } from "../../crm";
 import { directoryContacts } from "../../crm/directory";
 import { money } from "../../revenueCycle";
 import { StageConditionCell } from "../../components/StageConditionCell";
+import { SampleLink, useOpenRecord } from "../../recordLinks";
 import { useWorkflowStages } from "../../workflowStages";
 import { crmHomePanel, crmSubtabPath, openCrmRecordTab, recordPath, rememberCrmHome, rememberCrmSubtab } from "../../crmRecordTabs";
 import { ClientAvatar, clientBudget, initials } from "./clientStudio";
@@ -52,6 +53,7 @@ export function CrmClientAccountScreen({
   tabbed?: boolean;
 }) {
   const navigate = useNavigate();
+  const openRecord = useOpenRecord();
   const crm = useCrm();
   const stages = useWorkflowStages();
   const card = crm.cards.find((item) => item.account.id === accountId);
@@ -153,7 +155,7 @@ export function CrmClientAccountScreen({
 
   function openAccountRecord() {
     if (embedded && !tabbed) {
-      setFocusId("");
+      openRecord({ kind: "account", recordId: account.id, title: account.name });
       return;
     }
     const tab = { key: `account:${account.id}`, kind: "account" as const, accountId: account.id, title: account.name };
@@ -163,7 +165,7 @@ export function CrmClientAccountScreen({
 
   function openContact(nextContactId: string, title: string) {
     if (embedded && !tabbed) {
-      setFocusId(nextContactId);
+      openRecord({ kind: "contact", recordId: nextContactId, accountId: account.id, title });
       return;
     }
     openCrmRecordTab({ key: `contact:${nextContactId}`, kind: "contact", accountId: account.id, contactId: nextContactId, title });
@@ -246,7 +248,7 @@ export function CrmClientAccountScreen({
               <ul className="account-work">
                 {work.slice(0, 8).map((sample) => (
                   <li key={sample.accessionId}>
-                    <Link to={`/app/samples/${sample.accessionId}`}>{sample.accessionId}</Link>
+                    <SampleLink accessionId={sample.accessionId} />
                     <span>{sample.tests}</span>
                     <StageConditionCell status={sample.status} condition={sample.condition} stages={stages} />
                   </li>

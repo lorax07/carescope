@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { ClaimLink } from "../../recordLinks";
 import { Filter01 } from "../../components/Filter01";
 import { filter01Match } from "../../filter01";
 import { CRM_ACCOUNTS } from "../../crmAccounts";
@@ -147,9 +148,7 @@ export function RcmArPage() {
                   return (
                     <tr key={claim.id}>
                       <td>
-                        <Link className="lims-linkish" to={`/app/billing/claims/${encodeURIComponent(claim.id)}`}>
-                          {claim.id}
-                        </Link>
+                        <ClaimLink claimId={claim.id} />
                       </td>
                       <td>{claim.accountName}</td>
                       <td>

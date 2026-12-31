@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Filter01, type Filter01Option } from "../components/Filter01";
-import { InstrumentDetailsDialog } from "../components/InstrumentDetailsDialog";
 import { filter01Match } from "../filter01";
+import { InstrumentLink } from "../recordLinks";
 import { SectionTabStrip } from "../sectionTabs";
 import { currentLabId, recordsInLabGroup } from "../storageScope";
 import { INSTRUMENT_CATALOG, type ConnectedInstrument } from "./connect/connectModel";
@@ -72,7 +72,6 @@ export function OpsInstrumentsPage() {
   const labId = currentLabId();
   const [filters, setFilters] = useState<string[]>([]);
   const [query, setQuery] = useState("");
-  const [openInstrument, setOpenInstrument] = useState<OpsInstrumentRow | null>(null);
   const source = useMemo(() => opsInstrumentRows(recordsInLabGroup(state.instruments, labId)), [labId, state.instruments]);
   const options = useMemo(() => filterOptions(source), [source]);
   const rows = useMemo(() => source.filter((row) => matches(row, filters, query)), [source, filters, query]);
@@ -114,9 +113,7 @@ export function OpsInstrumentsPage() {
                 <tr key={row.id}>
                   <td>{row.label}</td>
                   <td>
-                    <button type="button" className="lims-linkish" onClick={() => setOpenInstrument(row)}>
-                      {row.name}
-                    </button>
+                    <InstrumentLink recordId={row.id} title={row.name} connection />
                   </td>
                   <td>{row.type}</td>
                   <td>{row.maker}</td>
@@ -136,9 +133,6 @@ export function OpsInstrumentsPage() {
           </table>
         </div>
       </section>
-      {openInstrument ? (
-        <InstrumentDetailsDialog recordId={openInstrument.id} title={openInstrument.name} onClose={() => setOpenInstrument(null)} />
-      ) : null}
     </div>
   );
 }

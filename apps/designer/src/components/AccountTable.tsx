@@ -1,18 +1,15 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { CRM_ACCOUNTS, accountByName, type AccountHealth, type CrmAccount } from "../crmAccounts";
-import { openCrmRecordTab, recordPath } from "../crmRecordTabs";
 import { accountRevenueLabel, useRevenue } from "../revenueCycle";
 import { useSamples } from "../samples";
-import { useClientAccountDialog } from "./ClientAccountDialog";
+import { useOpenRecord } from "../recordLinks";
 
 export function accountPath(accountId: string): string {
   return `/app/connectivity/clients/${accountId}`;
 }
 
-export function AccountLink({ name, dialog = false }: { name: string; dialog?: boolean }) {
-  const navigate = useNavigate();
-  const clientDialog = useClientAccountDialog();
+export function AccountLink({ name }: { name: string; dialog?: boolean }) {
+  const openRecord = useOpenRecord();
   const account = accountByName(name);
   if (!account) return <>{name}</>;
   return (
@@ -21,13 +18,7 @@ export function AccountLink({ name, dialog = false }: { name: string; dialog?: b
       className="lims-linkish"
       onClick={(event) => {
         event.stopPropagation();
-        if (dialog && clientDialog) {
-          clientDialog.openClientAccount(account.name);
-          return;
-        }
-        const tab = { key: `account:${account.id}`, kind: "account" as const, accountId: account.id, title: account.name };
-        openCrmRecordTab(tab);
-        navigate(recordPath(tab));
+        openRecord({ kind: "account", recordId: account.id, title: account.name });
       }}
     >
       {account.name}

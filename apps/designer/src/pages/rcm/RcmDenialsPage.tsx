@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { ClaimLink } from "../../recordLinks";
 import { fileAppeal, formatMoney, rcmCanWrite, setDenialRootCause, useRcm } from "../../rcm";
 import { ModuleHeader } from "../ModuleHeader";
 import { RcmEmpty, RcmShell } from "./RcmShell";
@@ -52,9 +53,7 @@ export function RcmDenialsPage() {
                   return (
                     <tr key={item.id}>
                       <td>
-                        <Link className="lims-linkish" to={`/app/billing/claims/${encodeURIComponent(item.claimId)}`}>
-                          {item.claimId}
-                        </Link>
+                        <ClaimLink claimId={item.claimId} />
                         <div className="rcm-muted">
                           {item.payerName} · {item.cpt} · {claim?.accountName}
                         </div>
