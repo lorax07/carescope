@@ -2,15 +2,6 @@ import { Link } from "react-router-dom";
 import { CarescopeFooter, CarescopeHeader, useCarescopeTitle, useHashScroll } from "./CarescopeChrome";
 import "./carescope.css";
 
-function CheckIcon() {
-  return (
-    <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
-      <circle cx="10" cy="10" r="9" fill="#6d28d9" />
-      <path d="M6 10.2 8.6 12.8 14.2 7.2" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 const STEPS = [
   {
     title: "Identify yourself",
@@ -27,7 +18,7 @@ const STEPS = [
 ];
 
 export function CarescopeIdPage() {
-  useCarescopeTitle("Carescope ID");
+  useCarescopeTitle("CareScope ID");
   useHashScroll();
 
   return (
@@ -36,7 +27,7 @@ export function CarescopeIdPage() {
 
       <section className="cs-id-hero" aria-labelledby="cs-id-heading">
         <div className="cs-id-copy">
-          <p className="cs-id-kicker">Carescope ID</p>
+          <p className="cs-kicker">CareScope ID</p>
           <h1 id="cs-id-heading">
             Your healthcare identity.
             <br />
@@ -47,30 +38,29 @@ export function CarescopeIdPage() {
             specific information.
           </p>
           <ul>
-            <li>
-              <CheckIcon />
-              Tap an NFC card or phone to identify yourself
-            </li>
-            <li>
-              <CheckIcon />
-              Approve requests to share information
-            </li>
-            <li>
-              <CheckIcon />
-              Keep control of what you authorize
-            </li>
+            <li>Tap an NFC card or phone to identify yourself</li>
+            <li>Approve requests to share information</li>
+            <li>Keep control of what you authorize</li>
           </ul>
           <div className="cs-id-actions">
             <a href="#how-it-works" className="cs-btn">
               See how it works
-              <span aria-hidden="true">→</span>
             </a>
             <Link to="/carescope" className="cs-text-link">
-              Back to Carescope
+              Back to CareScope
             </Link>
           </div>
         </div>
-        <img src="/carescope/id-product.jpg" alt="A phone showing Identity Verified beside a purple Carescope ID card" />
+        <div className="cs-identity cs-identity-large" aria-hidden="true">
+          <div className="cs-identity-card">
+            <img src="/carescope-mark.png" alt="" />
+            <div>
+              <strong>CareScope ID</strong>
+              <span>Your healthcare identity</span>
+            </div>
+          </div>
+          <p>Wherever you go.</p>
+        </div>
       </section>
 
       <section className="cs-id-steps" id="how-it-works" aria-labelledby="cs-id-steps-heading">
@@ -78,7 +68,7 @@ export function CarescopeIdPage() {
         <ol>
           {STEPS.map((step, index) => (
             <li key={step.title}>
-              <span>{index + 1}</span>
+              <span>{String(index + 1).padStart(2, "0")}</span>
               <strong>{step.title}</strong>
               <p>{step.detail}</p>
             </li>
@@ -87,11 +77,10 @@ export function CarescopeIdPage() {
       </section>
 
       <section className="cs-cta" id="contact" aria-labelledby="cs-id-contact-heading">
-        <h2 id="cs-id-contact-heading">Bring Carescope ID to your organization.</h2>
+        <h2 id="cs-id-contact-heading">Bring CareScope ID to your organization.</h2>
         <p>Healthcare organizations and laboratories can connect with us to talk about patient identity and authorized sharing.</p>
         <a href="mailto:hello@carescope.com" className="cs-btn cs-btn-light">
           Get in touch
-          <span aria-hidden="true">→</span>
         </a>
       </section>
 

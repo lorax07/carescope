@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 
 function MenuChevron() {
   return (
-    <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true">
+    <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
       <path
         d="M2.2 4.3 6 8.1l3.8-3.8"
         fill="none"
@@ -18,9 +18,9 @@ function MenuChevron() {
 
 export function CarescopeWordmark({ to = "/carescope" }: { to?: string }) {
   return (
-    <Link to={to} className="cs-wordmark" aria-label="Carescope home">
+    <Link to={to} className="cs-wordmark" aria-label="CareScope home">
       <img src="/carescope-mark.png" width={86} height={97} alt="" />
-      <span>Carescope</span>
+      <span>CareScope</span>
     </Link>
   );
 }
@@ -87,7 +87,7 @@ export function CarescopeHeader() {
             {open ? (
               <div className="cs-product-menu" id={productsMenuId} role="menu">
                 <Link role="menuitem" to="/carescope/id">
-                  Carescope ID
+                  CareScope ID
                 </Link>
                 <Link role="menuitem" to="/">
                   Sequence
