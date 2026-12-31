@@ -61,7 +61,9 @@ export function LandingPage() {
       <ConnectSection />
 
       <p className="lp-brand-lockup">
-        <img className="lp-footer-mark" src="/carescope-mark.png" alt="" />
+        <Link to="/carescope" aria-label="Carescope">
+          <img className="lp-footer-mark" src="/carescope-mark.png" alt="" />
+        </Link>
         <span className="lp-logo-rule" aria-hidden="true" />
         <img className="lp-footer-sequence" src="/sequence-logo.png" alt="Sequence" />
       </p>

@@ -57,7 +57,7 @@ export function SiteHeader() {
     <header className="lp-nav">
       <div className="lp-nav-bar">
         <div className="lp-brand">
-          <Link to="/" className="lp-logo" aria-label="Carescope Sequence home">
+          <Link to="/carescope" className="lp-logo-parent" aria-label="Carescope home">
             <img
               className="lp-header-logo"
               src="/carescope-mark.png"
@@ -65,7 +65,9 @@ export function SiteHeader() {
               height={97}
               alt=""
             />
-            <span className="lp-logo-rule" aria-hidden="true" />
+          </Link>
+          <span className="lp-logo-rule" aria-hidden="true" />
+          <Link to="/" className="lp-logo" aria-label="Carescope Sequence home">
             <img className="lp-logo-sequence" src="/sequence-logo.png" width={1790} height={291} alt="Sequence" />
           </Link>
         </div>
