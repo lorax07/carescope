@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { CarescopeFooter, CarescopeHeader, useCarescopeTitle, useHashScroll } from "./CarescopeChrome";
+import { CarescopeHeroMap } from "./CarescopeHeroMap";
 import "./carescope.css";
 
 export function CarescopeLandingPage() {
@@ -30,15 +31,8 @@ export function CarescopeLandingPage() {
             </a>
           </div>
         </div>
-        <div className="cs-hero-visual">
-          <img src="/carescope/hero.jpg" alt="A parent holding a child while tapping a purple Carescope card at a clinic desk" />
-          <div className="cs-hero-chip">
-            <img src="/carescope-mark.png" alt="" />
-            <div>
-              <strong>Carescope ID</strong>
-              <span>Your healthcare identity</span>
-            </div>
-          </div>
+        <div className="cs-hero-visual cs-hero-visual-map">
+          <CarescopeHeroMap />
         </div>
       </section>
 
