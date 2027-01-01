@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="959" height="593" viewBox="0 0 959 593" role="img" aria-hidden="true">
   <title>Map of the United States</title>
-<rect width="959" height="593" fill="#f4f1ff"/>
+
 <defs>
 <style type="text/css">
-.state {fill:#ddd6ff}                        /* default color for all states not specified below */
-.borders {stroke:#ffffff; stroke-width:1.35}    /* color and width of borders between states */
+.state {fill:#7b5cff}                        /* default color for all states not specified below */
+.borders {stroke:#efeaff; stroke-width:1.5}    /* color and width of borders between states */
 .dccircle {display:yes}                      /* set display to yes to show the circle for the District of Columbia, or none to hide it */
-.separator1 {stroke:#c9c2ea; stroke-width:1.5} /* color and width of lines around Alaska and Hawaii */
+.separator1 {stroke:#d9d0ff; stroke-width:1.4} /* color and width of lines around Alaska and Hawaii */
 
 /* Individual states can be colored as follows:
 .ks,.mt,.pa {fill:#0000FF}
