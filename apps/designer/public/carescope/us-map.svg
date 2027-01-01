@@ -4,10 +4,10 @@
 
 <defs>
 <style type="text/css">
-.state {fill:#7b5cff}                        /* default color for all states not specified below */
-.borders {stroke:#efeaff; stroke-width:1.5}    /* color and width of borders between states */
+.state {fill:#c5c8d0}                        /* default color for all states not specified below */
+.borders {stroke:#ffffff; stroke-width:1.5}    /* color and width of borders between states */
 .dccircle {display:yes}                      /* set display to yes to show the circle for the District of Columbia, or none to hide it */
-.separator1 {stroke:#d9d0ff; stroke-width:1.4} /* color and width of lines around Alaska and Hawaii */
+.separator1 {stroke:#d5d8e0; stroke-width:1.4} /* color and width of lines around Alaska and Hawaii */
 
 /* Individual states can be colored as follows:
 .ks,.mt,.pa {fill:#0000FF}

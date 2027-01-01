@@ -21,6 +21,7 @@ const FACILITIES: Facility[] = [
   { id: "msp-h", kind: "hospital", x: 508, y: 148 },
   { id: "nyc-h", kind: "hospital", x: 848, y: 188 },
   { id: "dal-h", kind: "hospital", x: 455, y: 412 },
+  { id: "hnl-h", kind: "hospital", x: 326, y: 568 },
   { id: "pdx-c", kind: "clinic", x: 78, y: 118 },
   { id: "den-c", kind: "clinic", x: 292, y: 248 },
   { id: "oma-c", kind: "clinic", x: 478, y: 248 },
@@ -121,6 +122,17 @@ export function CarescopeHeroMap() {
       </div>
 
       <div className="cs-eco-body">
+        <div className="cs-eco-person">
+          <img src="/carescope/hero-person.jpg" alt="A patient connected through Carescope" />
+          <span className="cs-eco-badge">
+            <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+              <circle cx="8" cy="8" r="8" fill="#fff" />
+              <path d="M4.4 8.2 6.8 10.5 11.6 5.6" fill="none" stroke="#6d4dff" strokeWidth="1.7" strokeLinecap="round" />
+            </svg>
+            Carescope
+          </span>
+        </div>
+
         <div className="cs-eco-map" role="img" aria-labelledby="cs-hero-map-title cs-hero-map-desc">
           <span id="cs-hero-map-title" className="cs-eco-sr">
             Carescope connection map of the United States
@@ -148,7 +160,7 @@ export function CarescopeHeroMap() {
                 key={facility.id}
                 d={curve(CENTER, facility, index % 2 === 0 ? -36 : 28)}
                 fill="none"
-                stroke="#ffffff"
+                stroke="#6d4dff"
                 strokeWidth="2.6"
                 strokeLinecap="round"
                 opacity="0.9"
@@ -159,7 +171,7 @@ export function CarescopeHeroMap() {
               const t = 0.42 + (index % 3) * 0.12;
               const x = CENTER.x + (facility.x - CENTER.x) * t;
               const y = CENTER.y + (facility.y - CENTER.y) * t + (index % 2 === 0 ? -10 : 8);
-              return <circle key={`dot-${facility.id}`} cx={x} cy={y} r="2.4" fill="#fff" opacity="0.9" />;
+              return <circle key={`dot-${facility.id}`} cx={x} cy={y} r="2.4" fill="#6d4dff" opacity="0.9" />;
             })}
           </svg>
 
@@ -173,17 +185,6 @@ export function CarescopeHeroMap() {
               <FacilityGlyph kind={facility.kind} />
             </span>
           ))}
-
-          <div className="cs-eco-person" style={pinStyle(CENTER.x, CENTER.y)}>
-            <img src="/carescope/hero-person.jpg" alt="A patient connected through Carescope" />
-            <span className="cs-eco-badge">
-              <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
-                <circle cx="8" cy="8" r="8" fill="#fff" />
-                <path d="M4.4 8.2 6.8 10.5 11.6 5.6" fill="none" stroke="#6d4dff" strokeWidth="1.7" strokeLinecap="round" />
-              </svg>
-              Carescope
-            </span>
-          </div>
         </div>
 
         <aside className="cs-eco-legend" aria-label="Care locations and Carescope products">

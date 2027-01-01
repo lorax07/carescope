@@ -369,7 +369,7 @@
 
 .cs-eco-body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 15.5rem;
+  grid-template-columns: auto minmax(0, 1fr) 15.5rem;
   gap: 0.8rem 1rem;
   align-items: center;
   padding: 0.4rem 1rem 0.2rem;
@@ -392,13 +392,13 @@
   position: absolute;
   inset: 0;
   transform: translateY(14px);
-  filter: brightness(0.52) saturate(1.2);
+  filter: brightness(0.72) grayscale(1);
   opacity: 1;
 }
 
 .cs-eco-map-face {
   position: relative;
-  filter: drop-shadow(0 8px 0 #4d34d4) drop-shadow(0 20px 24px rgba(84, 54, 224, 0.32));
+  filter: drop-shadow(0 8px 0 #8d919b) drop-shadow(0 20px 24px rgba(70, 74, 84, 0.28));
 }
 
 .cs-eco-lines {
@@ -447,11 +447,11 @@
 }
 
 .cs-eco-person {
-  position: absolute;
+  position: relative;
   z-index: 3;
   display: grid;
   justify-items: center;
-  transform: translate(-50%, -58%);
+  padding: 0 0.2rem 0 0.4rem;
 }
 
 .cs-eco-person img {
@@ -973,6 +973,12 @@
 
   .cs-eco-body {
     grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .cs-eco-map,
+  .cs-eco-legend {
+    width: 100%;
   }
 
   .cs-eco-legend ul {
