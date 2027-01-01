@@ -174,6 +174,12 @@
   padding: 4.4rem 1.5rem 3.4rem;
 }
 
+.cs-hero-ecosystem {
+  display: block;
+  max-width: 1280px;
+  padding: 2.4rem 1.25rem 0;
+}
+
 .cs-hero h1,
 .cs-id-copy h1,
 .cs-intro h2,
@@ -320,6 +326,299 @@
   color: #d7d3ea;
   font-size: 0.84rem;
   line-height: 1.35;
+}
+
+.cs-eco {
+  margin: 0;
+  position: relative;
+  overflow: hidden;
+  padding: 0.4rem 0 0;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(123, 92, 255, 0.16), transparent 42%),
+    linear-gradient(180deg, #f7f5ff 0%, #f4f1ff 72%, #efeaff 100%);
+  border-radius: 28px;
+}
+
+.cs-eco-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.cs-eco-heading {
+  text-align: center;
+  padding: 0.4rem 1rem 0.6rem;
+}
+
+.cs-hero-ecosystem .cs-eco-heading h1 {
+  margin: 0 0 0.45rem;
+  color: #1b1464;
+  font-size: clamp(1.8rem, 3.6vw, 2.7rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.cs-eco-heading p {
+  margin: 0;
+  color: #5b4db3;
+  font-size: clamp(0.95rem, 1.6vw, 1.15rem);
+}
+
+.cs-eco-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15.5rem;
+  gap: 0.8rem 1rem;
+  align-items: start;
+  padding: 0.4rem 1rem 0.2rem;
+}
+
+.cs-eco-stage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.cs-eco-map {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.cs-eco-map-extrude,
+.cs-eco-map-face {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cs-eco-map-extrude {
+  position: absolute;
+  inset: 0;
+  transform: translateY(14px);
+  filter: brightness(0.72) grayscale(1);
+  opacity: 1;
+}
+
+.cs-eco-map-face {
+  position: relative;
+  filter: drop-shadow(0 8px 0 #8d919b) drop-shadow(0 20px 24px rgba(70, 74, 84, 0.28));
+}
+
+.cs-eco-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+  overflow: visible;
+}
+
+.cs-eco-pin {
+  position: absolute;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(22px, 3.3vw, 40px);
+  height: clamp(22px, 3.3vw, 40px);
+  border-radius: 999px;
+  color: #fff;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.88), 0 8px 16px rgba(40, 24, 110, 0.22);
+}
+
+.cs-eco-pin svg {
+  width: 58%;
+  height: 58%;
+}
+
+.cs-eco-pin.is-hospital {
+  background: #2f6bff;
+}
+
+.cs-eco-pin.is-clinic {
+  background: #22a35a;
+}
+
+.cs-eco-pin.is-emergency {
+  background: #ef3b4a;
+}
+
+.cs-eco-pin.is-urgent {
+  background: #f08a24;
+}
+
+.cs-eco-pin.is-pharmacy {
+  background: #7a4dff;
+}
+
+.cs-eco-person {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  justify-items: center;
+  padding: 0.15rem 0 0.55rem;
+}
+
+.cs-eco-person img {
+  width: clamp(72px, 11vw, 118px);
+  height: clamp(72px, 11vw, 118px);
+  object-fit: cover;
+  object-position: center 18%;
+  border-radius: 999px;
+  border: 4px solid #fff;
+  box-shadow: 0 0 0 5px #7a4dff, 0 0 28px rgba(122, 77, 255, 0.55);
+}
+
+.cs-eco-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: -0.55rem;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  background: #5b3dff;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 650;
+  box-shadow: 0 8px 18px rgba(70, 42, 190, 0.28);
+}
+
+.cs-eco-legend {
+  padding: 0.9rem 0.95rem 1rem;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 16px 36px rgba(40, 24, 110, 0.08);
+}
+
+.cs-eco-legend ul {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0 0 0.9rem;
+  list-style: none;
+  border-bottom: 1px solid #ece8ff;
+}
+
+.cs-eco-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: #1b1464;
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+
+.cs-eco-legend .cs-eco-pin {
+  position: static;
+  width: 2rem;
+  height: 2rem;
+  transform: none;
+  box-shadow: none;
+}
+
+.cs-eco-powered {
+  padding-top: 0.85rem;
+}
+
+.cs-eco-powered p {
+  margin: 0 0 0.7rem;
+  color: #1b1464;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.cs-eco-product {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.65rem;
+}
+
+.cs-eco-product-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 999px;
+  background: #f1edff;
+  box-shadow: inset 0 0 0 1px #ddd4ff;
+}
+
+.cs-eco-product-mark img {
+  width: 1.2rem;
+  height: auto;
+}
+
+.cs-eco-product-mark.is-seq img {
+  width: 1.35rem;
+}
+
+.cs-eco-product strong,
+.cs-eco-product span {
+  display: block;
+}
+
+.cs-eco-product strong {
+  color: #1b1464;
+  font-size: 0.88rem;
+}
+
+.cs-eco-product span {
+  color: #6a6290;
+  font-size: 0.76rem;
+}
+
+.cs-eco-promises {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 0.4rem 0 0;
+  padding: 1rem 1.4rem 1.5rem;
+  list-style: none;
+}
+
+.cs-eco-promises li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  padding: 0.2rem 1rem;
+  color: #1b1464;
+  font-size: 0.92rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.cs-eco-promises li + li {
+  border-left: 1px solid #ddd6ff;
+}
+
+.cs-eco-promise-icon {
+  display: inline-flex;
+  color: #6d4dff;
+}
+
+.cs-eco-promise-icon svg {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+
+.cs-eco::after {
+  content: "";
+  display: block;
+  height: 28px;
+  background:
+    linear-gradient(180deg, transparent, rgba(34, 163, 90, 0.18)),
+    linear-gradient(105deg, #22a35a 0 38%, #5b3dff 38% 100%);
+  clip-path: ellipse(80% 100% at 50% 100%);
 }
 
 .cs-intro,
@@ -678,6 +977,35 @@
   .cs-id-hero {
     gap: 1.6rem;
     padding-top: 2.2rem;
+  }
+
+  .cs-hero-ecosystem {
+    padding: 1.4rem 0.85rem 0;
+  }
+
+  .cs-eco-body {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .cs-eco-stage,
+  .cs-eco-map,
+  .cs-eco-legend {
+    width: 100%;
+  }
+
+  .cs-eco-legend ul {
+    grid-template-columns: 1fr;
+  }
+
+  .cs-eco-promises {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+    padding-bottom: 1.2rem;
+  }
+
+  .cs-eco-promises li + li {
+    border-left: 0;
   }
 
   .cs-hero-visual > img,

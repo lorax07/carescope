@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { CarescopeFooter, CarescopeHeader, useCarescopeTitle, useHashScroll } from "./CarescopeChrome";
+import { CarescopeHeroMap } from "./CarescopeHeroMap";
 import "./carescope.css";
 
 export function CarescopeLandingPage() {
@@ -10,36 +11,8 @@ export function CarescopeLandingPage() {
     <div className="cs">
       <CarescopeHeader />
 
-      <section className="cs-hero" aria-labelledby="cs-hero-heading">
-        <div className="cs-hero-copy">
-          <p className="cs-kicker">Carescope</p>
-          <h1 id="cs-hero-heading">Building a better-connected healthcare world.</h1>
-          <p className="cs-hero-lead">
-            Healthcare is connected by people. Technology should connect everything else.
-          </p>
-          <p className="cs-hero-body">
-            We&apos;re creating technology that makes healthcare easier to navigate, information easier to access,
-            and laboratory operations easier to manage.
-          </p>
-          <div className="cs-hero-actions">
-            <a href="#products" className="cs-btn">
-              Explore our products
-            </a>
-            <a href="#contact" className="cs-btn cs-btn-ghost">
-              Get in touch
-            </a>
-          </div>
-        </div>
-        <div className="cs-hero-visual">
-          <img src="/carescope/hero.jpg" alt="A parent holding a child while tapping a purple Carescope card at a clinic desk" />
-          <div className="cs-hero-chip">
-            <img src="/carescope-mark.png" alt="" />
-            <div>
-              <strong>Carescope ID</strong>
-              <span>Your healthcare identity</span>
-            </div>
-          </div>
-        </div>
+      <section className="cs-hero cs-hero-ecosystem" aria-labelledby="cs-hero-heading">
+        <CarescopeHeroMap />
       </section>
 
       <section className="cs-intro" aria-labelledby="cs-intro-heading">
