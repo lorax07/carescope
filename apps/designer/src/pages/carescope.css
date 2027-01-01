@@ -369,20 +369,28 @@
 
 .cs-eco-body {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) 15.5rem;
+  grid-template-columns: minmax(0, 1fr) 15.5rem;
   gap: 0.8rem 1rem;
-  align-items: center;
+  align-items: start;
   padding: 0.4rem 1rem 0.2rem;
+}
+
+.cs-eco-stage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  min-width: 0;
 }
 
 .cs-eco-map {
   position: relative;
+  width: 100%;
   min-width: 0;
 }
 
 .cs-eco-map-extrude,
-.cs-eco-map-face,
-.cs-eco-lines {
+.cs-eco-map-face {
   display: block;
   width: 100%;
   height: auto;
@@ -404,12 +412,16 @@
 .cs-eco-lines {
   position: absolute;
   inset: 0;
+  width: 100%;
   height: 100%;
   pointer-events: none;
+  z-index: 2;
+  overflow: visible;
 }
 
 .cs-eco-pin {
   position: absolute;
+  z-index: 3;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -448,10 +460,10 @@
 
 .cs-eco-person {
   position: relative;
-  z-index: 3;
+  z-index: 4;
   display: grid;
   justify-items: center;
-  padding: 0 0.2rem 0 0.4rem;
+  padding: 0.15rem 0 0.55rem;
 }
 
 .cs-eco-person img {
@@ -976,6 +988,7 @@
     justify-items: center;
   }
 
+  .cs-eco-stage,
   .cs-eco-map,
   .cs-eco-legend {
     width: 100%;

@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef, useState } from "react";
+
 type FacilityKind = "hospital" | "clinic" | "emergency" | "urgent" | "pharmacy";
 
 type Facility = {
@@ -5,6 +7,11 @@ type Facility = {
   kind: FacilityKind;
   x: number;
   y: number;
+};
+
+type Link = {
+  id: string;
+  d: string;
 };
 
 const FACILITY_META: Record<FacilityKind, { label: string; color: string }> = {
@@ -21,12 +28,14 @@ const FACILITIES: Facility[] = [
   { id: "msp-h", kind: "hospital", x: 508, y: 148 },
   { id: "nyc-h", kind: "hospital", x: 848, y: 188 },
   { id: "dal-h", kind: "hospital", x: 455, y: 412 },
+  { id: "anc-h", kind: "hospital", x: 108, y: 528 },
   { id: "hnl-h", kind: "hospital", x: 326, y: 568 },
   { id: "pdx-c", kind: "clinic", x: 78, y: 118 },
   { id: "den-c", kind: "clinic", x: 292, y: 248 },
   { id: "oma-c", kind: "clinic", x: 478, y: 248 },
   { id: "clt-c", kind: "clinic", x: 748, y: 338 },
   { id: "aus-c", kind: "clinic", x: 412, y: 468 },
+  { id: "anc-c", kind: "clinic", x: 62, y: 552 },
   { id: "lax-e", kind: "emergency", x: 86, y: 328 },
   { id: "chi-e", kind: "emergency", x: 612, y: 228 },
   { id: "bos-e", kind: "emergency", x: 888, y: 158 },
@@ -41,8 +50,6 @@ const FACILITIES: Facility[] = [
   { id: "phi-p", kind: "pharmacy", x: 828, y: 228 },
   { id: "tpa-p", kind: "pharmacy", x: 748, y: 498 },
 ];
-
-const CENTER = { x: 478, y: 278 };
 
 function curve(from: { x: number; y: number }, to: { x: number; y: number }, bend: number) {
   const mx = (from.x + to.x) / 2;
@@ -113,6 +120,52 @@ function FacilityGlyph({ kind }: { kind: FacilityKind }) {
 
 export function CarescopeHeroMap() {
   const kinds = Object.keys(FACILITY_META) as FacilityKind[];
+  const stageRef = useRef<HTMLDivElement>(null);
+  const personRef = useRef<HTMLDivElement>(null);
+  const pinRefs = useRef<Record<string, HTMLSpanElement | null>>({});
+  const [links, setLinks] = useState<Link[]>([]);
+  const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
+
+  useLayoutEffect(() => {
+    const stage = stageRef.current;
+    const person = personRef.current;
+    if (!stage || !person) return;
+
+    const update = () => {
+      const stageBox = stage.getBoundingClientRect();
+      const personBox = person.getBoundingClientRect();
+      const from = {
+        x: personBox.left + personBox.width / 2 - stageBox.left,
+        y: personBox.bottom - stageBox.top,
+      };
+      const next = FACILITIES.flatMap((facility, index) => {
+        const pin = pinRefs.current[facility.id];
+        if (!pin) return [];
+        const pinBox = pin.getBoundingClientRect();
+        const to = {
+          x: pinBox.left + pinBox.width / 2 - stageBox.left,
+          y: pinBox.top + pinBox.height / 2 - stageBox.top,
+        };
+        const bend = (index % 2 === 0 ? -1 : 1) * (18 + (index % 5) * 8);
+        return [{ id: facility.id, d: curve(from, to, bend) }];
+      });
+      setStageSize({ width: stageBox.width, height: stageBox.height });
+      setLinks(next);
+    };
+
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(stage);
+    observer.observe(person);
+    window.addEventListener("resize", update);
+    const image = person.querySelector("img");
+    image?.addEventListener("load", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+      image?.removeEventListener("load", update);
+    };
+  }, []);
 
   return (
     <figure className="cs-eco">
@@ -122,69 +175,72 @@ export function CarescopeHeroMap() {
       </div>
 
       <div className="cs-eco-body">
-        <div className="cs-eco-person">
-          <img src="/carescope/hero-person.jpg" alt="A patient connected through Carescope" />
-          <span className="cs-eco-badge">
-            <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
-              <circle cx="8" cy="8" r="8" fill="#fff" />
-              <path d="M4.4 8.2 6.8 10.5 11.6 5.6" fill="none" stroke="#6d4dff" strokeWidth="1.7" strokeLinecap="round" />
-            </svg>
-            Carescope
-          </span>
-        </div>
+        <div className="cs-eco-stage" ref={stageRef}>
+          <div className="cs-eco-person" ref={personRef}>
+            <img src="/carescope/hero-person.jpg" alt="A patient connected through Carescope" />
+            <span className="cs-eco-badge">
+              <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+                <circle cx="8" cy="8" r="8" fill="#fff" />
+                <path d="M4.4 8.2 6.8 10.5 11.6 5.6" fill="none" stroke="#6d4dff" strokeWidth="1.7" strokeLinecap="round" />
+              </svg>
+              Carescope
+            </span>
+          </div>
 
-        <div className="cs-eco-map" role="img" aria-labelledby="cs-hero-map-title cs-hero-map-desc">
-          <span id="cs-hero-map-title" className="cs-eco-sr">
-            Carescope connection map of the United States
-          </span>
-          <span id="cs-hero-map-desc" className="cs-eco-sr">
-            A dimensional map of the United States with hospitals, clinics, emergency rooms, urgent care, and pharmacies
-            connected to one patient through Carescope.
-          </span>
+          <div className="cs-eco-map" role="img" aria-labelledby="cs-hero-map-title cs-hero-map-desc">
+            <span id="cs-hero-map-title" className="cs-eco-sr">
+              Carescope connection map of the United States
+            </span>
+            <span id="cs-hero-map-desc" className="cs-eco-sr">
+              A dimensional map of the United States with hospitals, clinics, emergency rooms, urgent care, and pharmacies,
+              including sites in Alaska and Hawaii, each connected to one patient through Carescope.
+            </span>
 
-          <img className="cs-eco-map-extrude" src="/carescope/us-map.svg" alt="" />
-          <img className="cs-eco-map-face" src="/carescope/us-map.svg" alt="" />
+            <img className="cs-eco-map-extrude" src="/carescope/us-map.svg" alt="" />
+            <img className="cs-eco-map-face" src="/carescope/us-map.svg" alt="" />
 
-          <svg className="cs-eco-lines" viewBox="0 0 959 593" aria-hidden="true">
+            {FACILITIES.map((facility) => (
+              <span
+                key={facility.id}
+                ref={(node) => {
+                  pinRefs.current[facility.id] = node;
+                }}
+                className={`cs-eco-pin is-${facility.kind}`}
+                style={pinStyle(facility.x, facility.y)}
+                title={FACILITY_META[facility.kind].label}
+              >
+                <FacilityGlyph kind={facility.kind} />
+              </span>
+            ))}
+          </div>
+
+          <svg
+            className="cs-eco-lines"
+            viewBox={`0 0 ${Math.max(stageSize.width, 1)} ${Math.max(stageSize.height, 1)}`}
+            aria-hidden="true"
+          >
             <defs>
               <filter id="cs-eco-glow" x="-20%" y="-20%" width="140%" height="140%">
-                <feGaussianBlur stdDeviation="3.2" result="blur" />
+                <feGaussianBlur stdDeviation="2.4" result="blur" />
                 <feMerge>
                   <feMergeNode in="blur" />
                   <feMergeNode in="SourceGraphic" />
                 </feMerge>
               </filter>
             </defs>
-            {FACILITIES.map((facility, index) => (
+            {links.map((link) => (
               <path
-                key={facility.id}
-                d={curve(CENTER, facility, index % 2 === 0 ? -36 : 28)}
+                key={link.id}
+                d={link.d}
                 fill="none"
                 stroke="#6d4dff"
-                strokeWidth="2.6"
+                strokeWidth="2"
                 strokeLinecap="round"
-                opacity="0.9"
+                opacity="0.82"
                 filter="url(#cs-eco-glow)"
               />
             ))}
-            {FACILITIES.map((facility, index) => {
-              const t = 0.42 + (index % 3) * 0.12;
-              const x = CENTER.x + (facility.x - CENTER.x) * t;
-              const y = CENTER.y + (facility.y - CENTER.y) * t + (index % 2 === 0 ? -10 : 8);
-              return <circle key={`dot-${facility.id}`} cx={x} cy={y} r="2.4" fill="#6d4dff" opacity="0.9" />;
-            })}
           </svg>
-
-          {FACILITIES.map((facility) => (
-            <span
-              key={facility.id}
-              className={`cs-eco-pin is-${facility.kind}`}
-              style={pinStyle(facility.x, facility.y)}
-              title={FACILITY_META[facility.kind].label}
-            >
-              <FacilityGlyph kind={facility.kind} />
-            </span>
-          ))}
         </div>
 
         <aside className="cs-eco-legend" aria-label="Care locations and Carescope products">
